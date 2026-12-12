@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campanile — il comune del giorno</title>
+<meta name="description" content="Campanile: ogni giorno un comune italiano da indovinare dalla sua sagoma in 6 tentativi. Indizi, jolly mappa satellitare, allenamento infinito e album dei comuni scoperti.">
+<meta property="og:title" content="Campanile — il comune del giorno">
+<meta property="og:description" content="Riconosci il comune dalla sagoma? 6 tentativi, ogni giorno uno nuovo.">
+<meta name="theme-color" content="#c4532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+:root{--bg:#f7f1e5;--card:#fffdf8;--ink:#1f2a2e;--ink2:#56636a;--ink3:#8b969b;--line:#e4dccb;--terra:#c4532d;--terra2:#e9b29d;--green:#3f7d4e;--gold:#d49a2a;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.wrap{max-width:500px;margin:0 auto;padding:0 14px 90px}
+header{display:flex;align-items:center;gap:8px;padding:12px 0 8px}
+header h1{font-size:26px;font-weight:700;letter-spacing:.2px;flex:1;display:flex;align-items:center;gap:8px}
+header h1 small{font:600 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-top:6px}
+.ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--card);border:1px solid var(--line)}
+.lvl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-bottom:10px}
+.lvl .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.lvl .bar i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.lvl b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.shape{position:relative;aspect-ratio:1.25;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff 0,#fbf6ec 70%);border-radius:var(--r);border:1px solid var(--line);margin-bottom:10px;overflow:hidden}
+.shape svg{width:82%;height:82%}
+.shape path{fill:var(--terra);stroke:#8e3519;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.shape .no{position:absolute;left:12px;top:10px;font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.5px}
+.shape .home{position:absolute;right:12px;top:10px;font-size:12px;color:var(--ink2)}
+.hints{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.hint{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center;min-height:50px;display:flex;flex-direction:column;justify-content:center}
+.hint small{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3)}
+.hint b{font-size:13px;line-height:1.2}
+.hint.lock b{color:var(--ink3);font-weight:500;font-size:12px}
+.hint.open{border-color:var(--gold);background:#fdf3dc;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.06)}}
+.inp{position:relative;display:flex;gap:6px;margin-bottom:10px}
+.inp input{flex:1;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none;min-width:0}
+.inp input:focus{border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:650;white-space:nowrap}
+.btn.terra{background:var(--terra)}.btn.green{background:var(--green)}.btn.gold{background:var(--gold);color:#2a1d05}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002;z-index:20;max-height:260px;overflow:auto}
+.sug button{display:flex;width:100%;text-align:left;padding:10px 14px;gap:6px;border-bottom:1px solid #f1ece2}
+.sug button.on,.sug button:hover{background:#f6efe2}
+.sug small{color:var(--ink3)}
+.guesses{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 78px 40px 52px;gap:6px;align-items:stretch}
+.g>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;min-height:40px}
+.g .nm{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;line-height:22px}
+.g .nm small{color:var(--ink3);font-weight:500}
+.g .km,.g .ar,.g .pc{justify-content:center;white-space:nowrap}
+.g .km{font-size:13px}
+.g .ar span{display:inline-block;font-size:18px;transition:transform .5s}
+.g.empty>div{background:transparent;border-style:dashed}
+.g.win>div{background:#e4f0e5;border-color:#a9cdb0}
+.g.new>div{animation:pop .4s}
+.reveal{text-align:center}
+.reveal h2{font-size:28px;line-height:1.1;margin:4px 0}
+.reveal .sub{color:var(--ink2)}
+.tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:12.5px;padding:4px 10px;border-radius:20px;background:#f1e9d8}
+.pmap{width:100%;height:auto;max-height:260px;display:block;margin:8px auto 0}
+.pmap path{fill:#efe6d2;stroke:#c9bb9c;stroke-width:.5;vector-effect:non-scaling-stroke}
+.pmap path.t{fill:var(--terra);stroke:#8e3519;stroke-width:1.5}
+.pmap path.gs{fill:#f3d48c}
+.pmap path.h{fill:#9cc3a5}
+.stars{font-size:22px;letter-spacing:4px;margin:6px 0}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.count{font-size:13px;color:var(--ink2);text-align:center;margin-top:10px}
+.count b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.bonus h3{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.bonus .q{font-size:18px;font-weight:650;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:12px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;text-align:center}
+.opt.ok{background:#dcefe0;border-color:var(--green)}
+.opt.ko{background:#f8ddd3;border-color:var(--terra)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffdf8f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tabs .in{display:flex;max-width:500px;width:100%}
+.tabs button{flex:1;padding:9px 0 10px;font-size:12px;font-weight:600;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+.tabs button span{font-size:20px}
+.tabs button.on{color:var(--ink)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--terra)}
+.tabs .dot{position:absolute;top:6px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--terra)}
+.seg{display:flex;background:#efe7d6;border-radius:10px;padding:3px;gap:3px;margin-bottom:8px}
+.seg button{flex:1;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0001}
+select.sel{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;margin-bottom:8px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink3);margin:4px 0 6px;font-weight:600}
+.italy{width:100%;height:auto;display:block}
+.italy path{stroke:#fff;stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.italy path.selp{stroke:var(--ink);stroke-width:2}
+.big{font-size:34px;font-weight:750;line-height:1}
+.regs{display:flex;flex-direction:column;gap:6px}
+.reg{display:grid;grid-template-columns:120px 1fr 54px;gap:8px;align-items:center;font-size:13px}
+.reg .bar{height:8px;background:#efe7d6;border-radius:4px;overflow:hidden}
+.reg .bar i{display:block;height:100%;background:var(--green)}
+.reg span:last-child{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{text-align:center;padding:10px 4px;border-radius:12px;background:#f3ecdf;font-size:11px;line-height:1.2;color:var(--ink2)}
+.badge span{display:block;font-size:26px;margin-bottom:4px;filter:grayscale(1);opacity:.35}
+.badge.on{background:#fdf0d2;color:var(--ink)}
+.badge.on span{filter:none;opacity:1}
+.modal{position:fixed;inset:0;background:#1f2a2e88;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:var(--bg);width:100%;max-width:500px;border-radius:18px 18px 0 0;padding:18px 16px 26px;max-height:88vh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.modal h2{font-size:22px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:14px}
+.stats b{display:block;font-size:24px}
+.stats small{font-size:11px;color:var(--ink2)}
+.dist{display:flex;flex-direction:column;gap:4px}
+.dist div{display:flex;align-items:center;gap:6px;font-size:13px}
+.dist i{display:block;height:20px;background:#d8cfbd;border-radius:4px;min-width:22px;text-align:right;padding-right:6px;font-style:normal;font-weight:700;color:#fff;line-height:20px;font-size:12px}
+.dist i.cur{background:var(--green)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;box-shadow:0 6px 20px #0004;animation:up .25s;max-width:90vw;text-align:center}
+.help p{margin-bottom:10px;color:var(--ink2)}
+.help b{color:var(--ink)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.muted{color:var(--ink3);font-size:13px;text-align:center}
+.hide{display:none!important}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.bus{display:flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.bus.bump{animation:pop .5s}
+.jolly{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--line);margin-bottom:12px;font-size:13.5px;color:var(--ink2)}
+.jolly.on{border:1.5px solid var(--gold);background:#fdf3dc;color:var(--ink)}
+.jolly .f{flex:1}
+.jolly .btn{padding:9px 12px;font-size:13.5px}
+.filt{font-size:12.5px;color:var(--ink2);margin:-4px 0 10px;display:flex;align-items:center;gap:6px}
+.filt b{color:var(--ink)}
+.mapm{position:fixed;inset:0;z-index:55;background:#1f2a2e;display:flex;flex-direction:column}
+.mapm .top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.mapm .top .f{flex:1;font-size:13.5px;line-height:1.3}
+.mapm .top b{font-size:15px}
+.mapm .lst{background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px 10px;max-height:32vh;overflow:auto}
+.mapm .lst .h{font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.mapm .lst .h b{color:var(--ink)}
+.mapm .chips{display:flex;flex-wrap:wrap;gap:5px}
+.mapm .chips button{font-size:13px;padding:5px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.mapm .chips button:active,.mapm .chips button:hover{border-color:var(--terra);color:var(--terra)}
+.mapm .sv{flex:1;position:relative;overflow:hidden;touch-action:none;background:#9cc6dc}
+.leaflet-container{font:inherit;background:#1f2a2e}
+.tt{background:#fffdf8;border:0;border-radius:6px;padding:2px 7px;font-weight:700;color:#8a5300;box-shadow:0 1px 4px #0005}
+.tt.last{color:#b0201b;font-size:14px}
+.tt::before{display:none}
+.leaflet-control-layers{border-radius:10px!important;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="serif">🔔 Campanile <small id="hNo"></small></h1>
+    <button class="bus" id="bBus" title="Bussole: servono per i jolly mappa">🧭 <span id="busN">0</span></button>
+    <button class="ib" id="bHelp" aria-label="Come si gioca">?</button>
+    <button class="ib" id="bStats" aria-label="Statistiche">📊</button>
+  </header>
+  <div class="lvl"><span>🎖️ <b id="lvName">Turista</b></span><div class="bar"><i id="lvBar"></i></div><span id="lvXp">0 XP</span></div>
+  <div id="view"><p class="muted" style="padding:60px 0">Carico i comuni d'Italia…</p></div>
+</div>
+<nav class="tabs"><div class="in">
+  <button data-v="oggi" class="on"><span>📅</span>Oggi<i class="dot hide" id="dOggi"></i></button>
+  <button data-v="allena"><span>🎯</span>Allenamento</button>
+  <button data-v="album"><span>🗺️</span>Album</button>
+</div></nav>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const ZN = ["Mare","Pianura","Collina","Montagna"], ZI = ["🌊","🌾","🍇","⛰️"];
+const MAXT = 6, EPOCH = new Date(2026, 11, 12);
+const LEVELS = [[0,"Turista"],[120,"Gitante"],[350,"Viaggiatore"],[800,"Esploratore"],[1600,"Cartografo"],[3200,"Geografo"],[6000,"Campanaro"],[11000,"Sindaco d'Italia"]];
+const BADGES = [
+  ["first","🥇","Prima vittoria", s => s.wins >= 1],
+  ["ace","🎯","Al primo colpo", s => s.aces >= 1],
+  ["s3","🔥","3 giorni di fila", s => s.maxStreak >= 3],
+  ["s7","🏅","7 giorni di fila", s => s.maxStreak >= 7],
+  ["s30","👑","30 giorni di fila", s => s.maxStreak >= 30],
+  ["c10","📍","10 comuni scoperti", s => s.found.length >= 10],
+  ["c100","🧭","100 comuni scoperti", s => s.found.length >= 100],
+  ["c500","🗺️","500 comuni scoperti", s => s.found.length >= 500],
+  ["reg","🇮🇹","Un comune in ogni regione", s => regionsFound(s) >= 20],
+  ["home","🏡","Un comune della tua provincia", s => s.home && s.found.some(c => IDX[c] && IDX[c].s === IDX[s.home].s)],
+  ["stars","⭐","3 stelle bonus in un giorno", s => s.perfectBonus >= 1],
+  ["hard","💎","10 vittorie in Difficile", s => (s.hardWins||0) >= 10],
+];
+
+/* ===== dati ===== */
+let C = [], IDX = {}, PROV = {}, REGS = [], POOL = [], NAMEIDX = [];
+const shapeCache = {}, provCache = {};
+async function loadData() {
+  const d = await (await fetch("comuni.json")).json();
+  d.p.forEach(([sig, n, reg]) => PROV[sig] = {sig, n:n.split("/")[0], reg:reg.split("/")[0], c:[]});
+  C = d.c.map(([id, n, s, lat, lon, p, z, e]) => ({id, n, s, lat, lon, p, z, e}));
+  C.forEach(c => { IDX[c.id] = c; PROV[c.s].c.push(c.id); c.k = norm(c.n); c.k2 = c.k.split(" ").filter(w => w.length > 2); });
+  REGS = [...new Set(Object.values(PROV).map(p => p.reg))].sort((a,b) => a.localeCompare(b, "it"));
+  POOL = C.filter(c => c.p >= 5000).map(c => c.id).sort();
+  shuffle(POOL, mulberry(20261212));
+}
+function shapeFile(s) {
+  if (!shapeCache[s]) shapeCache[s] = fetch("shapes/" + s + ".json").then(r => r.json()).catch(() => { delete shapeCache[s]; return {}; });
+  return shapeCache[s];
+}
+async function getShape(id) { return (await shapeFile(IDX[id].s))[id]; }
+async function getProv(s) {
+  if (!provCache[s]) provCache[s] = fetch("prov/" + s + ".json").then(r => r.json());
+  return provCache[s];
+}
+let ITALY = null;
+async function getItaly() { if (!ITALY) ITALY = await (await fetch("italia.json")).json(); return ITALY; }
+
+/* ===== utilità ===== */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dayNo(d) { d = d || new Date(); const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return Math.round((a - EPOCH) / 864e5) + 1; }
+const todayKey = () => dayNo();
+function dist(a, b) {
+  const R = 6371, t = x => x * Math.PI / 180;
+  const dl = t(b.lat - a.lat), dn = t(b.lon - a.lon);
+  const h = Math.sin(dl/2)**2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dn/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function bearing(a, b) {
+  const t = x => x * Math.PI / 180, y = Math.sin(t(b.lon - a.lon)) * Math.cos(t(b.lat));
+  const x = Math.cos(t(a.lat)) * Math.sin(t(b.lat)) - Math.sin(t(a.lat)) * Math.cos(t(b.lat)) * Math.cos(t(b.lon - a.lon));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+const ARR = ["⬆️","↗️","➡️","↘️","⬇️","↙️","⬅️","↖️"];
+const arrowOf = deg => ARR[Math.round(deg / 45) % 8];
+const prox = km => Math.max(0, Math.round(100 - km / 1100 * 100));
+const fmtPop = p => p >= 1e6 ? (p/1e6).toFixed(1).replace(".", ",") + " mln" : p >= 1e4 ? Math.round(p/1e3) + " mila" : p.toLocaleString("it-IT");
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+
+/* ===== salvataggio ===== */
+const KEY = "campanile-v1";
+const S = Object.assign({xp:0, found:[], days:{}, wins:0, played:0, streak:0, maxStreak:0, lastWin:0, dist:[0,0,0,0,0,0], aces:0, perfectBonus:0, home:null, train:{diff:1, area:"it", reg:"", prov:""}, hardWins:0, seenHelp:false, bus:2, trainWins:0}, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { return {}; } })());
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+function addXp(n) {
+  const before = levelOf(S.xp).i; S.xp += n; save(); renderLevel();
+  const after = levelOf(S.xp).i;
+  if (after > before) setTimeout(() => toast("🎖️ Nuovo titolo: " + LEVELS[after][1] + "!"), 900);
+}
+function levelOf(xp) { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i+1][0]) i++; return {i, name:LEVELS[i][1], lo:LEVELS[i][0], hi:LEVELS[i+1] ? LEVELS[i+1][0] : null}; }
+function renderLevel() {
+  const L = levelOf(S.xp);
+  $("#lvName").textContent = L.name;
+  $("#lvXp").textContent = S.xp + " XP";
+  $("#lvBar").style.width = (L.hi ? (S.xp - L.lo) / (L.hi - L.lo) * 100 : 100) + "%";
+}
+function markFound(id) {
+  if (S.found.includes(id)) return false;
+  const before = BADGES.filter(b => b[3](S)).map(b => b[0]);
+  S.found.push(id); save();
+  checkBadges(before);
+  return true;
+}
+function checkBadges(before) {
+  const now = BADGES.filter(b => b[3](S));
+  const nw = now.filter(b => !before.includes(b[0]));
+  nw.forEach((b, i) => setTimeout(() => toast(b[1] + " Medaglia: " + b[2]), 1400 + i * 1500));
+}
+const regionsFound = s => new Set(s.found.map(id => IDX[id] && PROV[IDX[id].s].reg).filter(Boolean)).size;
+
+/* ===== partita (comune, tentativi) ===== */
+function newGame(id, mode) { return {id, mode, guesses:[], done:false, won:false, bonus:null}; }
+function hintsHtml(G) {
+  const c = IDX[G.id], miss = G.guesses.length - (G.won ? 1 : 0), all = G.done;
+  const h = [
+    {n:"Regione", at:1, v:PROV[c.s].reg},
+    {n:"Provincia", at:3, v:PROV[c.s].n},
+    {n:"Iniziale", at:5, v:c.n[0].toUpperCase() + " · " + c.n.replace(/[^A-Za-zÀ-ÿ]/g, "").length + " lettere"},
+  ];
+  return `<div class="hints">` + h.map(x => {
+    const open = all || miss >= x.at;
+    return `<div class="hint ${open ? "open" : "lock"}" ${open && !all && miss === x.at ? "" : 'style="animation:none"'}><small>${x.n}</small><b>${open ? esc(x.v) : "🔒 dopo " + x.at + " " + (x.at > 1 ? "errori" : "errore")}</b></div>`;
+  }).join("") + `</div>`;
+}
+function guessRows(G, fresh) {
+  const t = IDX[G.id]; let h = `<div class="guesses">`;
+  for (let i = 0; i < MAXT; i++) {
+    const gid = G.guesses[i];
+    if (!gid) { h += `<div class="g empty"><div></div><div></div><div></div><div></div></div>`; continue; }
+    const g = IDX[gid], win = gid === G.id, km = dist(g, t);
+    h += `<div class="g ${win ? "win" : ""} ${fresh && i === G.guesses.length - 1 ? "new" : ""}"><div><span class="nm">${esc(g.n)} <small>${g.s}</small></span></div>
+      <div class="km">${win ? "🎉" : km < 10 ? km.toFixed(1) + " km" : Math.round(km) + " km"}</div>
+      <div class="ar">${win ? "📍" : `<span>${arrowOf(bearing(g, t))}</span>`}</div>
+      <div class="pc">${win ? "100%" : prox(km) + "%"}</div></div>`;
+  }
+  return h + `</div>`;
+}
+async function shapeHtml(G, label) {
+  const sh = await getShape(G.id);
+  const home = S.home && G.mode === "daily" ? `<span class="home">🏡 ${G.done ? Math.round(dist(IDX[S.home], IDX[G.id])) + " km da casa" : "quanto è lontano da casa?"}</span>` : "";
+  if (!sh) return `<div class="shape"><span class="muted">Sagoma non disponibile</span></div>`;
+  const [w, h, d] = sh, p = 4;
+  return `<div class="shape"><span class="no">${esc(label)}</span>${home}<svg viewBox="${-p} ${-p} ${w + 2*p} ${h + 2*p}" preserveAspectRatio="xMidYMid meet"><path d="${d}"/></svg></div>`;
+}
+const missOf = G => G.guesses.length - (G.won ? 1 : 0);
+const provLock = G => G && G.id && !G.done && missOf(G) >= 3 ? IDX[G.id].s : null;
+function inputHtml(G) {
+  if (G.done) return "";
+  const pl = provLock(G);
+  return (pl ? `<div class="filt">🔎 Ora cerchi solo tra i <b>${PROV[pl].c.length} comuni della provincia di ${esc(PROV[pl].n)}</b></div>` : "") + `<div class="inp" id="inpBox"><input id="q" placeholder="${pl ? "Comune in provincia di " + esc(PROV[pl].n) + "…" : "Scrivi un comune…"} (${MAXT - G.guesses.length} tentativi)" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn terra" id="go">Indovina</button><div class="sug hide" id="sug"></div></div>`;
+}
+function search(q, G) {
+  q = norm(q); if (q.length < 2) return [];
+  const used = new Set(G.guesses), a = [], b = [], pl = provLock(G);
+  for (const c of C) {
+    if (used.has(c.id) || (pl && c.s !== pl)) continue;
+    if (c.k.startsWith(q)) a.push(c); else if (c.k.includes(" " + q) || (q.length > 3 && c.k.includes(q))) b.push(c);
+    if (a.length > 40) break;
+  }
+  a.sort((x, y) => x.k.length - y.k.length || y.p - x.p);
+  b.sort((x, y) => y.p - x.p);
+  return a.concat(b).slice(0, 12);
+}
+function bindInput(G, onGuess) {
+  const q = $("#q"); if (!q) return;
+  const sug = $("#sug"); let list = [], on = 0;
+  const draw = () => {
+    sug.textContent = ""; sug.classList.toggle("hide", !list.length);
+    list.forEach((c, i) => {
+      const b = document.createElement("button"); if (i === on) b.className = "on";
+      const s1 = document.createElement("span"); s1.textContent = c.n;
+      const s2 = document.createElement("small"); s2.textContent = PROV[c.s].n + " (" + c.s + ")";
+      b.append(s1, s2);
+      b.onmousedown = e => e.preventDefault();
+      b.onclick = () => pick(c);
+      sug.appendChild(b);
+    });
+  };
+  const pick = c => { list = []; draw(); q.value = ""; onGuess(c.id); };
+  q.oninput = () => { list = search(q.value, G); on = 0; draw(); };
+  q.onkeydown = e => {
+    if (e.key === "ArrowDown") { on = Math.min(list.length - 1, on + 1); draw(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { on = Math.max(0, on - 1); draw(); e.preventDefault(); }
+    else if (e.key === "Enter") { submit(); }
+    else if (e.key === "Escape") { list = []; draw(); }
+  };
+  q.onblur = () => setTimeout(() => { list = []; draw(); }, 150);
+  const submit = () => {
+    if (list.length) return pick(list[on]);
+    const pl = provLock(G);
+    const exact = C.filter(c => c.k === norm(q.value) && !G.guesses.includes(c.id) && (!pl || c.s === pl));
+    if (exact.length === 1) return pick(exact[0]);
+    $("#inpBox").classList.remove("shake"); void $("#inpBox").offsetWidth; $("#inpBox").classList.add("shake");
+    toast(q.value.trim() ? "Scegli un comune dall'elenco" : "Scrivi il nome di un comune");
+  };
+  $("#go").onclick = submit;
+}
+function applyGuess(G, id) {
+  if (G.done || G.guesses.includes(id)) return;
+  G.guesses.push(id);
+  if (id === G.id) { G.done = true; G.won = true; }
+  else if (G.guesses.length >= MAXT) G.done = true;
+}
+async function revealHtml(G) {
+  const c = IDX[G.id], P = await getProv(c.s);
+  let paths = "";
+  const gs = new Set(G.guesses);
+  for (const x of P.c) {
+    const cls = x.id === c.id ? "t" : S.home === x.id ? "h" : gs.has(x.id) ? "gs" : "";
+    paths += `<path d="${x.d}" class="${cls}"/>`;
+  }
+  const tgt = P.c.find(x => x.id === c.id);
+  const ttl = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Era…";
+  return `<div class="card reveal"><div class="sub">${ttl}</div><h2 class="serif">${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
+    <div class="tags"><span class="tag">👥 ${fmtPop(c.p)} abitanti</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span></div>
+    <svg class="pmap" viewBox="${-10} ${-10} ${P.w + 20} ${P.h + 20}">${paths}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w/70}" fill="#fff" stroke="#8e3519" stroke-width="${P.w/300}"/>` : ""}</svg></div>`;
+}
+
+/* ===== bonus ===== */
+function makeBonus(G) {
+  const c = IDX[G.id], r = mulberry(parseInt(G.id, 10) + 7);
+  const qs = [];
+  // 1. zona
+  qs.push({q:`${c.n} è in zona di…`, o:ZN.map((z, i) => ZI[i] + " " + z), a:c.z});
+  // 2. abitanti
+  const br = [[0,3000,"meno di 3 mila"],[3000,10000,"3–10 mila"],[10000,50000,"10–50 mila"],[50000,1e9,"più di 50 mila"]];
+  qs.push({q:`Quanti abitanti ha ${c.n}?`, o:br.map(b => b[2]), a:br.findIndex(b => c.p >= b[0] && c.p < b[1])});
+  return {qs, i:0, ans:[], c, r};
+}
+async function addNeighborQ(B) {
+  const c = B.c, P = await getProv(c.s), me = P.c.find(x => x.id === c.id);
+  if (!me || !me.nb.length) return;
+  const nbSet = new Set(me.nb);
+  const right = me.nb[Math.floor(B.r() * me.nb.length)];
+  const wrong = shuffle(P.c.filter(x => x.id !== c.id && !nbSet.has(x.id)).map(x => x.id), B.r).slice(0, 3);
+  if (wrong.length < 3) return;
+  const opts = shuffle([right, ...wrong], B.r);
+  B.qs.push({q:`Quale di questi comuni confina con ${c.n}?`, o:opts.map(id => IDX[id] ? IDX[id].n : id), a:opts.indexOf(right)});
+}
+function bonusHtml(B) {
+  if (B.i >= B.qs.length) {
+    const n = B.ans.filter(a => a && a.ok).length;
+    return `<div class="card bonus reveal"><h3>Bonus completati</h3><div class="stars">${"⭐".repeat(n)}${"☆".repeat(B.qs.length - n)}</div><div class="sub">+${n * 15} XP</div></div>`;
+  }
+  const q = B.qs[B.i], a = B.ans[B.i];
+  return `<div class="card bonus"><h3>Bonus ${B.i + 1}/${B.qs.length} ⭐</h3><div class="q">${esc(q.q)}</div><div class="opts">` +
+    q.o.map((o, i) => `<button class="opt ${a !== undefined ? (i === q.a ? "ok" : i === a.pick ? "ko" : "") : ""}" data-o="${i}" ${a !== undefined ? "disabled" : ""}>${esc(o)}</button>`).join("") +
+    `</div>${a !== undefined ? `<button class="btn full" id="bNext" style="margin-top:10px">${B.i + 1 < B.qs.length ? "Prossima domanda" : "Vedi risultato"}</button>` : ""}</div>`;
+}
+function bindBonus(B, rerender, onFinish) {
+  document.querySelectorAll(".bonus .opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.o, q = B.qs[B.i];
+    B.ans[B.i] = {pick:i, ok:i === q.a};
+    if (i === q.a) addXp(15);
+    rerender();
+  });
+  const nx = $("#bNext");
+  if (nx) nx.onclick = () => { B.i++; if (B.i >= B.qs.length) onFinish(); rerender(); };
+}
+
+/* ===== vista: OGGI ===== */
+let VIEW = "oggi", DG = null, DB = null;
+function dailyId(n) { return POOL[((n - 1) % POOL.length + POOL.length) % POOL.length]; }
+function loadDaily() {
+  const n = todayKey(), st = S.days[n];
+  DG = newGame(dailyId(n), "daily");
+  if (st) { DG.guesses = st.g.slice(); DG.done = st.done; DG.won = st.won; DG.jolly = !!st.j; }
+  DB = null;
+  if (st && st.b) { DB = {qs:[], i:st.b.i, ans:st.b.ans, c:IDX[DG.id], r:mulberry(parseInt(DG.id, 10) + 7), restored:true}; }
+}
+function saveDaily() {
+  const n = todayKey();
+  S.days[n] = {g:DG.guesses, done:DG.done, won:DG.won, j:!!DG.jolly, b:DB ? {i:DB.i, ans:DB.ans} : null};
+  save();
+}
+async function ensureBonusQs() {
+  if (!DB) return;
+  if (DB.qs.length) return;
+  const fresh = makeBonus(DG); DB.qs = fresh.qs; DB.r = fresh.r;
+  await addNeighborQ(DB);
+}
+async function renderOggi(fresh) {
+  const n = todayKey();
+  $("#hNo").textContent = "N° " + n;
+  let h = await shapeHtml(DG, "N° " + n);
+  h += hintsHtml(DG) + inputHtml(DG) + jollyHtml(DG) + guessRows(DG, fresh);
+  if (DG.done) {
+    h += await revealHtml(DG);
+    if (DB) { await ensureBonusQs(); h += bonusHtml(DB); }
+    else h += `<div class="card bonus reveal"><h3>Non è finita</h3><div class="q" style="margin-bottom:4px">3 domande bonus su ${esc(IDX[DG.id].n)}</div><div class="sub" style="margin-bottom:10px">Ogni risposta giusta vale una ⭐ e 15 XP</div><button class="btn gold full" id="bBonus">⭐ Gioca i bonus</button></div>`;
+    h += `<div class="row"><button class="btn green" id="bShare">📤 Condividi</button><button class="btn ghost" id="bTrain">🎯 Allenati</button></div>
+      <div class="count">Nuovo comune tra <b id="cd"></b> · 🔥 serie: <b>${S.streak}</b></div>`;
+  }
+  $("#view").innerHTML = h;
+  bindInput(DG, async id => {
+    applyGuess(DG, id);
+    if (DG.done) finishDaily();
+    saveDaily(); await renderOggi(true);
+    if (!DG.done) $("#q") && $("#q").focus();
+  });
+  const bb = $("#bBonus"); if (bb) bb.onclick = async () => { DB = makeBonus(DG); await addNeighborQ(DB); saveDaily(); renderOggi(); };
+  if (DB && DB.qs.length) bindBonus(DB, () => { saveDaily(); renderOggi(); }, () => {
+    const n = DB.ans.filter(a => a && a.ok).length;
+    if (n === DB.qs.length) { const before = BADGES.filter(b => b[3](S)).map(b => b[0]); S.perfectBonus = (S.perfectBonus||0) + 1; save(); checkBadges(before); }
+  });
+  bindJolly(DG, () => { saveDaily(); renderOggi(); });
+  const sb = $("#bShare"); if (sb) sb.onclick = share;
+  const tb = $("#bTrain"); if (tb) tb.onclick = () => go("allena");
+  tick();
+  $("#dOggi").classList.toggle("hide", DG.done);
+}
+function finishDaily() {
+  const n = todayKey(), before = BADGES.filter(b => b[3](S)).map(b => b[0]);
+  S.played++;
+  if (DG.won) {
+    S.wins++; S.dist[DG.guesses.length - 1]++;
+    S.streak = S.lastWin === n - 1 ? S.streak + 1 : 1; S.lastWin = n; S.maxStreak = Math.max(S.maxStreak, S.streak);
+    if (DG.guesses.length === 1) S.aces++;
+    markFound(DG.id);
+    addXp((MAXT + 1 - DG.guesses.length) * 20 + Math.min(S.streak, 10) * 5);
+    addBus(1, "comune del giorno indovinato");
+    confetti();
+  } else { S.streak = 0; addXp(5); }
+  save(); checkBadges(before);
+}
+function shareText() {
+  const n = todayKey(), t = IDX[DG.id];
+  let s = `🔔 Campanile N° ${n} ${DG.won ? DG.guesses.length : "X"}/${MAXT}`;
+  if (DB && DB.ans.length) s += " " + DB.ans.map(a => a && a.ok ? "⭐" : "☆").join("");
+  s += "\n";
+  for (const gid of DG.guesses) {
+    if (gid === DG.id) { s += "🟩🟩🟩🟩🟩🎉\n"; break; }
+    const g = IDX[gid], p = prox(dist(g, t));
+    const full = Math.floor(p / 20), half = p % 20 >= 10 ? 1 : 0;
+    s += "🟩".repeat(full) + "🟨".repeat(half) + "⬜".repeat(5 - full - half) + arrowOf(bearing(g, t)) + "\n";
+  }
+  if (S.streak > 1) s += `🔥 ${S.streak} giorni di fila\n`;
+  return s + "Indovina il comune del giorno!";
+}
+async function share() {
+  const txt = shareText();
+  try { if (navigator.share) { await navigator.share({text:txt}); return; } } catch(e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(txt); toast("Risultato copiato: incollalo su WhatsApp!"); }
+  catch(e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Risultato copiato!"); } catch(_) { toast("Copia non riuscita"); } ta.remove(); }
+}
+function tick() {
+  const el = $("#cd"); if (!el) return;
+  const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const s = Math.max(0, Math.floor((next - now) / 1000));
+  el.textContent = [Math.floor(s/3600), Math.floor(s/60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":");
+}
+setInterval(() => {
+  tick();
+  if (DG && DG.mode === "daily" && dailyId(todayKey()) !== DG.id) { loadDaily(); if (VIEW === "oggi") renderOggi(); }
+}, 1000);
+
+/* ===== vista: ALLENAMENTO ===== */
+let TG = null, TStreak = 0;
+const DIFF = [{n:"Facile", min:20000, m:1}, {n:"Medio", min:5000, m:2}, {n:"Difficile", min:0, m:3}];
+function trainPool() {
+  const t = S.train, d = DIFF[t.diff];
+  let list = C.filter(c => c.p >= d.min);
+  if (t.area === "reg" && t.reg) list = list.filter(c => PROV[c.s].reg === t.reg);
+  if (t.area === "prov" && t.prov) list = C.filter(c => c.s === t.prov && (t.diff === 2 || c.p >= Math.min(d.min, 3000)));
+  if (t.area === "home" && S.home) { const H = IDX[S.home]; list = C.filter(c => dist(c, H) <= 35 && c.id !== S.home); }
+  return list.length ? list : C.filter(c => c.p >= d.min);
+}
+function newTrain() {
+  const pool = trainPool();
+  let pick, tries = 0;
+  do { pick = pool[Math.floor(Math.random() * pool.length)]; tries++; } while (tries < 30 && (S.found.includes(pick.id) || (TG && TG.id === pick.id)));
+  TG = newGame(pick.id, "train");
+}
+function trainOptions() {
+  const t = S.train;
+  const regs = REGS.map(r => `<option ${t.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("");
+  const provs = Object.values(PROV).sort((a,b) => a.n.localeCompare(b.n, "it")).map(p => `<option value="${p.sig}" ${t.prov === p.sig ? "selected" : ""}>${esc(p.n)}</option>`).join("");
+  return `<div class="card"><div class="lbl">Difficoltà</div><div class="seg" id="sDiff">${DIFF.map((d, i) => `<button data-i="${i}" class="${t.diff === i ? "on" : ""}">${d.n}${d.m > 1 ? " ×" + d.m : ""}</button>`).join("")}</div>
+    <div class="lbl">Zona</div><div class="seg" id="sArea">${[["it","Italia"],["reg","Regione"],["prov","Provincia"],["home","Vicino a casa"]].map(([k, n]) => `<button data-k="${k}" class="${t.area === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    ${t.area === "reg" ? `<select class="sel" id="sReg"><option value="">Scegli la regione…</option>${regs}</select>` : ""}
+    ${t.area === "prov" ? `<select class="sel" id="sProv"><option value="">Scegli la provincia…</option>${provs}</select>` : ""}
+    ${t.area === "home" ? (S.home ? `<div class="muted" style="text-align:left">Comuni entro 35 km da 🏡 ${esc(IDX[S.home].n)}. <button style="text-decoration:underline" id="bHome2">Cambia</button></div>` : `<button class="btn ghost full" id="bHome2">🏡 Imposta il tuo comune</button>`) : ""}
+  </div>`;
+}
+async function renderAllena(fresh) {
+  if (!TG) newTrain();
+  let h = trainOptions();
+  h += await shapeHtml(TG, `🎯 Serie ${TStreak}`);
+  h += hintsHtml(TG) + inputHtml(TG) + jollyHtml(TG) + guessRows(TG, fresh);
+  if (TG.done) {
+    h += await revealHtml(TG);
+    h += `<button class="btn terra full" id="bNextT">Prossimo comune →</button>`;
+  } else h += `<button class="btn ghost full" id="bSkip">Salta (la serie si azzera)</button>`;
+  $("#view").innerHTML = h;
+  bindInput(TG, async id => {
+    applyGuess(TG, id);
+    if (TG.done) {
+      if (TG.won) {
+        TStreak++;
+        S.trainWins = (S.trainWins||0) + 1; save();
+        if (S.trainWins % 5 === 0) addBus(1, "5 allenamenti superati");
+        const before = BADGES.filter(b => b[3](S)).map(b => b[0]);
+        if (S.train.diff === 2) S.hardWins = (S.hardWins||0) + 1;
+        const nw = markFound(TG.id);
+        addXp((MAXT + 1 - TG.guesses.length) * 4 * DIFF[S.train.diff].m + (nw ? 5 : 0));
+        checkBadges(before);
+        if (TG.guesses.length <= 2) confetti(.5);
+      } else TStreak = 0;
+    }
+    await renderAllena(true);
+    if (!TG.done) $("#q") && $("#q").focus();
+  });
+  bindJolly(TG, () => renderAllena());
+  const nb = $("#bNextT"); if (nb) nb.onclick = () => { newTrain(); renderAllena(); window.scrollTo({top:0, behavior:"smooth"}); };
+  const sk = $("#bSkip"); if (sk) sk.onclick = () => { TStreak = 0; TG.done = true; renderAllena(); };
+  document.querySelectorAll("#sDiff button").forEach(b => b.onclick = () => { S.train.diff = +b.dataset.i; save(); newTrain(); renderAllena(); });
+  document.querySelectorAll("#sArea button").forEach(b => b.onclick = () => {
+    S.train.area = b.dataset.k; save();
+    if (S.train.area === "home" && !S.home) { renderAllena(); return; }
+    if ((S.train.area === "reg" && !S.train.reg) || (S.train.area === "prov" && !S.train.prov)) { renderAllena(); return; }
+    newTrain(); renderAllena();
+  });
+  const sr = $("#sReg"); if (sr) sr.onchange = () => { S.train.reg = sr.value; save(); newTrain(); renderAllena(); };
+  const sp = $("#sProv"); if (sp) sp.onchange = () => { S.train.prov = sp.value; save(); newTrain(); renderAllena(); };
+  const bh = $("#bHome2"); if (bh) bh.onclick = () => homeModal(() => { newTrain(); renderAllena(); });
+}
+
+/* ===== vista: ALBUM ===== */
+let selProv = null;
+async function renderAlbum() {
+  const it = await getItaly();
+  const cnt = {}; S.found.forEach(id => { const c = IDX[id]; if (c) cnt[c.s] = (cnt[c.s]||0) + 1; });
+  const col = f => { if (!f) return "#e6dcc8"; const t = Math.min(1, Math.sqrt(f) * 1.6); const a = [230,220,200], b = [63,125,78]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * (.25 + .75*t))).join(",")})`; };
+  let paths = "";
+  for (const [sig, d] of it.p) {
+    const tot = PROV[sig] ? PROV[sig].c.length : 1, f = (cnt[sig]||0) / tot;
+    paths += `<path d="${d}" data-s="${sig}" fill="${cnt[sig] ? col(f) : "#e6dcc8"}" class="${selProv === sig ? "selp" : ""}"/>`;
+  }
+  let homeDot = "";
+  if (S.home) { const H = IDX[S.home]; homeDot = `<text x="${(H.lon*it.k - it.x0)*it.sc}" y="${(-H.lat - it.y0)*it.sc}" font-size="26" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none">🏡</text>`; }
+  const pct = (S.found.length / C.length * 100);
+  let h = `<div class="card"><div class="row" style="align-items:flex-end"><div><div class="big">${S.found.length}</div><div class="muted" style="text-align:left">comuni scoperti su ${C.length.toLocaleString("it-IT")}</div></div><div style="text-align:right"><div class="big" style="font-size:24px">${pct < 1 ? pct.toFixed(2) : pct.toFixed(1)}%</div><div class="muted" style="text-align:right">d'Italia</div></div></div>
+    <svg class="italy" viewBox="-10 -10 ${it.w + 20} ${it.h + 20}" id="italy">${paths}${homeDot}</svg>
+    <div class="muted" id="provInfo">${selProv ? provInfo(selProv, cnt) : "Tocca una provincia per vedere quanti comuni hai scoperto"}</div></div>`;
+  // regioni
+  const regTot = {}, regF = {};
+  C.forEach(c => { const r = PROV[c.s].reg; regTot[r] = (regTot[r]||0) + 1; });
+  S.found.forEach(id => { const c = IDX[id]; if (c) { const r = PROV[c.s].reg; regF[r] = (regF[r]||0) + 1; } });
+  h += `<div class="card"><div class="lbl">Regioni</div><div class="regs">` + REGS.map(r => `<div class="reg"><span>${esc(r)}</span><div class="bar"><i style="width:${(regF[r]||0) / regTot[r] * 100}%"></i></div><span>${regF[r]||0}/${regTot[r]}</span></div>`).join("") + `</div></div>`;
+  h += `<div class="card"><div class="lbl">Medaglie</div><div class="badges">` + BADGES.map(b => `<div class="badge ${b[3](S) ? "on" : ""}"><span>${b[1]}</span>${esc(b[2])}</div>`).join("") + `</div></div>`;
+  h += `<div class="card"><div class="lbl">Il tuo comune</div>${S.home ? `<p>🏡 <b>${esc(IDX[S.home].n)}</b> (${IDX[S.home].s})</p>` : `<p class="muted" style="text-align:left">Imposta il paese in cui vivi: ogni giorno vedrai quanto dista il comune misterioso e potrai allenarti sui comuni vicini.</p>`}<button class="btn ghost full" id="bHome" style="margin-top:8px">${S.home ? "Cambia comune" : "🏡 Imposta il tuo comune"}</button></div>`;
+  $("#view").innerHTML = h;
+  $("#italy").onclick = e => { const s = e.target.dataset && e.target.dataset.s; if (s) { selProv = s; renderAlbum(); } };
+  $("#bHome").onclick = () => homeModal(renderAlbum);
+}
+function provInfo(sig, cnt) {
+  const P = PROV[sig]; if (!P) return "";
+  return `<b>${esc(P.n)}</b> · ${cnt[sig]||0} di ${P.c.length} comuni scoperti · <button style="text-decoration:underline;color:var(--terra);font-weight:600" onclick="trainHere('${sig}')">allenati qui</button>`;
+}
+function trainHere(sig) { S.train.area = "prov"; S.train.prov = sig; save(); newTrain(); go("allena"); }
+
+/* ===== bussole e jolly mappa ===== */
+function renderBus() { $("#busN").textContent = S.bus; }
+function addBus(n, why) {
+  S.bus += n; save(); renderBus();
+  const b = $("#bBus"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+  setTimeout(() => toast("🧭 +" + n + " bussola: " + why), 700);
+}
+function jollyHtml(G) {
+  if (G.done || !G.guesses.length) return "";
+  const miss = missOf(G);
+  if (G.jolly) return `<div class="jolly on"><span style="font-size:22px">🗺️</span><div class="f"><b>Jolly mappa attivo</b><br>Si aggiorna a ogni tentativo</div><button class="btn gold" id="bMap">Apri la mappa</button></div>`;
+  if (miss < 4) return `<div class="jolly"><span style="font-size:22px;filter:grayscale(1);opacity:.5">🗺️</span><div class="f">Jolly mappa disponibile dopo 4 errori (${miss}/4)</div></div>`;
+  return `<div class="jolly on"><span style="font-size:22px">🗺️</span><div class="f"><b>Jolly mappa</b><br>Vedi la zona e i nomi dei paesi</div><button class="btn gold" id="bMap" ${S.bus < 1 ? "disabled" : ""}>Usa 1 🧭</button></div>`;
+}
+function bindJolly(G, rerender) {
+  const b = $("#bMap"); if (!b) return;
+  b.onclick = () => {
+    if (!G.jolly) {
+      if (S.bus < 1) return toast("Non hai bussole: indovina il comune del giorno o supera 5 allenamenti");
+      S.bus--; G.jolly = true; save(); renderBus(); rerender();
+    }
+    openMap(G, name => { const q = $("#q"); if (q) { q.value = name; q.dispatchEvent(new Event("input")); q.focus(); } });
+  };
+}
+const ELEV = [[100,"#a9cb8c","0–100 m"],[300,"#c8d898","100–300"],[600,"#e2d69e"," 300–600"],[1000,"#d9bb8b","600–1000"],[1600,"#bf9c7c","1000–1600"],[9999,"#ece8e2","oltre"]];
+const elevCol = e => ELEV.find(x => e < x[0])[1];
+/* Mappa satellitare (Leaflet). Fornitore: "esri" (nessuna chiave) oppure "mapbox" con MAPBOX_TOKEN. */
+const MAP_PROVIDER = "esri";
+const MAPBOX_TOKEN = "";
+function satLayer() {
+  if (MAP_PROVIDER === "mapbox" && MAPBOX_TOKEN)
+    return L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}@2x?access_token=" + MAPBOX_TOKEN,
+      {tileSize:512, zoomOffset:-1, maxZoom:19, attribution:'© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © Maxar'});
+  return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:19, attribution:"Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"});
+}
+function shapeToLatLngs(sh) {
+  const [, , d, x0, y0, sc, k] = sh, rings = [];
+  for (const part of d.split("M")) {
+    if (!part) continue;
+    const ring = part.replace("Z", "").split("L").map(pt => { const [X, Y] = pt.split(",").map(Number); return [-(Y / sc + y0), (X / sc + x0) / k]; });
+    if (ring.length > 2) rings.push(ring);
+  }
+  return rings;
+}
+async function openMap(G, onPick) {
+  const last = IDX[G.guesses[G.guesses.length - 1]], tgt = IDX[G.id];
+  const r = Math.max(4, dist(last, tgt)), R = r * 1.18;
+  const gs = new Set(G.guesses), pl = provLock(G);
+  const near = C.filter(c => dist(c, last) <= R + 14);
+  const within = C.filter(c => !gs.has(c.id) && (!pl || c.s === pl) && dist(c, last) <= r * 1.03 + .5).sort((a, b) => a.n.localeCompare(b.n, "it"));
+  const km = r < 10 ? r.toFixed(1) : Math.round(r);
+  const m = document.createElement("div"); m.className = "mapm";
+  m.innerHTML = `<div class="top"><div class="f"><b>🗺️ Jolly mappa</b><br>Il comune misterioso dista <b>${km} km</b> da <b style="color:#b0201b">${esc(last.n)}</b>: è lungo il cerchio tratteggiato</div><button class="btn" data-x>Chiudi</button></div>
+    <div class="lst"><div class="h"><b>${within.length} comuni</b> entro ${km} km${pl ? " in provincia di " + esc(PROV[pl].n) : ""}: uno di questi è quello giusto. Tocca un nome per provarlo.</div><div class="chips">${within.map(c => `<button data-n="${esc(c.n)}">${esc(c.n)}</button>`).join("")}</div></div>
+    <div class="sv"><div id="lmap" style="position:absolute;inset:0"></div></div>`;
+  document.body.appendChild(m);
+  const close = () => { if (m._map) m._map.remove(); m.remove(); };
+  m.querySelector("[data-x]").onclick = close;
+  m.querySelectorAll(".chips button").forEach(b => b.onclick = () => { close(); onPick && onPick(b.dataset.n); });
+  if (!window.L) { m.querySelector(".sv").innerHTML = `<p class="muted" style="padding:40px;color:#fff">Mappa non disponibile: controlla la connessione.</p>`; return; }
+  const map = L.map("lmap", {zoomControl:true, attributionControl:true});
+  m._map = map;
+  map.fitBounds(L.latLng(last.lat, last.lon).toBounds(r * 2000), {padding:[12, 12]});
+  const sat = satLayer().addTo(map);
+  const rilievo = L.layerGroup();
+  const files = {};
+  await Promise.all([...new Set(near.map(c => c.s))].map(async s => files[s] = await shapeFile(s)));
+  const polys = [];
+  const styleFor = (c, relief) => {
+    const isLast = c.id === last.id, isG = gs.has(c.id);
+    return {color:isLast ? "#ff3b30" : isG ? "#ffb020" : relief ? "#6f6656" : "#ffffff", weight:isLast ? 3.5 : isG ? 2.5 : relief ? .7 : 1,
+      opacity:isLast || isG ? 1 : relief ? .6 : .75, fillColor:elevCol(c.e), fillOpacity:relief ? 1 : 0};
+  };
+  for (const c of near) {
+    const sh = files[c.s] && files[c.s][c.id]; if (!sh || sh.length < 7) continue;
+    const p = L.polygon(shapeToLatLngs(sh), styleFor(c, false)).addTo(map);
+    p._c = c; polys.push(p);
+    if (c.id === last.id || gs.has(c.id)) p.bindTooltip(esc(c.n), {permanent:true, direction:"center", className:c.id === last.id ? "tt last" : "tt"});
+  }
+  polys.filter(p => p._c.id === last.id || gs.has(p._c.id)).forEach(p => p.bringToFront());
+  const circle = L.circle([last.lat, last.lon], {radius:r * 1000, color:"#ff3b30", weight:2.5, dashArray:"8 6", fill:false, interactive:false}).addTo(map);
+  L.control.layers({"Satellite":sat, "Rilievo":rilievo}, null, {position:"topright", collapsed:false}).addTo(map);
+  map.on("baselayerchange", e => {
+    const relief = e.name === "Rilievo";
+    map.getContainer().style.background = relief ? "#9cc6dc" : "#1f2a2e";
+    polys.forEach(p => p.setStyle(styleFor(p._c, relief)));
+  });
+  setTimeout(() => map.invalidateSize(), 50);
+}
+
+/* ===== modali ===== */
+function modal(html, onReady) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="sheet">${html}<button class="btn ghost full" data-close style="margin-top:14px">Chiudi</button></div>`;
+  m.onclick = e => { if (e.target === m || e.target.closest("[data-close]")) m.remove(); };
+  document.body.appendChild(m);
+  onReady && onReady(m);
+  return m;
+}
+function statsModal() {
+  const mx = Math.max(1, ...S.dist), cur = DG && DG.won ? DG.guesses.length : 0;
+  modal(`<h2 class="serif">Statistiche</h2><div class="stats"><div><b>${S.played}</b><small>giocate</small></div><div><b>${S.played ? Math.round(S.wins / S.played * 100) : 0}%</b><small>vinte</small></div><div><b>${S.streak}</b><small>serie</small></div><div><b>${S.maxStreak}</b><small>record</small></div></div>
+    <div class="lbl">Tentativi</div><div class="dist">${S.dist.map((v, i) => `<div><span style="width:12px">${i+1}</span><i class="${cur === i+1 ? "cur" : ""}" style="width:${Math.max(6, v / mx * 100)}%">${v}</i></div>`).join("")}</div>`);
+}
+function helpModal() {
+  modal(`<h2 class="serif">Come si gioca</h2><div class="help">
+    <p>Ogni giorno c'è un <b>comune misterioso</b>, uguale per tutti. Lo riconosci dalla sagoma? Hai <b>6 tentativi</b>.</p>
+    <p>Dopo ogni tentativo vedi la <b>distanza</b>, la <b>direzione</b> ⬆️↗️ e quanto sei vicino in <b>%</b>.</p>
+    <p>Sbagli? Si sbloccano gli indizi: <b>regione</b> dopo 1 errore, <b>provincia</b> dopo 3 (da lì cerchi solo tra i comuni di quella provincia), <b>iniziale</b> dopo 5.</p>
+    <p>Dopo 4 errori puoi giocare il <b>jolly mappa 🗺️</b>: una cartina della zona intorno al tuo ultimo tentativo, con tutti i nomi dei paesi. Il raggio è la distanza dal comune misterioso: il comune si trova lungo il cerchio. Costa 1 <b>bussola 🧭</b>. Guadagni una bussola per ogni comune del giorno indovinato e ogni 5 allenamenti superati.</p>
+    <p>Finito il comune del giorno ci sono i <b>3 bonus ⭐</b>, poi puoi continuare con l'<b>Allenamento</b> infinito: scegli difficoltà, regione o i comuni vicino a casa tua.</p>
+    <p>Ogni comune indovinato entra nel tuo <b>Album</b>: colora l'Italia e sblocca le medaglie. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
+}
+function homeModal(after) {
+  modal(`<h2 class="serif">Il tuo comune</h2><p class="muted" style="text-align:left;margin-bottom:10px">Dove vivi? Resta salvato solo su questo dispositivo.</p><div class="inp" id="inpBox"><input id="q" placeholder="Cerca il tuo comune…" autocomplete="off"><button class="btn terra" id="go">OK</button><div class="sug hide" id="sug"></div></div>`, m => {
+    bindInput({guesses:[]}, id => { S.home = id; save(); m.remove(); toast("🏡 " + IDX[id].n + " è casa tua"); after && after(); });
+    setTimeout(() => $("#q").focus(), 50);
+  });
+}
+$("#bStats").onclick = statsModal;
+$("#bHelp").onclick = helpModal;
+$("#bBus").onclick = () => modal(`<h2 class="serif">🧭 Bussole: ${S.bus}</h2><div class="help"><p>Le bussole servono per il <b>jolly mappa</b>, che puoi giocare dopo 4 errori.</p><p>+1 per ogni <b>comune del giorno</b> indovinato<br>+1 ogni <b>5 allenamenti</b> superati (${(S.trainWins||0) % 5}/5)</p></div>`);
+
+/* ===== coriandoli ===== */
+function confetti(k) {
+  k = k || 1;
+  const cv = document.createElement("canvas"); cv.className = "confetti"; cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
+  const x = cv.getContext("2d"), cols = ["#c4532d","#3f7d4e","#d49a2a","#ffffff","#2f6f9f"];
+  const P = Array.from({length:Math.round(120*k)}, () => ({x:innerWidth/2 + (Math.random() - .5)*80, y:innerHeight*.35, vx:(Math.random() - .5)*12, vy:-Math.random()*12 - 4, s:4 + Math.random()*5, c:cols[Math.floor(Math.random()*5)], r:Math.random()*6}));
+  let t = 0;
+  (function f() {
+    x.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.r += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); x.restore(); });
+    if (++t < 110) requestAnimationFrame(f); else cv.remove();
+  })();
+}
+
+/* ===== navigazione ===== */
+function go(v) {
+  VIEW = v;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0, 0);
+  ({oggi:renderOggi, allena:renderAllena, album:renderAlbum})[v]();
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+
+(async function boot() {
+  try { await loadData(); }
+  catch(e) { $("#view").innerHTML = `<p class="muted" style="padding:60px 0">Non riesco a caricare i dati. Ricarica la pagina.</p>`; return; }
+  renderLevel(); renderBus(); loadDaily(); go("oggi");
+  if (!S.seenHelp) { S.seenHelp = true; save(); helpModal(); }
+})();
+</script>
+</body>
+</html>
