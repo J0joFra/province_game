@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Campanile — il comune del giorno</title>
 <meta name="description" content="Campanile: ogni giorno un comune italiano da indovinare dalla sua sagoma in 6 tentativi. Indizi, jolly mappa satellitare, allenamento infinito e album dei comuni scoperti.">
 <meta property="og:title" content="Campanile — il comune del giorno">
@@ -14,108 +14,125 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
-:root{--bg:#f7f1e5;--card:#fffdf8;--ink:#1f2a2e;--ink2:#56636a;--ink3:#8b969b;--line:#e4dccb;--terra:#c4532d;--terra2:#e9b29d;--green:#3f7d4e;--gold:#d49a2a;--r:14px}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%}
-body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+:root{--bg:#f7f1e5;--card:#fffdf8;--ink:#1f2a2e;--ink2:#56636a;--ink3:#8b969b;--line:#e4dccb;--terra:#c4532d;--green:#3f7d4e;--gold:#d49a2a;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#ece3d1;-webkit-tap-highlight-color:transparent;overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-.wrap{max-width:500px;margin:0 auto;padding:0 14px 90px}
-header{display:flex;align-items:center;gap:8px;padding:12px 0 8px}
-header h1{font-size:26px;font-weight:700;letter-spacing:.2px;flex:1;display:flex;align-items:center;gap:8px}
-header h1 small{font:600 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-top:6px}
-.ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--card);border:1px solid var(--line)}
-.lvl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-bottom:10px}
-.lvl .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.lvl .bar i{display:block;height:100%;background:var(--gold);transition:width .6s}
-.lvl b{color:var(--ink)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
-.shape{position:relative;aspect-ratio:1.25;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff 0,#fbf6ec 70%);border-radius:var(--r);border:1px solid var(--line);margin-bottom:10px;overflow:hidden}
-.shape svg{width:82%;height:82%}
+.app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--bg);padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:6px;padding:8px 12px 9px;position:relative}
+header h1{font-size:21px;font-weight:700;flex:1;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+header h1 small{font:700 11px system-ui;color:var(--ink3)}
+.chip{height:34px;padding:0 10px;border-radius:17px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:4px;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.lv{font-weight:600;font-size:12.5px;max-width:118px;overflow:hidden}
+.chip.bump{animation:pop .5s}
+.ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--card);border:1px solid var(--line);flex:none}
+.xp{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.xp i{display:block;height:100%;background:var(--gold);transition:width .6s}
+main{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;-webkit-overflow-scrolling:touch}
+.play{display:flex;flex-direction:column;gap:8px;min-height:100%}
+.shape{position:relative;flex:1 1 0;min-height:150px;background:radial-gradient(circle at 50% 45%,#fff 0,#fbf6ec 75%);border-radius:var(--r);border:1px solid var(--line);overflow:hidden}
+.shape svg{position:absolute;inset:0;margin:auto;width:84%;height:84%}
 .shape path{fill:var(--terra);stroke:#8e3519;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.shape .no{position:absolute;left:12px;top:10px;font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.5px}
-.shape .home{position:absolute;right:12px;top:10px;font-size:12px;color:var(--ink2)}
-.hints{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.hint{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center;min-height:50px;display:flex;flex-direction:column;justify-content:center}
-.hint small{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3)}
-.hint b{font-size:13px;line-height:1.2}
-.hint.lock b{color:var(--ink3);font-weight:500;font-size:12px}
-.hint.open{border-color:var(--gold);background:#fdf3dc;animation:pop .35s}
+.shape .no{position:absolute;left:10px;top:8px;font-size:12px;font-weight:700;color:var(--ink3)}
+.shape .home{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--ink2)}
+.shape .skip{position:absolute;right:8px;top:6px;font-size:12.5px;font-weight:600;color:var(--ink2);padding:4px 8px;border-radius:8px;background:#fff9;border:1px solid var(--line)}
+.hints{display:flex;gap:6px;flex:none}
+.hint{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 6px;text-align:center;height:42px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.hint small{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);line-height:1.2}
+.hint b{font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint.lock b{color:var(--ink3);font-weight:500;font-size:11.5px}
+.hint.open{border-color:var(--gold);background:#fdf3dc}
+.hint.new{animation:pop .4s}
 @keyframes pop{50%{transform:scale(1.06)}}
-.inp{position:relative;display:flex;gap:6px;margin-bottom:10px}
-.inp input{flex:1;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none;min-width:0}
+.guesses{display:flex;flex-direction:column;gap:4px;flex:none}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 66px 30px 44px;gap:4px}
+.g>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 8px;display:flex;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums;height:32px}
+.g .nm{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.g .nm small{color:var(--ink3);font-weight:500}
+.g .km,.g .ar,.g .pc{justify-content:center;white-space:nowrap;padding:0 2px}
+.g .km{font-size:12.5px}
+.g.win>div{background:#e4f0e5;border-color:#a9cdb0}
+.g.new>div{animation:pop .4s}
+.dock{background:var(--card);border-top:1px solid var(--line);padding:7px 12px 8px}
+.dinfo{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-bottom:6px;min-height:16px}
+.dinfo .f{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dinfo b{color:var(--ink)}
+.dots{display:flex;gap:3px;flex:none}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.u{background:var(--terra)}
+.dots i.w{background:var(--green)}
+.inp{position:relative;display:flex;gap:6px}
+.inp input{flex:1;font:inherit;font-size:16px;height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none}
 .inp input:focus{border-color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:650;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:650;white-space:nowrap}
 .btn.terra{background:var(--terra)}.btn.green{background:var(--green)}.btn.gold{background:var(--gold);color:#2a1d05}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.full{width:100%}
+.btn.sm{height:38px;padding:0 12px;font-size:14px}
 .btn:disabled{opacity:.4;cursor:default}
-.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002;z-index:20;max-height:260px;overflow:auto}
-.sug button{display:flex;width:100%;text-align:left;padding:10px 14px;gap:6px;border-bottom:1px solid #f1ece2}
+.mb{position:relative;width:46px;height:46px;border-radius:12px;font-size:21px;display:grid;place-items:center;flex:none;background:#f1e9d8;border:1.5px solid var(--line)}
+.mb.on{background:var(--gold);border-color:var(--gold)}
+.mb.off{filter:grayscale(1);opacity:.55}
+.mb small{position:absolute;right:-5px;top:-6px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px;line-height:1.4}
+.sug{position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 -6px 24px #0002;z-index:20;max-height:42vh;overflow:auto}
+.sug button{display:flex;width:100%;text-align:left;padding:11px 14px;gap:6px;border-bottom:1px solid #f1ece2}
 .sug button.on,.sug button:hover{background:#f6efe2}
 .sug small{color:var(--ink3)}
-.guesses{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.g{display:grid;grid-template-columns:1fr 78px 40px 52px;gap:6px;align-items:stretch}
-.g>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;min-height:40px}
-.g .nm{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;line-height:22px}
-.g .nm small{color:var(--ink3);font-weight:500}
-.g .km,.g .ar,.g .pc{justify-content:center;white-space:nowrap}
-.g .km{font-size:13px}
-.g .ar span{display:inline-block;font-size:18px;transition:transform .5s}
-.g.empty>div{background:transparent;border-style:dashed}
-.g.win>div{background:#e4f0e5;border-color:#a9cdb0}
-.g.new>div{animation:pop .4s}
-.reveal{text-align:center}
-.reveal h2{font-size:28px;line-height:1.1;margin:4px 0}
-.reveal .sub{color:var(--ink2)}
-.tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
-.tag{font-size:12.5px;padding:4px 10px;border-radius:20px;background:#f1e9d8}
-.pmap{width:100%;height:auto;max-height:260px;display:block;margin:8px auto 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.reveal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.reveal .sub{color:var(--ink2);font-size:13px}
+.reveal h2{font-size:24px;line-height:1.1;margin:2px 0 3px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#f1e9d8;white-space:nowrap}
+.pmap{width:100%;height:auto;max-height:24vh;display:block}
 .pmap path{fill:#efe6d2;stroke:#c9bb9c;stroke-width:.5;vector-effect:non-scaling-stroke}
 .pmap path.t{fill:var(--terra);stroke:#8e3519;stroke-width:1.5}
 .pmap path.gs{fill:#f3d48c}
 .pmap path.h{fill:#9cc3a5}
-.stars{font-size:22px;letter-spacing:4px;margin:6px 0}
+.stars{font-size:20px;letter-spacing:4px}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
-.count{font-size:13px;color:var(--ink2);text-align:center;margin-top:10px}
+.count{font-size:12px;color:var(--ink2);text-align:center;margin-top:6px}
 .count b{font-variant-numeric:tabular-nums;color:var(--ink)}
-.bonus h3{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
-.bonus .q{font-size:18px;font-weight:650;margin-bottom:10px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.opt{padding:12px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;text-align:center}
+.bonus h3{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.bonus .q{font-size:16px;font-weight:650;margin-bottom:8px}
+.bonus.done{display:flex;align-items:center;justify-content:space-between}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{padding:10px 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;text-align:center;font-size:14px}
 .opt.ok{background:#dcefe0;border-color:var(--green)}
 .opt.ko{background:#f8ddd3;border-color:var(--terra)}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffdf8f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-.tabs .in{display:flex;max-width:500px;width:100%}
-.tabs button{flex:1;padding:9px 0 10px;font-size:12px;font-weight:600;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
-.tabs button span{font-size:20px}
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;padding:6px 0 7px;font-size:11.5px;font-weight:600;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:0;position:relative}
+.tabs button span{font-size:19px;line-height:1.2}
 .tabs button.on{color:var(--ink)}
-.tabs button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--terra)}
-.tabs .dot{position:absolute;top:6px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--terra)}
-.seg{display:flex;background:#efe7d6;border-radius:10px;padding:3px;gap:3px;margin-bottom:8px}
-.seg button{flex:1;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0001}
-select.sel{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;margin-bottom:8px}
-.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink3);margin:4px 0 6px;font-weight:600}
-.italy{width:100%;height:auto;display:block}
+.tabs button.on::before{content:"";position:absolute;top:0;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--terra)}
+.tabs .dot{position:absolute;top:5px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--terra)}
+.tops{display:flex;gap:6px;flex:none}
+.tops select{flex:1;font:inherit;font-size:14px;height:38px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin:0 0 6px;font-weight:600}
+.italy{width:100%;height:auto;max-height:46vh;display:block;margin:0 auto}
 .italy path{stroke:#fff;stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
 .italy path.selp{stroke:var(--ink);stroke-width:2}
-.big{font-size:34px;font-weight:750;line-height:1}
-.regs{display:flex;flex-direction:column;gap:6px}
-.reg{display:grid;grid-template-columns:120px 1fr 54px;gap:8px;align-items:center;font-size:13px}
-.reg .bar{height:8px;background:#efe7d6;border-radius:4px;overflow:hidden}
+.big{font-size:28px;font-weight:750;line-height:1}
+.regs{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.reg{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:12.5px}
+.reg .bar{height:7px;background:#efe7d6;border-radius:4px;overflow:hidden}
 .reg .bar i{display:block;height:100%;background:var(--green)}
 .reg span:last-child{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
-.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.badge{text-align:center;padding:10px 4px;border-radius:12px;background:#f3ecdf;font-size:11px;line-height:1.2;color:var(--ink2)}
-.badge span{display:block;font-size:26px;margin-bottom:4px;filter:grayscale(1);opacity:.35}
+details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+details summary::after{content:"▾";color:var(--ink3)}
+details[open] summary::after{content:"▴"}
+.badges{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.badge{text-align:center;padding:6px 2px;border-radius:10px;background:#f3ecdf;font-size:9.5px;line-height:1.15;color:var(--ink2)}
+.badge span{display:block;font-size:21px;margin-bottom:2px;filter:grayscale(1);opacity:.35}
 .badge.on{background:#fdf0d2;color:var(--ink)}
 .badge.on span{filter:none;opacity:1}
 .modal{position:fixed;inset:0;background:#1f2a2e88;z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.modal .sheet{background:var(--bg);width:100%;max-width:500px;border-radius:18px 18px 0 0;padding:18px 16px 26px;max-height:88vh;overflow:auto;animation:up .25s ease-out}
+.modal .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-.modal h2{font-size:22px;margin-bottom:10px}
+.modal h2{font-size:21px;margin-bottom:10px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:14px}
 .stats b{display:block;font-size:24px}
 .stats small{font-size:11px;color:var(--ink2)}
@@ -123,22 +140,14 @@ select.sel{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1.
 .dist div{display:flex;align-items:center;gap:6px;font-size:13px}
 .dist i{display:block;height:20px;background:#d8cfbd;border-radius:4px;min-width:22px;text-align:right;padding-right:6px;font-style:normal;font-weight:700;color:#fff;line-height:20px;font-size:12px}
 .dist i.cur{background:var(--green)}
-.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;box-shadow:0 6px 20px #0004;animation:up .25s;max-width:90vw;text-align:center}
-.help p{margin-bottom:10px;color:var(--ink2)}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;box-shadow:0 6px 20px #0004;animation:up .25s;max-width:90vw;text-align:center}
+.help p{margin-bottom:10px;color:var(--ink2);font-size:14.5px}
 .help b{color:var(--ink)}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .muted{color:var(--ink3);font-size:13px;text-align:center}
 .hide{display:none!important}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
-.bus{display:flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
-.bus.bump{animation:pop .5s}
-.jolly{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--line);margin-bottom:12px;font-size:13.5px;color:var(--ink2)}
-.jolly.on{border:1.5px solid var(--gold);background:#fdf3dc;color:var(--ink)}
-.jolly .f{flex:1}
-.jolly .btn{padding:9px 12px;font-size:13.5px}
-.filt{font-size:12.5px;color:var(--ink2);margin:-4px 0 10px;display:flex;align-items:center;gap:6px}
-.filt b{color:var(--ink)}
 .mapm{position:fixed;inset:0;z-index:55;background:#1f2a2e;display:flex;flex-direction:column}
 .mapm .top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
 .mapm .top .f{flex:1;font-size:13.5px;line-height:1.3}
@@ -158,21 +167,23 @@ select.sel{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1.
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
   <header>
-    <h1 class="serif">🔔 Campanile <small id="hNo"></small></h1>
-    <button class="bus" id="bBus" title="Bussole: servono per i jolly mappa">🧭 <span id="busN">0</span></button>
+    <h1 class="serif">🔔 Campanile</h1>
+    <button class="chip lv" id="bLv" title="Livello">🎖️ <span id="lvName">Turista</span></button>
+    <button class="chip" id="bBus" title="Bussole: servono per i jolly mappa">🧭 <span id="busN">0</span></button>
     <button class="ib" id="bHelp" aria-label="Come si gioca">?</button>
     <button class="ib" id="bStats" aria-label="Statistiche">📊</button>
+    <div class="xp"><i id="lvBar"></i></div>
   </header>
-  <div class="lvl"><span>🎖️ <b id="lvName">Turista</b></span><div class="bar"><i id="lvBar"></i></div><span id="lvXp">0 XP</span></div>
-  <div id="view"><p class="muted" style="padding:60px 0">Carico i comuni d'Italia…</p></div>
+  <main id="view"><p class="muted" style="padding:60px 0">Carico i comuni d'Italia…</p></main>
+  <div class="dock" id="dock"></div>
+  <nav class="tabs">
+    <button data-v="oggi" class="on"><span>📅</span>Oggi<i class="dot hide" id="dOggi"></i></button>
+    <button data-v="allena"><span>🎯</span>Allenamento</button>
+    <button data-v="album"><span>🗺️</span>Album</button>
+  </nav>
 </div>
-<nav class="tabs"><div class="in">
-  <button data-v="oggi" class="on"><span>📅</span>Oggi<i class="dot hide" id="dOggi"></i></button>
-  <button data-v="allena"><span>🎯</span>Allenamento</button>
-  <button data-v="album"><span>🗺️</span>Album</button>
-</div></nav>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -255,7 +266,7 @@ function levelOf(xp) { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i
 function renderLevel() {
   const L = levelOf(S.xp);
   $("#lvName").textContent = L.name;
-  $("#lvXp").textContent = S.xp + " XP";
+  $("#bLv").title = S.xp + " XP" + (L.hi ? " · prossimo titolo a " + L.hi : "");
   $("#lvBar").style.width = (L.hi ? (S.xp - L.lo) / (L.hi - L.lo) * 100 : 100) + "%";
 }
 function markFound(id) {
@@ -275,7 +286,7 @@ const regionsFound = s => new Set(s.found.map(id => IDX[id] && PROV[IDX[id].s].r
 /* ===== partita (comune, tentativi) ===== */
 function newGame(id, mode) { return {id, mode, guesses:[], done:false, won:false, bonus:null}; }
 function hintsHtml(G) {
-  const c = IDX[G.id], miss = G.guesses.length - (G.won ? 1 : 0), all = G.done;
+  const c = IDX[G.id], miss = missOf(G), all = G.done;
   const h = [
     {n:"Regione", at:1, v:PROV[c.s].reg},
     {n:"Provincia", at:3, v:PROV[c.s].n},
@@ -283,35 +294,38 @@ function hintsHtml(G) {
   ];
   return `<div class="hints">` + h.map(x => {
     const open = all || miss >= x.at;
-    return `<div class="hint ${open ? "open" : "lock"}" ${open && !all && miss === x.at ? "" : 'style="animation:none"'}><small>${x.n}</small><b>${open ? esc(x.v) : "🔒 dopo " + x.at + " " + (x.at > 1 ? "errori" : "errore")}</b></div>`;
+    return `<div class="hint ${open ? "open" : "lock"} ${open && !all && miss === x.at && G._fresh ? "new" : ""}"><small>${x.n}</small><b>${open ? esc(x.v) : "🔒 " + x.at + " " + (x.at > 1 ? "errori" : "errore")}</b></div>`;
   }).join("") + `</div>`;
 }
 function guessRows(G, fresh) {
+  if (!G.guesses.length) return "";
   const t = IDX[G.id]; let h = `<div class="guesses">`;
-  for (let i = 0; i < MAXT; i++) {
-    const gid = G.guesses[i];
-    if (!gid) { h += `<div class="g empty"><div></div><div></div><div></div><div></div></div>`; continue; }
+  G.guesses.forEach((gid, i) => {
     const g = IDX[gid], win = gid === G.id, km = dist(g, t);
     h += `<div class="g ${win ? "win" : ""} ${fresh && i === G.guesses.length - 1 ? "new" : ""}"><div><span class="nm">${esc(g.n)} <small>${g.s}</small></span></div>
       <div class="km">${win ? "🎉" : km < 10 ? km.toFixed(1) + " km" : Math.round(km) + " km"}</div>
-      <div class="ar">${win ? "📍" : `<span>${arrowOf(bearing(g, t))}</span>`}</div>
+      <div class="ar">${win ? "📍" : arrowOf(bearing(g, t))}</div>
       <div class="pc">${win ? "100%" : prox(km) + "%"}</div></div>`;
-  }
+  });
   return h + `</div>`;
 }
-async function shapeHtml(G, label) {
+async function shapeHtml(G, label, extra) {
   const sh = await getShape(G.id);
-  const home = S.home && G.mode === "daily" ? `<span class="home">🏡 ${G.done ? Math.round(dist(IDX[S.home], IDX[G.id])) + " km da casa" : "quanto è lontano da casa?"}</span>` : "";
+  const home = S.home && G.mode === "daily" ? `<span class="home">🏡 ${G.done ? Math.round(dist(IDX[S.home], IDX[G.id])) + " km da casa" : "quanto dista da casa?"}</span>` : "";
   if (!sh) return `<div class="shape"><span class="muted">Sagoma non disponibile</span></div>`;
   const [w, h, d] = sh, p = 4;
-  return `<div class="shape"><span class="no">${esc(label)}</span>${home}<svg viewBox="${-p} ${-p} ${w + 2*p} ${h + 2*p}" preserveAspectRatio="xMidYMid meet"><path d="${d}"/></svg></div>`;
+  return `<div class="shape"><span class="no">${esc(label)}</span>${home}${extra || ""}<svg viewBox="${-p} ${-p} ${w + 2*p} ${h + 2*p}" preserveAspectRatio="xMidYMid meet"><path d="${d}"/></svg></div>`;
 }
 const missOf = G => G.guesses.length - (G.won ? 1 : 0);
 const provLock = G => G && G.id && !G.done && missOf(G) >= 3 ? IDX[G.id].s : null;
-function inputHtml(G) {
-  if (G.done) return "";
-  const pl = provLock(G);
-  return (pl ? `<div class="filt">🔎 Ora cerchi solo tra i <b>${PROV[pl].c.length} comuni della provincia di ${esc(PROV[pl].n)}</b></div>` : "") + `<div class="inp" id="inpBox"><input id="q" placeholder="${pl ? "Comune in provincia di " + esc(PROV[pl].n) + "…" : "Scrivi un comune…"} (${MAXT - G.guesses.length} tentativi)" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn terra" id="go">Indovina</button><div class="sug hide" id="sug"></div></div>`;
+function dotsHtml(G) {
+  return `<span class="dots" title="Tentativi">${Array.from({length:MAXT}, (_, i) => `<i class="${G.guesses[i] ? (G.guesses[i] === G.id ? "w" : "u") : ""}"></i>`).join("")}</span>`;
+}
+function dockPlay(G) {
+  const pl = provLock(G), left = MAXT - G.guesses.length;
+  const info = pl ? `🔎 Solo comuni della provincia di <b>${esc(PROV[pl].n)}</b>` : `<b>${left}</b> ${left === 1 ? "tentativo rimasto" : "tentativi rimasti"}`;
+  return `<div class="dinfo"><span class="f">${info}</span>${dotsHtml(G)}</div>
+    <div class="inp" id="inpBox"><input id="q" placeholder="${pl ? "Comune in provincia di " + esc(PROV[pl].n) + "…" : "Scrivi un comune…"}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">${jollyBtn(G)}<button class="btn terra" id="go">Indovina</button><div class="sug hide" id="sug"></div></div>`;
 }
 function search(q, G) {
   q = norm(q); if (q.length < 2) return [];
@@ -375,8 +389,8 @@ async function revealHtml(G) {
   }
   const tgt = P.c.find(x => x.id === c.id);
   const ttl = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Era…";
-  return `<div class="card reveal"><div class="sub">${ttl}</div><h2 class="serif">${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
-    <div class="tags"><span class="tag">👥 ${fmtPop(c.p)} abitanti</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span></div>
+  return `<div class="card reveal"><div><div class="sub">${ttl}</div><h2 class="serif">${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
+    <div class="tags"><span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div></div>
     <svg class="pmap" viewBox="${-10} ${-10} ${P.w + 20} ${P.h + 20}">${paths}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w/70}" fill="#fff" stroke="#8e3519" stroke-width="${P.w/300}"/>` : ""}</svg></div>`;
 }
 
@@ -404,12 +418,12 @@ async function addNeighborQ(B) {
 function bonusHtml(B) {
   if (B.i >= B.qs.length) {
     const n = B.ans.filter(a => a && a.ok).length;
-    return `<div class="card bonus reveal"><h3>Bonus completati</h3><div class="stars">${"⭐".repeat(n)}${"☆".repeat(B.qs.length - n)}</div><div class="sub">+${n * 15} XP</div></div>`;
+    return `<div class="card bonus done"><div><h3>Bonus completati</h3><span class="muted">+${n * 15} XP</span></div><div class="stars">${"⭐".repeat(n)}${"☆".repeat(B.qs.length - n)}</div></div>`;
   }
   const q = B.qs[B.i], a = B.ans[B.i];
   return `<div class="card bonus"><h3>Bonus ${B.i + 1}/${B.qs.length} ⭐</h3><div class="q">${esc(q.q)}</div><div class="opts">` +
     q.o.map((o, i) => `<button class="opt ${a !== undefined ? (i === q.a ? "ok" : i === a.pick ? "ko" : "") : ""}" data-o="${i}" ${a !== undefined ? "disabled" : ""}>${esc(o)}</button>`).join("") +
-    `</div>${a !== undefined ? `<button class="btn full" id="bNext" style="margin-top:10px">${B.i + 1 < B.qs.length ? "Prossima domanda" : "Vedi risultato"}</button>` : ""}</div>`;
+    `</div>${a !== undefined ? `<button class="btn full sm" id="bNext" style="margin-top:8px">${B.i + 1 < B.qs.length ? "Prossima domanda" : "Vedi risultato"}</button>` : ""}</div>`;
 }
 function bindBonus(B, rerender, onFinish) {
   document.querySelectorAll(".bonus .opt").forEach(b => b.onclick = () => {
@@ -445,22 +459,25 @@ async function ensureBonusQs() {
 }
 async function renderOggi(fresh) {
   const n = todayKey();
-  $("#hNo").textContent = "N° " + n;
-  let h = await shapeHtml(DG, "N° " + n);
-  h += hintsHtml(DG) + inputHtml(DG) + jollyHtml(DG) + guessRows(DG, fresh);
-  if (DG.done) {
-    h += await revealHtml(DG);
+  DG._fresh = fresh;
+  let h, dock;
+  if (!DG.done) {
+    h = `<div class="play">${await shapeHtml(DG, "N° " + n)}${hintsHtml(DG)}${guessRows(DG, fresh)}</div>`;
+    dock = dockPlay(DG);
+  } else {
+    h = await revealHtml(DG);
     if (DB) { await ensureBonusQs(); h += bonusHtml(DB); }
-    else h += `<div class="card bonus reveal"><h3>Non è finita</h3><div class="q" style="margin-bottom:4px">3 domande bonus su ${esc(IDX[DG.id].n)}</div><div class="sub" style="margin-bottom:10px">Ogni risposta giusta vale una ⭐ e 15 XP</div><button class="btn gold full" id="bBonus">⭐ Gioca i bonus</button></div>`;
-    h += `<div class="row"><button class="btn green" id="bShare">📤 Condividi</button><button class="btn ghost" id="bTrain">🎯 Allenati</button></div>
-      <div class="count">Nuovo comune tra <b id="cd"></b> · 🔥 serie: <b>${S.streak}</b></div>`;
+    else h += `<div class="card bonus"><h3>Non è finita</h3><div class="row" style="align-items:center"><div class="q" style="margin:0;font-size:15px">3 domande bonus · ⭐ +15 XP l'una</div><button class="btn gold sm" id="bBonus" style="flex:none">⭐ Gioca</button></div></div>`;
+    h += guessRows(DG, false);
+    dock = `<div class="row"><button class="btn green" id="bShare">📤 Condividi</button><button class="btn ghost" id="bTrain">🎯 Allenati</button></div>
+      <div class="count">Nuovo comune tra <b id="cd"></b> · 🔥 serie <b>${S.streak}</b></div>`;
   }
-  $("#view").innerHTML = h;
+  $("#view").innerHTML = h; $("#dock").innerHTML = dock;
   bindInput(DG, async id => {
     applyGuess(DG, id);
     if (DG.done) finishDaily();
     saveDaily(); await renderOggi(true);
-    if (!DG.done) $("#q") && $("#q").focus();
+    if (DG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
   });
   const bb = $("#bBonus"); if (bb) bb.onclick = async () => { DB = makeBonus(DG); await addNeighborQ(DB); saveDaily(); renderOggi(); };
   if (DB && DB.qs.length) bindBonus(DB, () => { saveDaily(); renderOggi(); }, () => {
@@ -537,25 +554,26 @@ function newTrain() {
 }
 function trainOptions() {
   const t = S.train;
-  const regs = REGS.map(r => `<option ${t.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("");
-  const provs = Object.values(PROV).sort((a,b) => a.n.localeCompare(b.n, "it")).map(p => `<option value="${p.sig}" ${t.prov === p.sig ? "selected" : ""}>${esc(p.n)}</option>`).join("");
-  return `<div class="card"><div class="lbl">Difficoltà</div><div class="seg" id="sDiff">${DIFF.map((d, i) => `<button data-i="${i}" class="${t.diff === i ? "on" : ""}">${d.n}${d.m > 1 ? " ×" + d.m : ""}</button>`).join("")}</div>
-    <div class="lbl">Zona</div><div class="seg" id="sArea">${[["it","Italia"],["reg","Regione"],["prov","Provincia"],["home","Vicino a casa"]].map(([k, n]) => `<button data-k="${k}" class="${t.area === k ? "on" : ""}">${n}</button>`).join("")}</div>
-    ${t.area === "reg" ? `<select class="sel" id="sReg"><option value="">Scegli la regione…</option>${regs}</select>` : ""}
-    ${t.area === "prov" ? `<select class="sel" id="sProv"><option value="">Scegli la provincia…</option>${provs}</select>` : ""}
-    ${t.area === "home" ? (S.home ? `<div class="muted" style="text-align:left">Comuni entro 35 km da 🏡 ${esc(IDX[S.home].n)}. <button style="text-decoration:underline" id="bHome2">Cambia</button></div>` : `<button class="btn ghost full" id="bHome2">🏡 Imposta il tuo comune</button>`) : ""}
-  </div>`;
+  const o = (v, n, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${esc(n)}</option>`;
+  let h = `<div class="tops"><select id="tDiff" aria-label="Difficoltà">${DIFF.map((d, i) => o(String(i), d.n + (d.m > 1 ? " ×" + d.m : ""), String(t.diff))).join("")}</select>
+    <select id="tArea" aria-label="Zona">${[["it","🇮🇹 Italia"],["reg","Regione"],["prov","Provincia"],["home","🏡 Vicino a casa"]].map(([k, n]) => o(k, n, t.area)).join("")}</select>`;
+  if (t.area === "reg") h += `<select id="tReg" aria-label="Regione"><option value="">Scegli…</option>${REGS.map(r => o(r, r, t.reg)).join("")}</select>`;
+  if (t.area === "prov") h += `<select id="tProv" aria-label="Provincia"><option value="">Scegli…</option>${Object.values(PROV).sort((a,b) => a.n.localeCompare(b.n, "it")).map(p => o(p.sig, p.n, t.prov)).join("")}</select>`;
+  return h + `</div>`;
 }
 async function renderAllena(fresh) {
   if (!TG) newTrain();
-  let h = trainOptions();
-  h += await shapeHtml(TG, `🎯 Serie ${TStreak}`);
-  h += hintsHtml(TG) + inputHtml(TG) + jollyHtml(TG) + guessRows(TG, fresh);
-  if (TG.done) {
-    h += await revealHtml(TG);
-    h += `<button class="btn terra full" id="bNextT">Prossimo comune →</button>`;
-  } else h += `<button class="btn ghost full" id="bSkip">Salta (la serie si azzera)</button>`;
-  $("#view").innerHTML = h;
+  TG._fresh = fresh;
+  let h, dock;
+  if (!TG.done) {
+    const label = S.train.area === "home" && S.home ? `🎯 Serie ${TStreak} · entro 35 km da ${IDX[S.home].n}` : `🎯 Serie ${TStreak}`;
+    h = `<div class="play">${trainOptions()}${await shapeHtml(TG, label, `<button class="skip" id="bSkip">Salta ⏭</button>`)}${hintsHtml(TG)}${guessRows(TG, fresh)}</div>`;
+    dock = dockPlay(TG);
+  } else {
+    h = trainOptions().replace('class="tops"', 'class="tops" style="margin-bottom:8px"') + await revealHtml(TG) + guessRows(TG, false);
+    dock = `<button class="btn terra full" id="bNextT">Prossimo comune →</button><div class="count">🎯 Serie <b>${TStreak}</b> · bussola tra <b>${5 - (S.trainWins||0) % 5}</b> vittorie</div>`;
+  }
+  $("#view").innerHTML = h; $("#dock").innerHTML = dock;
   bindInput(TG, async id => {
     applyGuess(TG, id);
     if (TG.done) {
@@ -572,21 +590,21 @@ async function renderAllena(fresh) {
       } else TStreak = 0;
     }
     await renderAllena(true);
-    if (!TG.done) $("#q") && $("#q").focus();
+    if (TG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
   });
   bindJolly(TG, () => renderAllena());
-  const nb = $("#bNextT"); if (nb) nb.onclick = () => { newTrain(); renderAllena(); window.scrollTo({top:0, behavior:"smooth"}); };
+  const nb = $("#bNextT"); if (nb) nb.onclick = () => { newTrain(); renderAllena(); $("#view").scrollTop = 0; };
   const sk = $("#bSkip"); if (sk) sk.onclick = () => { TStreak = 0; TG.done = true; renderAllena(); };
-  document.querySelectorAll("#sDiff button").forEach(b => b.onclick = () => { S.train.diff = +b.dataset.i; save(); newTrain(); renderAllena(); });
-  document.querySelectorAll("#sArea button").forEach(b => b.onclick = () => {
-    S.train.area = b.dataset.k; save();
-    if (S.train.area === "home" && !S.home) { renderAllena(); return; }
-    if ((S.train.area === "reg" && !S.train.reg) || (S.train.area === "prov" && !S.train.prov)) { renderAllena(); return; }
-    newTrain(); renderAllena();
-  });
-  const sr = $("#sReg"); if (sr) sr.onchange = () => { S.train.reg = sr.value; save(); newTrain(); renderAllena(); };
-  const sp = $("#sProv"); if (sp) sp.onchange = () => { S.train.prov = sp.value; save(); newTrain(); renderAllena(); };
-  const bh = $("#bHome2"); if (bh) bh.onclick = () => homeModal(() => { newTrain(); renderAllena(); });
+  const restart = () => { newTrain(); renderAllena(); };
+  $("#tDiff").onchange = e => { S.train.diff = +e.target.value; save(); restart(); };
+  $("#tArea").onchange = e => {
+    S.train.area = e.target.value; save();
+    if (S.train.area === "home" && !S.home) return homeModal(restart);
+    if ((S.train.area === "reg" && !S.train.reg) || (S.train.area === "prov" && !S.train.prov)) return renderAllena();
+    restart();
+  };
+  const sr = $("#tReg"); if (sr) sr.onchange = () => { S.train.reg = sr.value; save(); restart(); };
+  const sp = $("#tProv"); if (sp) sp.onchange = () => { S.train.prov = sp.value; save(); restart(); };
 }
 
 /* ===== vista: ALBUM ===== */
@@ -603,17 +621,18 @@ async function renderAlbum() {
   let homeDot = "";
   if (S.home) { const H = IDX[S.home]; homeDot = `<text x="${(H.lon*it.k - it.x0)*it.sc}" y="${(-H.lat - it.y0)*it.sc}" font-size="26" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none">🏡</text>`; }
   const pct = (S.found.length / C.length * 100);
-  let h = `<div class="card"><div class="row" style="align-items:flex-end"><div><div class="big">${S.found.length}</div><div class="muted" style="text-align:left">comuni scoperti su ${C.length.toLocaleString("it-IT")}</div></div><div style="text-align:right"><div class="big" style="font-size:24px">${pct < 1 ? pct.toFixed(2) : pct.toFixed(1)}%</div><div class="muted" style="text-align:right">d'Italia</div></div></div>
+  let h = `<div class="card"><div class="row" style="align-items:flex-end;margin-bottom:6px"><div><div class="big">${S.found.length}</div><div class="muted" style="text-align:left">comuni scoperti su ${C.length.toLocaleString("it-IT")}</div></div><div style="text-align:right"><div class="big" style="font-size:22px">${pct < 1 ? pct.toFixed(2) : pct.toFixed(1)}%</div><div class="muted" style="text-align:right">d'Italia</div></div></div>
     <svg class="italy" viewBox="-10 -10 ${it.w + 20} ${it.h + 20}" id="italy">${paths}${homeDot}</svg>
     <div class="muted" id="provInfo">${selProv ? provInfo(selProv, cnt) : "Tocca una provincia per vedere quanti comuni hai scoperto"}</div></div>`;
   // regioni
   const regTot = {}, regF = {};
   C.forEach(c => { const r = PROV[c.s].reg; regTot[r] = (regTot[r]||0) + 1; });
   S.found.forEach(id => { const c = IDX[id]; if (c) { const r = PROV[c.s].reg; regF[r] = (regF[r]||0) + 1; } });
-  h += `<div class="card"><div class="lbl">Regioni</div><div class="regs">` + REGS.map(r => `<div class="reg"><span>${esc(r)}</span><div class="bar"><i style="width:${(regF[r]||0) / regTot[r] * 100}%"></i></div><span>${regF[r]||0}/${regTot[r]}</span></div>`).join("") + `</div></div>`;
-  h += `<div class="card"><div class="lbl">Medaglie</div><div class="badges">` + BADGES.map(b => `<div class="badge ${b[3](S) ? "on" : ""}"><span>${b[1]}</span>${esc(b[2])}</div>`).join("") + `</div></div>`;
-  h += `<div class="card"><div class="lbl">Il tuo comune</div>${S.home ? `<p>🏡 <b>${esc(IDX[S.home].n)}</b> (${IDX[S.home].s})</p>` : `<p class="muted" style="text-align:left">Imposta il paese in cui vivi: ogni giorno vedrai quanto dista il comune misterioso e potrai allenarti sui comuni vicini.</p>`}<button class="btn ghost full" id="bHome" style="margin-top:8px">${S.home ? "Cambia comune" : "🏡 Imposta il tuo comune"}</button></div>`;
-  $("#view").innerHTML = h;
+  const nb = BADGES.filter(b => b[3](S)).length;
+  h += `<div class="card"><div class="lbl">Medaglie ${nb}/${BADGES.length}</div><div class="badges">` + BADGES.map(b => `<div class="badge ${b[3](S) ? "on" : ""}"><span>${b[1]}</span>${esc(b[2])}</div>`).join("") + `</div></div>`;
+  h += `<details class="card"><summary>Regioni <span class="muted" style="margin-left:auto;margin-right:8px">${regionsFound(S)}/20</span></summary><div class="regs">` + REGS.map(r => `<div class="reg"><span>${esc(r)}</span><div class="bar"><i style="width:${(regF[r]||0) / regTot[r] * 100}%"></i></div><span>${regF[r]||0}/${regTot[r]}</span></div>`).join("") + `</div></details>`;
+  h += `<div class="card row" style="align-items:center"><div style="flex:1">${S.home ? `🏡 <b>${esc(IDX[S.home].n)}</b> <span class="muted">(${IDX[S.home].s})</span>` : `<span class="muted" style="text-align:left;display:block">Imposta il tuo paese: vedrai quanto dista il comune del giorno</span>`}</div><button class="btn ghost sm" id="bHome" style="flex:none">${S.home ? "Cambia" : "🏡 Imposta"}</button></div>`;
+  $("#view").innerHTML = h; $("#dock").innerHTML = ""; $("#dock").classList.add("hide");
   $("#italy").onclick = e => { const s = e.target.dataset && e.target.dataset.s; if (s) { selProv = s; renderAlbum(); } };
   $("#bHome").onclick = () => homeModal(renderAlbum);
 }
@@ -630,16 +649,17 @@ function addBus(n, why) {
   const b = $("#bBus"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
   setTimeout(() => toast("🧭 +" + n + " bussola: " + why), 700);
 }
-function jollyHtml(G) {
-  if (G.done || !G.guesses.length) return "";
+function jollyBtn(G) {
+  if (!G.guesses.length && !G.jolly) return `<button class="mb off" id="bMap" aria-label="Jolly mappa">🗺️<small>4✗</small></button>`;
   const miss = missOf(G);
-  if (G.jolly) return `<div class="jolly on"><span style="font-size:22px">🗺️</span><div class="f"><b>Jolly mappa attivo</b><br>Si aggiorna a ogni tentativo</div><button class="btn gold" id="bMap">Apri la mappa</button></div>`;
-  if (miss < 4) return `<div class="jolly"><span style="font-size:22px;filter:grayscale(1);opacity:.5">🗺️</span><div class="f">Jolly mappa disponibile dopo 4 errori (${miss}/4)</div></div>`;
-  return `<div class="jolly on"><span style="font-size:22px">🗺️</span><div class="f"><b>Jolly mappa</b><br>Vedi la zona e i nomi dei paesi</div><button class="btn gold" id="bMap" ${S.bus < 1 ? "disabled" : ""}>Usa 1 🧭</button></div>`;
+  if (G.jolly) return `<button class="mb on" id="bMap" aria-label="Apri la mappa">🗺️<small>✓</small></button>`;
+  if (miss < 4) return `<button class="mb off" id="bMap" aria-label="Jolly mappa">🗺️<small>${miss}/4</small></button>`;
+  return `<button class="mb on" id="bMap" aria-label="Jolly mappa, costa 1 bussola">🗺️<small>1🧭</small></button>`;
 }
 function bindJolly(G, rerender) {
   const b = $("#bMap"); if (!b) return;
   b.onclick = () => {
+    if (!G.jolly && missOf(G) < 4) return toast("🗺️ Jolly mappa disponibile dopo 4 errori (" + missOf(G) + "/4)");
     if (!G.jolly) {
       if (S.bus < 1) return toast("Non hai bussole: indovina il comune del giorno o supera 5 allenamenti");
       S.bus--; G.jolly = true; save(); renderBus(); rerender();
@@ -745,6 +765,7 @@ function homeModal(after) {
 }
 $("#bStats").onclick = statsModal;
 $("#bHelp").onclick = helpModal;
+$("#bLv").onclick = () => { const L = levelOf(S.xp); modal(`<h2 class="serif">🎖️ ${esc(L.name)}</h2><p class="muted" style="text-align:left">${S.xp} XP${L.hi ? " · prossimo titolo a " + L.hi + " XP" : " · titolo massimo!"}</p><div class="dist" style="margin-top:12px">${LEVELS.map(([x, n]) => `<div><span style="width:110px">${x <= S.xp ? "✅" : "⬜"} ${esc(n)}</span><span class="muted">${x} XP</span></div>`).join("")}</div>`); };
 $("#bBus").onclick = () => modal(`<h2 class="serif">🧭 Bussole: ${S.bus}</h2><div class="help"><p>Le bussole servono per il <b>jolly mappa</b>, che puoi giocare dopo 4 errori.</p><p>+1 per ogni <b>comune del giorno</b> indovinato<br>+1 ogni <b>5 allenamenti</b> superati (${(S.trainWins||0) % 5}/5)</p></div>`);
 
 /* ===== coriandoli ===== */
@@ -764,8 +785,9 @@ function confetti(k) {
 /* ===== navigazione ===== */
 function go(v) {
   VIEW = v;
+  $("#dock").classList.remove("hide");
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  window.scrollTo(0, 0);
+  $("#view").scrollTop = 0;
   ({oggi:renderOggi, allena:renderAllena, album:renderAlbum})[v]();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
