@@ -124,14 +124,11 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;-webkit-o
 details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
 details summary::after{content:"▾";color:var(--ink3)}
 details[open] summary::after{content:"▴"}
-.badges{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-.badge{text-align:center;padding:6px 2px;border-radius:10px;background:#f3ecdf;font-size:9.5px;line-height:1.15;color:var(--ink2)}
-.badge span{display:block;font-size:21px;margin-bottom:2px;filter:grayscale(1);opacity:.35}
-.badge.on{background:#fdf0d2;color:var(--ink)}
-.badge.on span{filter:none;opacity:1}
 .modal{position:fixed;inset:0;background:#1f2a2e88;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
+.modal .inp{flex-wrap:wrap}
+.modal .sug{position:static;flex-basis:100%;order:3;margin:6px 0 0;box-shadow:none;max-height:38dvh}
 .modal h2{font-size:21px;margin-bottom:10px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:14px}
 .stats b{display:block;font-size:24px}
@@ -192,20 +189,6 @@ const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").repla
 const ZN = ["Mare","Pianura","Collina","Montagna"], ZI = ["🌊","🌾","🍇","⛰️"];
 const MAXT = 6, EPOCH = new Date(2026, 11, 12);
 const LEVELS = [[0,"Turista"],[120,"Gitante"],[350,"Viaggiatore"],[800,"Esploratore"],[1600,"Cartografo"],[3200,"Geografo"],[6000,"Campanaro"],[11000,"Sindaco d'Italia"]];
-const BADGES = [
-  ["first","🥇","Prima vittoria", s => s.wins >= 1],
-  ["ace","🎯","Al primo colpo", s => s.aces >= 1],
-  ["s3","🔥","3 giorni di fila", s => s.maxStreak >= 3],
-  ["s7","🏅","7 giorni di fila", s => s.maxStreak >= 7],
-  ["s30","👑","30 giorni di fila", s => s.maxStreak >= 30],
-  ["c10","📍","10 comuni scoperti", s => s.found.length >= 10],
-  ["c100","🧭","100 comuni scoperti", s => s.found.length >= 100],
-  ["c500","🗺️","500 comuni scoperti", s => s.found.length >= 500],
-  ["reg","🇮🇹","Un comune in ogni regione", s => regionsFound(s) >= 20],
-  ["home","🏡","Un comune della tua provincia", s => s.home && s.found.some(c => IDX[c] && IDX[c].s === IDX[s.home].s)],
-  ["stars","⭐","3 stelle bonus in un giorno", s => s.perfectBonus >= 1],
-  ["hard","💎","10 vittorie in Difficile", s => (s.hardWins||0) >= 10],
-];
 
 /* ===== dati ===== */
 let C = [], IDX = {}, PROV = {}, REGS = [], POOL = [], NAMEIDX = [];
@@ -271,15 +254,8 @@ function renderLevel() {
 }
 function markFound(id) {
   if (S.found.includes(id)) return false;
-  const before = BADGES.filter(b => b[3](S)).map(b => b[0]);
   S.found.push(id); save();
-  checkBadges(before);
   return true;
-}
-function checkBadges(before) {
-  const now = BADGES.filter(b => b[3](S));
-  const nw = now.filter(b => !before.includes(b[0]));
-  nw.forEach((b, i) => setTimeout(() => toast(b[1] + " Medaglia: " + b[2]), 1400 + i * 1500));
 }
 const regionsFound = s => new Set(s.found.map(id => IDX[id] && PROV[IDX[id].s].reg).filter(Boolean)).size;
 
@@ -482,7 +458,7 @@ async function renderOggi(fresh) {
   const bb = $("#bBonus"); if (bb) bb.onclick = async () => { DB = makeBonus(DG); await addNeighborQ(DB); saveDaily(); renderOggi(); };
   if (DB && DB.qs.length) bindBonus(DB, () => { saveDaily(); renderOggi(); }, () => {
     const n = DB.ans.filter(a => a && a.ok).length;
-    if (n === DB.qs.length) { const before = BADGES.filter(b => b[3](S)).map(b => b[0]); S.perfectBonus = (S.perfectBonus||0) + 1; save(); checkBadges(before); }
+    if (n === DB.qs.length) { S.perfectBonus = (S.perfectBonus||0) + 1; save(); }
   });
   bindJolly(DG, () => { saveDaily(); renderOggi(); });
   const sb = $("#bShare"); if (sb) sb.onclick = share;
@@ -491,7 +467,7 @@ async function renderOggi(fresh) {
   $("#dOggi").classList.toggle("hide", DG.done);
 }
 function finishDaily() {
-  const n = todayKey(), before = BADGES.filter(b => b[3](S)).map(b => b[0]);
+  const n = todayKey();
   S.played++;
   if (DG.won) {
     S.wins++; S.dist[DG.guesses.length - 1]++;
@@ -502,7 +478,7 @@ function finishDaily() {
     addBus(1, "comune del giorno indovinato");
     confetti();
   } else { S.streak = 0; addXp(5); }
-  save(); checkBadges(before);
+  save();
 }
 function shareText() {
   const n = todayKey(), t = IDX[DG.id];
@@ -581,11 +557,9 @@ async function renderAllena(fresh) {
         TStreak++;
         S.trainWins = (S.trainWins||0) + 1; save();
         if (S.trainWins % 5 === 0) addBus(1, "5 allenamenti superati");
-        const before = BADGES.filter(b => b[3](S)).map(b => b[0]);
         if (S.train.diff === 2) S.hardWins = (S.hardWins||0) + 1;
         const nw = markFound(TG.id);
         addXp((MAXT + 1 - TG.guesses.length) * 4 * DIFF[S.train.diff].m + (nw ? 5 : 0));
-        checkBadges(before);
         if (TG.guesses.length <= 2) confetti(.5);
       } else TStreak = 0;
     }
@@ -628,8 +602,6 @@ async function renderAlbum() {
   const regTot = {}, regF = {};
   C.forEach(c => { const r = PROV[c.s].reg; regTot[r] = (regTot[r]||0) + 1; });
   S.found.forEach(id => { const c = IDX[id]; if (c) { const r = PROV[c.s].reg; regF[r] = (regF[r]||0) + 1; } });
-  const nb = BADGES.filter(b => b[3](S)).length;
-  h += `<div class="card"><div class="lbl">Medaglie ${nb}/${BADGES.length}</div><div class="badges">` + BADGES.map(b => `<div class="badge ${b[3](S) ? "on" : ""}"><span>${b[1]}</span>${esc(b[2])}</div>`).join("") + `</div></div>`;
   h += `<details class="card"><summary>Regioni <span class="muted" style="margin-left:auto;margin-right:8px">${regionsFound(S)}/20</span></summary><div class="regs">` + REGS.map(r => `<div class="reg"><span>${esc(r)}</span><div class="bar"><i style="width:${(regF[r]||0) / regTot[r] * 100}%"></i></div><span>${regF[r]||0}/${regTot[r]}</span></div>`).join("") + `</div></details>`;
   h += `<div class="card row" style="align-items:center"><div style="flex:1">${S.home ? `🏡 <b>${esc(IDX[S.home].n)}</b> <span class="muted">(${IDX[S.home].s})</span>` : `<span class="muted" style="text-align:left;display:block">Imposta il tuo paese: vedrai quanto dista il comune del giorno</span>`}</div><button class="btn ghost sm" id="bHome" style="flex:none">${S.home ? "Cambia" : "🏡 Imposta"}</button></div>`;
   $("#view").innerHTML = h; $("#dock").innerHTML = ""; $("#dock").classList.add("hide");
@@ -755,7 +727,7 @@ function helpModal() {
     <p>Sbagli? Si sbloccano gli indizi: <b>regione</b> dopo 1 errore, <b>provincia</b> dopo 3 (da lì cerchi solo tra i comuni di quella provincia), <b>iniziale</b> dopo 5.</p>
     <p>Dopo 4 errori puoi giocare il <b>jolly mappa 🗺️</b>: una cartina della zona intorno al tuo ultimo tentativo, con tutti i nomi dei paesi. Il raggio è la distanza dal comune misterioso: il comune si trova lungo il cerchio. Costa 1 <b>bussola 🧭</b>. Guadagni una bussola per ogni comune del giorno indovinato e ogni 5 allenamenti superati.</p>
     <p>Finito il comune del giorno ci sono i <b>3 bonus ⭐</b>, poi puoi continuare con l'<b>Allenamento</b> infinito: scegli difficoltà, regione o i comuni vicino a casa tua.</p>
-    <p>Ogni comune indovinato entra nel tuo <b>Album</b>: colora l'Italia e sblocca le medaglie. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
+    <p>Ogni comune indovinato entra nel tuo <b>Album</b> e colora la mappa d'Italia. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
 }
 function homeModal(after) {
   modal(`<h2 class="serif">Il tuo comune</h2><p class="muted" style="text-align:left;margin-bottom:10px">Dove vivi? Resta salvato solo su questo dispositivo.</p><div class="inp" id="inpBox"><input id="q" placeholder="Cerca il tuo comune…" autocomplete="off"><button class="btn terra" id="go">OK</button><div class="sug hide" id="sug"></div></div>`, m => {
