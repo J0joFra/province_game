@@ -14,7 +14,20 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 ## Offline e promemoria
 - **Offline:** alla prima apertura con internet il gioco salva in background tutti i comuni (circa 7 MB, salta se il telefono è in modalità risparmio dati). Poi funziona senza rete; serve internet solo per la mappa satellitare del jolly.
 - **Aggiornamenti:** la pagina si scarica sempre dalla rete se disponibile, quindi le modifiche arrivano subito. Se cambi i file in `shapes/` o `prov/`, cambia `DATA` in `sw.js` (es. `data-v2`) per far riscaricare i dati.
-- **Promemoria:** usa le notifiche con il *periodic background sync* di Chrome per Android. Funziona solo con l'app **installata** sulla schermata Home e l'orario non è preciso (lo decide Android, in base a quanto usi l'app). In alternativa, dalle Impostazioni si può aggiungere un evento giornaliero a Google Calendar o scaricare un file `.ics`. Per notifiche a orario esatto servono le notifiche push con un piccolo server.
+- **Promemoria:** notifiche push vere tramite Supabase (vedi sotto). Dalle Impostazioni si può anche aggiungere un evento giornaliero a Google Calendar o scaricare un file `.ics`.
+
+## Notifiche push (Supabase)
+Server: progetto Supabase `dati-json`, tutto con nomi `campanile*` per non toccare il resto.
+- `supabase/migrations/…_campanile_push.sql` — tabelle `campanile_push` (iscritti: indirizzo push, ora scelta, fuso orario, ultimo giorno giocato) e `campanile_config` (chiavi VAPID e codice per l'invio programmato). RLS attivo e nessun accesso pubblico: ci lavora solo la funzione.
+- `supabase/functions/campanile-push/index.ts` — funzione unica: iscrizione, aggiornamento, disiscrizione, notifica di prova, "tra 2 ore" e invio programmato. Le chiavi VAPID le ha generate la funzione e restano nel database.
+- **pg_cron** chiama la funzione ogni 15 minuti e manda la notifica a chi ha superato l'ora scelta e non ha ancora giocato (una al giorno).
+
+La notifica la compone il telefono (`sw.js`), così nome e risultati restano sul dispositivo:
+- titolo e testo cambiano in base a nome, serie, risultato di ieri e livello ("🔥 Marco, serie di 4 giorni!", "Rivincita? Ieri era Scandiano…");
+- icona dell'app, icona bianca `badge.png` per la barra di stato, e come immagine grande la **sagoma del comune del giorno**;
+- pulsanti "🎯 Gioca ora" e "⏰ Tra 2 ore".
+
+Se pubblichi il sito su un altro dominio non serve cambiare nulla. Per usare un altro progetto Supabase: applica la migrazione, pubblica la funzione con `verify_jwt` disattivato, crea il job cron (vedi la migrazione) e aggiorna `PUSH_FN` e `VAPID_PUB` in `index.html` e `PUSH_FN` in `sw.js`.
 
 ## Pubblicarlo online (gratis)
 **Netlify Drop** (il più semplice): vai su https://app.netlify.com/drop e trascina la cartella. Ottieni subito un indirizzo pubblico.

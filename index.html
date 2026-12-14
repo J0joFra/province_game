@@ -219,6 +219,12 @@ a.btn{text-decoration:none}
 .seg button{flex:1;height:38px;border-radius:10px;font-weight:500;font-size:14px;color:var(--ink2)}
 .seg button.on{background:var(--act);color:#2b0f00;font-weight:600}
 .set select{height:40px;border-radius:10px;border:0;background:var(--s1);color:var(--ink);font:500 15px Roboto,sans-serif;padding:0 10px}
+.pers{display:flex;flex-direction:column;gap:9px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pers label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:5px}
+.pers input:not([type]){height:42px;border-radius:10px;border:2px solid var(--s3);background:var(--s1);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;outline:none}
+.pers input:not([type]):focus{border-color:var(--act)}
+.pers label.tg{flex-direction:row;align-items:center;gap:9px;font-size:14px;color:var(--ink)}
+.pers .tg input{width:20px;height:20px;accent-color:var(--act)}
 .arch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .arch button{background:var(--s2);border-radius:12px;padding:8px 4px;text-align:center;border:2px solid transparent}
 .arch button b{display:block;font:600 15px var(--disp)}
@@ -531,6 +537,7 @@ function saveDaily() {
   const n = DAYN;
   S.days[n] = {g:DG.guesses, done:DG.done, won:DG.won, j:!!DG.jolly, b:DB ? {i:DB.i, ans:DB.ans} : null};
   save();
+  if (!ARCH && DG.done && typeof syncReminder === "function") syncReminder();
 }
 async function ensureBonusQs() {
   if (!DB) return;
@@ -608,7 +615,7 @@ function finishDaily() {
     addBus(1, "comune del giorno indovinato");
     confetti();
   } else { S.streak = 0; addXp(5); }
-  save(); syncReminder();
+  save();
   if (!S.remAsked && !(S.rem && S.rem.on)) { S.remAsked = true; save(); setTimeout(reminderAsk, 2600); }
 }
 function shareText() {
@@ -851,41 +858,74 @@ function modal(html, onReady) {
   onReady && onReady(m);
   return m;
 }
-window.onThemeChange = () => { if (VIEW === "album") renderAlbum(); };
+window.onThemeChange = () => { if (VIEW === "album") renderAlbum(); if (typeof syncReminder === "function") syncReminder(); };
 /* ===== impostazioni: tema, promemoria, offline ===== */
 const getTheme = () => { try { return localStorage.getItem("campanile-theme") || "auto"; } catch (e) { return "auto"; } };
 if (!S.rem) S.rem = {on:false, hour:9};
 const hasSW = "serviceWorker" in navigator;
 async function swReg() { return hasSW ? navigator.serviceWorker.ready : null; }
+const PUSH_FN = "https://noleeodnpfautgbhpmdv.supabase.co/functions/v1/campanile-push";
+const VAPID_PUB = "BMO-NjYyQVqSJ1ulpXWV2M5mSrOo-8dWThEQBY0nip0v9rCfaq3RmaRdnrLiJldsoMl3lRtlrFNc8TqxQEi-SJI";
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Rome"; } catch (e) { return "Europe/Rome"; } })();
+const canPush = () => hasSW && "PushManager" in window && "Notification" in window;
+const pushApi = body => fetch(PUSH_FN, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)}).then(r => r.json());
+function b64uToBytes(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); const b = atob(s + "=".repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function getSub() { const reg = await swReg(); return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; }
+/* stato letto dal service worker per comporre la notifica, e inviato al server per sapere se hai già giocato */
 async function syncReminder() {
-  if (!("caches" in window)) return;
+  const n = todayKey(), st = S.days[n], y = S.days[n - 1];
+  const done = st && st.done ? n : 0;
+  if ("caches" in window) {
+    try {
+      const last = y && y.done ? {n:n - 1, won:y.won, tries:y.g.length, name:IDX[dailyId(n - 1)] ? IDX[dailyId(n - 1)].n : ""} : null;
+      await (await caches.open("campanile-state")).put("state", new Response(JSON.stringify({
+        on:!!S.rem.on, hour:S.rem.hour, tz:TZ, done, streak:S.streak, nick:S.rem.nick || "", sil:S.rem.sil !== false,
+        light:document.documentElement.dataset.theme === "light", level:levelOf(S.xp).name, last})));
+    } catch (e) {}
+  }
+  if (!S.rem.on || !canPush() || !navigator.onLine) return;
+  const key = [S.rem.hour, TZ, done].join("|");
+  if (S.rem.synced === key) return;
   try {
-    const c = await caches.open("campanile-state"), old = await c.match("state").then(r => r ? r.json() : {}).catch(() => ({}));
-    const st = S.days[todayKey()];
-    await c.put("state", new Response(JSON.stringify({on:!!S.rem.on, hour:S.rem.hour, done:st && st.done ? todayKey() : 0, streak:S.streak, notified:old.notified || 0})));
+    const sub = await getSub(); if (!sub) return;
+    const r = await pushApi({a:"state", endpoint:sub.endpoint, hour:S.rem.hour, tz:TZ, done});
+    if (r.ok && !r.known) await pushApi({a:"sub", sub:sub.toJSON(), hour:S.rem.hour, tz:TZ, done});
+    S.rem.synced = key; save();
   } catch (e) {}
 }
 async function reminderStatus() {
   if (!S.rem.on) return "off";
-  if (!("Notification" in window) || Notification.permission !== "granted") return "noperm";
-  const reg = await swReg();
-  if (!reg || !reg.periodicSync) return "nosync";
-  try { const p = await navigator.permissions.query({name:"periodic-background-sync"}); if (p.state !== "granted") return "install"; } catch (e) { return "nosync"; }
-  return "ok";
+  if (!canPush()) return "nopush";
+  if (Notification.permission !== "granted") return "noperm";
+  return (await getSub()) ? "ok" : "nosub";
 }
 async function enableReminder() {
-  if (!("Notification" in window)) { toast("Questo browser non supporta le notifiche: usa il calendario"); return false; }
+  if (!canPush()) { toast("Questo browser non supporta le notifiche push: usa il calendario"); return false; }
   const perm = await Notification.requestPermission();
   if (perm !== "granted") { toast("Notifiche non consentite: puoi usare il calendario"); return false; }
-  S.rem.on = true; save(); await syncReminder();
-  const reg = await swReg();
-  if (reg && reg.periodicSync) { try { await reg.periodicSync.register("campanile-reminder", {minInterval:3 * 3600e3}); } catch (e) {} }
-  if (reg) { try { await reg.showNotification("🔔 Promemoria attivo", {body:`Ti ricorderò il comune del giorno dalle ${S.rem.hour}:00, se non l'hai ancora giocato.`, icon:"icon-192.png", tag:"campanile-daily"}); } catch (e) {} }
-  return true;
+  try {
+    const reg = await swReg();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64uToBytes(VAPID_PUB)});
+    const st = S.days[todayKey()];
+    const r = await pushApi({a:"sub", sub:sub.toJSON(), hour:S.rem.hour, tz:TZ, done:st && st.done ? todayKey() : 0});
+    if (!r.ok) throw new Error("server");
+    S.rem.on = true; S.rem.synced = ""; save(); await syncReminder();
+    pushApi({a:"test", endpoint:sub.endpoint}).catch(() => {});   // notifica di benvenuto, passando dal server
+    return true;
+  } catch (e) {
+    toast("Non riesco ad attivare le notifiche: riprova con internet");
+    return false;
+  }
 }
 async function disableReminder() {
   S.rem.on = false; save(); await syncReminder();
-  const reg = await swReg(); if (reg && reg.periodicSync) { try { await reg.periodicSync.unregister("campanile-reminder"); } catch (e) {} }
+  try { const sub = await getSub(); if (sub) { await pushApi({a:"unsub", endpoint:sub.endpoint}).catch(() => {}); await sub.unsubscribe(); } } catch (e) {}
+}
+async function previewNotification() {
+  if (!canPush() || Notification.permission !== "granted") { if (!(await enableReminder())) return; return; }
+  await syncReminder();
+  const reg = await swReg(); if (reg && reg.active) reg.active.postMessage({type:"preview", n:todayKey(), kind:"daily"});
 }
 function calDates() {
   const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(S.rem.hour, 0, 0, 0);
@@ -915,10 +955,10 @@ async function settingsModal() {
   const th = getTheme(), rs = await reminderStatus();
   const remMsg = {
     off:"Spento.",
-    noperm:"Le notifiche sono bloccate: consentile nelle impostazioni del browser, oppure usa il calendario.",
-    nosync:"Questo browser non manda notifiche ad app chiusa: usa il calendario qui sotto.",
-    install:"<b>Installa l'app</b> (menu ⋮ → <i>Aggiungi a schermata Home</i>) per ricevere la notifica anche ad app chiusa. In alternativa usa il calendario.",
-    ok:"✓ Attivo. Android sceglie il momento esatto: arriva dopo l'ora scelta, solo se non hai ancora giocato.",
+    noperm:"Le notifiche sono bloccate: consentile nelle impostazioni del browser (🔒 accanto all'indirizzo), oppure usa il calendario.",
+    nopush:"Questo browser non supporta le notifiche push: usa il calendario qui sotto.",
+    nosub:"Iscrizione persa: tocca <b>Disattiva</b> e poi di nuovo <b>Attiva</b>.",
+    ok:"✓ <b>Attive.</b> Arrivano all'ora scelta, solo se non hai ancora giocato. Dalla notifica puoi anche rimandare di 2 ore.",
   }[rs];
   let off = "";
   if (!hasSW) off = "Questo browser non permette il gioco offline.";
@@ -930,12 +970,20 @@ async function settingsModal() {
     <div class="set"><h3>🔔 Promemoria giornaliero</h3>
       <div class="row" style="align-items:center"><button class="btn ${S.rem.on ? "ghost" : "act"} sm" id="sRem">${S.rem.on ? "Disattiva" : "Attiva"}</button><select id="sHour" aria-label="Ora del promemoria" style="flex:none">${hours}</select></div>
       <p>${remMsg}</p>
+      <div class="pers">
+        <label>Come ti chiamo nella notifica?<input id="sNick" maxlength="20" placeholder="Il tuo nome (facoltativo)" value="${esc(S.rem.nick || "")}" autocomplete="given-name"></label>
+        <label class="tg"><input type="checkbox" id="sSil" ${S.rem.sil !== false ? "checked" : ""}> Mostra la sagoma del giorno nella notifica</label>
+        <button class="btn gold sm full" id="sPrev">👀 Prova la notifica</button>
+      </div>
       <div class="row" style="margin-top:10px"><a class="btn ghost sm" id="sGcal" target="_blank" rel="noopener" href="${googleCalUrl()}">📅 Calendar</a><button class="btn ghost sm" id="sIcs">📥 File .ics</button></div></div>
     <div class="set"><h3>📶 Gioco offline</h3><p style="margin-top:0">${off}</p></div>`);
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
   m.querySelector("#sRem").onclick = async () => { if (S.rem.on) await disableReminder(); else await enableReminder(); m.remove(); settingsModal(); };
   m.querySelector("#sHour").onchange = e => { S.rem.hour = +e.target.value; save(); syncReminder(); m.querySelector("#sGcal").href = googleCalUrl(); };
   m.querySelector("#sIcs").onclick = downloadIcs;
+  m.querySelector("#sNick").oninput = e => { S.rem.nick = e.target.value.trim().slice(0, 20); save(); syncReminder(); };
+  m.querySelector("#sSil").onchange = e => { S.rem.sil = e.target.checked; save(); syncReminder(); };
+  m.querySelector("#sPrev").onclick = previewNotification;
 }
 $("#bSet").onclick = settingsModal;
 /* offline: registro il service worker e salvo tutti i dati dei comuni */
@@ -944,6 +992,7 @@ function initOffline() {
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.addEventListener("message", e => {
     const d = e.data || {};
+    if (d.type === "open-today") { if (ARCH) loadDaily(); go("oggi"); return; }
     if (d.type === "warmed" && d.done === d.total && !S.offline) { S.offline = true; save(); toast("📶 Fatto: ora Campanile funziona anche senza internet"); }
   });
   navigator.serviceWorker.ready.then(reg => {
