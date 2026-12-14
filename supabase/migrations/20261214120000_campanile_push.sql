@@ -37,3 +37,15 @@ select cron.schedule('campanile-push-invio', '*/15 * * * *', $$
     body := '{"a":"cron"}'::jsonb,
     timeout_milliseconds := 55000)
 $$);
+
+-- statistiche di tutti: un risultato per telefono e giorno
+create table if not exists public.campanile_results (
+  day int not null check (day between 1 and 100000),
+  dev text not null check (length(dev) between 8 and 64),
+  tries smallint not null check (tries between 1 and 7),
+  won boolean not null,
+  created_at timestamptz not null default now(),
+  primary key (day, dev)
+);
+alter table public.campanile_results enable row level security;
+revoke all on public.campanile_results from anon, authenticated;

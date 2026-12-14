@@ -16,6 +16,10 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 - **Aggiornamenti:** la pagina si scarica sempre dalla rete se disponibile, quindi le modifiche arrivano subito. Se cambi i file in `shapes/` o `prov/`, cambia `DATA` in `sw.js` (es. `data-v2`) per far riscaricare i dati.
 - **Promemoria:** notifiche push vere tramite Supabase (vedi sotto). Dalle Impostazioni si può anche aggiungere un evento giornaliero a Google Calendar o scaricare un file `.ics`.
 
+## Statistiche di tutti (Supabase)
+- Tabella `campanile_results`: per ogni giorno solo un codice casuale del telefono, il numero di tentativi e se è stato indovinato. Nessun dato personale.
+- Funzione `supabase/functions/campanile-stats`: salva il risultato del comune del giorno (non quelli dell'archivio) e restituisce percentuale di vittorie, media e distribuzione dei tentativi. Nella schermata del risultato compare "🌍 62% l'ha indovinato · media 3,4 · meglio del 40%".
+
 ## Notifiche push (Supabase)
 Server: progetto Supabase `dati-json`, tutto con nomi `campanile*` per non toccare il resto.
 - `supabase/migrations/…_campanile_push.sql` — tabelle `campanile_push` (iscritti: indirizzo push, ora scelta, fuso orario, ultimo giorno giocato) e `campanile_config` (chiavi VAPID e codice per l'invio programmato). RLS attivo e nessun accesso pubblico: ci lavora solo la funzione.

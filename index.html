@@ -86,6 +86,10 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;-webkit-o
 .hint.open{border-color:var(--goldbd);background:var(--goldbg)}
 .hint.open small{color:var(--goldt)}
 .hint.new{animation:pop .45s}
+.hint.buy{position:relative;cursor:pointer;color:inherit}
+.hint.buy em{position:absolute;right:4px;top:3px;font:600 10px var(--disp);font-style:normal;color:var(--goldt);background:var(--goldbg);border-radius:7px;padding:0 4px;line-height:1.5}
+.gstat{font-size:12.5px;color:var(--ink2);margin-top:7px;min-height:17px}
+.gstat b{color:var(--ink)}
 @keyframes pop{50%{transform:scale(1.07)}}
 /* tentativi */
 .guesses{display:flex;flex-direction:column;gap:4px;flex:none}
@@ -285,6 +289,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const ZN = ["Mare","Pianura","Collina","Montagna"], ZI = ["🌊","🌾","🍇","⛰️"];
+const EXTRA_COST = 2, HINT_COST = [1, 2, 2], SAVE_COST = 3;
 const MAXT = 6, EPOCH = new Date(2026, 11, 12);
 const LEVELS = [[0,"Turista"],[120,"Gitante"],[350,"Viaggiatore"],[800,"Esploratore"],[1600,"Cartografo"],[3200,"Geografo"],[6000,"Campanaro"],[11000,"Sindaco d'Italia"]];
 
@@ -367,9 +372,11 @@ function hintsHtml(G) {
     {n:"Provincia", at:3, v:PROV[c.s].n},
     {n:"Iniziale", at:5, v:c.n[0].toUpperCase() + " · " + c.n.replace(/[^A-Za-zÀ-ÿ]/g, "").length + " lettere"},
   ];
-  return `<div class="hints">` + h.map(x => {
-    const open = all || miss >= x.at;
-    return `<div class="hint ${open ? "open" : "lock"} ${open && !all && miss === x.at && G._fresh ? "new" : ""}"><small>${x.n}</small><b>${open ? esc(x.v) : "🔒 " + x.at + " " + (x.at > 1 ? "errori" : "errore")}</b></div>`;
+  const unl = G.unl || [];
+  return `<div class="hints">` + h.map((x, i) => {
+    const open = all || miss >= x.at || unl.includes(i);
+    if (!open) return `<button class="hint lock buy" data-h="${i}" aria-label="Sblocca ${x.n} per ${HINT_COST[i]} bussole"><small>${x.n}</small><b>🔒 ${x.at} ${x.at > 1 ? "errori" : "errore"}</b><em>${HINT_COST[i]}🧭</em></button>`;
+    return `<div class="hint open ${!all && G._fresh && (miss === x.at || G._unlocked === i) ? "new" : ""}"><small>${x.n}</small><b>${esc(x.v)}</b></div>`;
   }).join("") + `</div>`;
 }
 function guessRows(G, fresh) {
@@ -392,12 +399,23 @@ async function shapeHtml(G, label, extra) {
   return `<div class="shape"><span class="badge">${esc(label)}</span>${home}${extra || ""}<svg viewBox="${-p} ${-p} ${w + 2*p} ${h + 2*p}" preserveAspectRatio="xMidYMid meet"><path d="${d}"/></svg></div>`;
 }
 const missOf = G => G.guesses.length - (G.won ? 1 : 0);
-const provLock = G => G && G.id && !G.done && missOf(G) >= 3 ? IDX[G.id].s : null;
+const provLock = G => G && G.id && !G.done && (missOf(G) >= 3 || (G.unl || []).includes(1)) ? IDX[G.id].s : null;
+function bindHints(G, rerender) {
+  document.querySelectorAll(".hint.buy").forEach(b => b.onclick = () => {
+    const i = +b.dataset.h, cost = HINT_COST[i], name = ["la regione", "la provincia", "l'iniziale"][i];
+    const m = modal(`<h2>🔓 Sblocca l'indizio</h2><p class="muted" style="text-align:left;margin-bottom:14px">Vuoi vedere subito ${name} per <b style="color:var(--ink)">${cost} 🧭</b>? Ne hai ${S.bus}.${i === 1 ? " Dopo potrai scegliere solo i comuni di quella provincia." : ""}</p>
+      <button class="btn gold full" id="hBuy" ${S.bus < cost ? "disabled" : ""}>Sblocca · ${cost} 🧭</button>${S.bus < cost ? `<p class="muted" style="margin-top:8px">Non hai abbastanza bussole: le guadagni indovinando il comune del giorno e ogni 5 allenamenti.</p>` : ""}`);
+    m.querySelector("#hBuy").onclick = () => {
+      m.remove(); S.bus -= cost; save(); renderBus(); sfx("buy");
+      (G.unl = G.unl || []).push(i); G._fresh = true; G._unlocked = i; rerender();
+    };
+  });
+}
 function dotsHtml(G) {
-  return `<span class="dots" title="Tentativi">${Array.from({length:MAXT}, (_, i) => `<i class="${G.guesses[i] ? (G.guesses[i] === G.id ? "w" : "u") : ""}"></i>`).join("")}</span>`;
+  return `<span class="dots" title="Tentativi">${Array.from({length:maxOf(G)}, (_, i) => `<i class="${G.guesses[i] ? (G.guesses[i] === G.id ? "w" : "u") : ""}"></i>`).join("")}</span>`;
 }
 function dockPlay(G) {
-  const pl = provLock(G), left = MAXT - G.guesses.length;
+  const pl = provLock(G), left = maxOf(G) - G.guesses.length;
   const info = pl ? `🔎 Solo comuni della provincia di <b>${esc(PROV[pl].n)}</b>` : `<b>${left}</b> ${left === 1 ? "tentativo rimasto" : "tentativi rimasti"}`;
   return `<div class="dinfo"><span class="f">${info}</span>${dotsHtml(G)}</div>
     <div class="inp" id="inpBox"><input id="q" placeholder="${pl ? "Comune in provincia di " + esc(PROV[pl].n) + "…" : "Nome del comune"}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">${jollyBtn(G)}<button class="btn act" id="go">Indovina</button><div class="sug hide" id="sug"></div></div>`;
@@ -448,11 +466,45 @@ function bindInput(G, onGuess) {
   };
   $("#go").onclick = submit;
 }
+const maxOf = G => MAXT + (G.extra ? 1 : 0);
 function applyGuess(G, id) {
-  if (G.done || G.guesses.includes(id)) return;
+  if (G.done || G.offer || G.guesses.includes(id)) return;
   G.guesses.push(id);
-  if (id === G.id) { G.done = true; G.won = true; }
-  else if (G.guesses.length >= MAXT) G.done = true;
+  if (id === G.id) { G.done = true; G.won = true; sfx("win"); }
+  else if (G.guesses.length >= maxOf(G)) {
+    // comune del giorno: ultima possibilità, un tentativo in più per 2 bussole
+    if (G.mode === "daily" && !G.extra && S.bus >= EXTRA_COST) { G.offer = true; sfx("wrong"); }
+    else { G.done = true; sfx("lose"); }
+  } else sfx(prox(dist(IDX[id], IDX[G.id])) >= 80 ? "near" : "wrong");
+}
+/* ===== suoni (sintetizzati, niente file) e vibrazione ===== */
+let AC = null;
+function audio() {
+  if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; AC = new A(); }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+function tone(a, f, t, dur, vol, type, f2) {
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+}
+function bell(a, f, t, vol) {   // rintocco di campana: parziali inarmoniche che si spengono piano
+  [[.5, .25, 2.6], [1, 1, 2.2], [2, .45, 1.4], [2.76, .3, 1], [5.4, .12, .6]].forEach(([m, v, d]) => tone(a, f * m, t, d, vol * v, "sine"));
+}
+function sfx(k) {
+  const fx = S.fx || {};
+  if (fx.vib !== false && navigator.vibrate) { const v = {wrong:25, near:[20, 40, 20], win:[60, 40, 60, 40, 160], lose:[240], coin:[15, 30, 15], buy:[30]}[k]; if (v) try { navigator.vibrate(v); } catch (e) {} }
+  if (fx.snd === false) return;
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + .02;
+  if (k === "wrong") tone(a, 230, t, .2, .14, "triangle", 160);
+  else if (k === "near") { tone(a, 660, t, .12, .1); tone(a, 880, t + .09, .16, .1); }
+  else if (k === "win") { bell(a, 784, t, .16); bell(a, 659, t + .42, .15); bell(a, 523, t + .84, .17); }
+  else if (k === "lose") { tone(a, 330, t, .22, .12, "triangle"); tone(a, 262, t + .2, .22, .12, "triangle"); tone(a, 196, t + .4, .45, .13, "triangle"); }
+  else if (k === "coin") { tone(a, 988, t, .09, .09, "square"); tone(a, 1319, t + .08, .25, .08, "square"); }
+  else if (k === "buy") tone(a, 520, t, .14, .1, "sine", 780);
 }
 function stripHtml(G) {
   const t = IDX[G.id];
@@ -473,7 +525,7 @@ async function revealHtml(G, hideFacts) {
   const tgt = P.c.find(x => x.id === c.id);
   const ttl = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Peccato, era…";
   return `<div class="card reveal"><div><div class="st ${G.won ? "w" : "l"}">${ttl}</div><h2>${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
-    <div class="tags">${hideFacts ? `<span class="tag" style="color:var(--ink3)">🔒 abitanti e altitudine dopo il bonus</span>` : `<span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>`}${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div></div>
+    <div class="tags">${hideFacts ? `<span class="tag" style="color:var(--ink3)">🔒 abitanti e altitudine dopo il bonus</span>` : `<span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>`}${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div>${G.mode === "daily" ? `<div class="gstat" id="gstat"></div>` : ""}</div>
     <svg class="pmap" viewBox="${-10} ${-10} ${P.w + 20} ${P.h + 20}">${paths}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w/70}" fill="#fff" stroke="#2b0f00" stroke-width="${P.w/300}"/>` : ""}</svg></div>`;
 }
 
@@ -529,13 +581,13 @@ function loadDaily(day) {
   ARCH = !!day && day !== todayKey();
   const n = DAYN = ARCH ? day : todayKey(), st = S.days[n];
   DG = newGame(dailyId(n), "daily");
-  if (st) { DG.guesses = st.g.slice(); DG.done = st.done; DG.won = st.won; DG.jolly = !!st.j; }
+  if (st) { DG.guesses = st.g.slice(); DG.done = st.done; DG.won = st.won; DG.jolly = !!st.j; DG.extra = !!st.x; DG.offer = !!st.o && !st.done; DG.unl = (st.u || []).slice(); }
   DB = null;
   if (st && st.b) { DB = {qs:[], i:st.b.i, ans:st.b.ans, c:IDX[DG.id], r:mulberry(parseInt(DG.id, 10) + 7), restored:true}; }
 }
 function saveDaily() {
   const n = DAYN;
-  S.days[n] = {g:DG.guesses, done:DG.done, won:DG.won, j:!!DG.jolly, b:DB ? {i:DB.i, ans:DB.ans} : null};
+  S.days[n] = {g:DG.guesses, done:DG.done, won:DG.won, j:!!DG.jolly, b:DB ? {i:DB.i, ans:DB.ans} : null, x:DG.extra ? 1 : 0, o:DG.offer ? 1 : 0, u:DG.unl || []};
   save();
   if (!ARCH && DG.done && typeof syncReminder === "function") syncReminder();
 }
@@ -551,7 +603,8 @@ async function renderOggi(fresh) {
   let h, dock;
   if (!DG.done) {
     h = `<div class="play">${await shapeHtml(DG, ARCH ? "📚 N° " + n + " · " + fmtDay(n) : "N° " + n, ARCH ? `<button class="skip" id="bToday">Oggi ›</button>` : `<button class="skip" id="bArch">📚 Archivio</button>`)}${hintsHtml(DG)}${guessRows(DG, fresh)}</div>`;
-    dock = dockPlay(DG);
+    dock = DG.offer ? `<div class="dinfo"><span class="f">❌ Sbagliato! Ultima possibilità</span>${dotsHtml(DG)}</div>
+      <div class="row"><button class="btn gold" id="bExtra">➕ 1 tentativo · ${EXTRA_COST} 🧭</button><button class="btn ghost" id="bGiveUp" style="flex:.7">Soluzione</button></div>` : dockPlay(DG);
   } else {
     if (DB) await ensureBonusQs();
     h = await revealHtml(DG, !(DB && DB.qs.length && DB.i >= DB.qs.length));
@@ -576,12 +629,31 @@ async function renderOggi(fresh) {
     if (n === DB.qs.length) { S.perfectBonus = (S.perfectBonus||0) + 1; save(); }
   });
   bindJolly(DG, () => { saveDaily(); renderOggi(); });
+  bindHints(DG, () => { saveDaily(); renderOggi(); });
+  const bx = $("#bExtra"); if (bx) bx.onclick = () => {
+    if (S.bus < EXTRA_COST) return toast("Non hai abbastanza bussole");
+    S.bus -= EXTRA_COST; save(); renderBus(); sfx("buy");
+    DG.extra = true; DG.offer = false; saveDaily(); renderOggi(); setTimeout(() => $("#q") && $("#q").focus(), 50);
+  };
+  const bg = $("#bGiveUp"); if (bg) bg.onclick = async () => { DG.offer = false; DG.done = true; sfx("lose"); finishDaily(); saveDaily(); await renderOggi(true); $("#view").scrollTop = 0; };
+  fillGlobal();
   const sb = $("#bShare"); if (sb) sb.onclick = share;
   const tb = $("#bTrain"); if (tb) tb.onclick = () => go("allena");
   document.querySelectorAll("#bArch").forEach(b => b.onclick = archiveModal);
   document.querySelectorAll("#bToday").forEach(b => b.onclick = () => { loadDaily(); renderOggi(); });
   tick();
   updDot();
+}
+function checkStreakSave() {
+  const n = todayKey(), st = S.days[n];
+  if (S.streak < 2 || S.lastWin !== n - 2 || (st && st.done) || S.saveAsked === n) return;
+  S.saveAsked = n; save();
+  const m = modal(`<h2>🔥 La tua serie è in pericolo!</h2><p class="muted" style="text-align:left;margin-bottom:14px">Ieri non hai giocato. Salva la serie di <b style="color:var(--ink)">${S.streak} giorni</b> per ${SAVE_COST} 🧭 (ne hai ${S.bus}), poi indovina il comune di oggi per continuarla.</p>
+    <button class="btn gold full" id="sSave" ${S.bus < SAVE_COST ? "disabled" : ""}>🔥 Salva la serie · ${SAVE_COST} 🧭</button>${S.bus < SAVE_COST ? `<p class="muted" style="margin-top:8px">Non hai abbastanza bussole.</p>` : ""}`);
+  m.querySelector("#sSave").onclick = () => {
+    S.bus -= SAVE_COST; S.lastWin = n - 1; S.freezes = (S.freezes||0) + 1; save(); renderBus(); sfx("buy");
+    m.remove(); toast("🔥 Serie salvata! Ora indovina il comune di oggi");
+  };
 }
 function updDot() { const st = S.days[todayKey()]; $("#dOggi").classList.toggle("hide", !!(st && st.done)); }
 function archiveModal() {
@@ -598,24 +670,53 @@ function archiveModal() {
   const m = modal(`<h2>📚 Archivio</h2><p class="muted" style="text-align:left;margin:-4px 0 12px">${left ? `<b style="color:var(--ink)">${left}</b> ${left === 1 ? "comune" : "comuni"} dei giorni passati da giocare.` : "Li hai giocati tutti!"} Danno XP e riempiono l'album, ma non contano per la serie e non danno bussole.</p><div class="arch">${h}</div>`);
   m.querySelectorAll(".arch button").forEach(b => b.onclick = () => { m.remove(); if (VIEW !== "oggi") go("oggi"); loadDaily(+b.dataset.n); renderOggi(); $("#view").scrollTop = 0; });
 }
+/* ===== statistiche di tutti (Supabase, funzione campanile-stats) ===== */
+const STATS_FN = "https://noleeodnpfautgbhpmdv.supabase.co/functions/v1/campanile-stats";
+if (!S.dev) { S.dev = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); save(); }
+const statsApi = body => fetch(STATS_FN, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)}).then(r => r.json());
+const GSTATS = {};
+function sendResult(r) {
+  S.pendRes = r; save();
+  statsApi({a:"result", day:r.day, dev:S.dev, tries:r.tries, won:r.won})
+    .then(() => { if (S.pendRes && S.pendRes.day === r.day) { delete S.pendRes; save(); } delete GSTATS[r.day]; fillGlobal(); }).catch(() => {});
+}
+function sendPendingResult() { if (S.pendRes && navigator.onLine && Math.abs(S.pendRes.day - todayKey()) <= 1) sendResult(S.pendRes); else if (S.pendRes) { delete S.pendRes; save(); } }
+async function fillGlobal() {
+  const el = $("#gstat"); if (!el || !DG || !DG.done) return;
+  const n = DAYN;
+  try {
+    if (!GSTATS[n] || Date.now() - GSTATS[n].at > 60e3) GSTATS[n] = {at:Date.now(), d:await statsApi({a:"stats", day:n})};
+  } catch (e) { return; }
+  const d = GSTATS[n].d, el2 = $("#gstat"); if (!el2 || DAYN !== n || !d || d.players == null) return;
+  if (d.players < 3) { el2.innerHTML = ARCH ? "" : "🌍 Sei tra i primi a giocarlo oggi!"; return; }
+  const pct = Math.round(d.wins / d.players * 100);
+  let t = `🌍 <b>${pct}%</b> l'ha indovinato · media <b>${String(d.avg ?? "–").replace(".", ",")}</b> tentativi`;
+  if (DG.won && !ARCH) {
+    const slower = d.lost + d.dist.slice(DG.guesses.length).reduce((a, b) => a + b, 0);
+    const faster = Math.round(slower / Math.max(1, d.players - 1) * 100);
+    if (faster >= 10) t += ` · meglio del <b>${Math.min(99, faster)}%</b>`;
+  }
+  el2.innerHTML = t;
+}
 function finishDaily() {
   if (ARCH) {
     S.archPlayed = (S.archPlayed||0) + 1;
-    if (DG.won) { markFound(DG.id); addXp((MAXT + 1 - DG.guesses.length) * 10); confetti(); }
+    if (DG.won) { markFound(DG.id); addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 10); confetti(); }
     save(); return;
   }
   const n = todayKey();
   S.played++;
   if (DG.won) {
-    S.wins++; S.dist[DG.guesses.length - 1]++;
+    S.wins++; if (DG.guesses.length <= MAXT) S.dist[DG.guesses.length - 1]++;
     S.streak = S.lastWin === n - 1 ? S.streak + 1 : 1; S.lastWin = n; S.maxStreak = Math.max(S.maxStreak, S.streak);
     if (DG.guesses.length === 1) S.aces++;
     markFound(DG.id);
-    addXp((MAXT + 1 - DG.guesses.length) * 20 + Math.min(S.streak, 10) * 5);
+    addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 20 + Math.min(S.streak, 10) * 5);
     addBus(1, "comune del giorno indovinato");
     confetti();
   } else { S.streak = 0; addXp(5); }
   save();
+  sendResult({day:n, tries:DG.guesses.length, won:DG.won});
   if (!S.remAsked && !(S.rem && S.rem.on)) { S.remAsked = true; save(); setTimeout(reminderAsk, 2600); }
 }
 function shareText() {
@@ -632,8 +733,60 @@ function shareText() {
   if (S.streak > 1) s += `🔥 ${S.streak} giorni di fila\n`;
   return s + "Indovina il comune del giorno!";
 }
+function rrect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+async function shareCard() {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), F = '"Fredoka","Roboto",sans-serif', n = DAYN, t = IDX[DG.id];
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#17344f"); g.addColorStop(1, "#0b1825"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // intestazione
+  x.fillStyle = "#ff7a3d"; rrect(x, 80, 70, 100, 100, 26); x.fill();
+  x.fillStyle = "#2b0f00"; x.beginPath(); x.moveTo(130, 80); x.lineTo(103, 112); x.lineTo(157, 112); x.fill(); x.fillRect(113, 112, 34, 42); rrect(x, 100, 150, 60, 14, 4); x.fill(); x.fillStyle = "#ff7a3d"; rrect(x, 124, 120, 12, 16, 6); x.fill();
+  x.fillStyle = "#f2f6f9"; x.font = `700 68px ${F}`; x.fillText("Campanile", 210, 135);
+  x.fillStyle = "#a7bccd"; x.font = `500 34px ${F}`; x.fillText(`Il comune del giorno · N° ${n} · ${fmtDay(n)}`, 212, 178);
+  // sagoma
+  x.fillStyle = "#162c40"; rrect(x, 80, 225, 920, 420, 36); x.fill();
+  const sh = await getShape(DG.id);
+  if (sh) {
+    const [w, h, d] = sh, k = Math.min(820 / w, 360 / h);
+    x.save(); x.translate(80 + (920 - w * k) / 2, 225 + (420 - h * k) / 2); x.scale(k, k);
+    const p = new Path2D(d); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 30 / k; x.shadowOffsetY = 10 / k;
+    x.fillStyle = "#ff7a3d"; x.fill(p); x.shadowColor = "transparent"; x.lineWidth = 2.5 / k; x.strokeStyle = "#ffd2bd"; x.stroke(p); x.restore();
+  }
+  // risultato
+  x.textAlign = "left"; x.fillStyle = DG.won ? "#3ddc84" : "#ff5c5c"; x.font = `700 120px ${F}`;
+  x.fillText(DG.won ? `${DG.guesses.length}/${MAXT}` : `X/${MAXT}`, 80, 790);
+  x.fillStyle = "#f2f6f9"; x.font = `600 40px ${F}`;
+  x.fillText(DG.won ? (DG.guesses.length === 1 ? "Al primo colpo!" : DG.guesses.length > MAXT ? "Indovinato col tentativo extra!" : "Indovinato!") : "Questa volta no…", 380, 740);
+  x.fillStyle = "#a7bccd"; x.font = `500 32px ${F}`;
+  const extra = [ARCH ? "📚 dall'archivio" : S.streak > 1 ? `🔥 ${S.streak} giorni di fila` : "", DB && DB.ans.length ? DB.ans.map(a => a && a.ok ? "⭐" : "☆").join("") : ""].filter(Boolean).join("   ");
+  if (extra) x.fillText(extra, 380, 788);
+  // tentativi: barre colorate come le emoji, senza nomi
+  let y = 835;
+  const step = Math.min(58, Math.floor(410 / DG.guesses.length)), sq = step - 10;
+  for (const gid of DG.guesses) {
+    const win = gid === DG.id, km = dist(IDX[gid], t), pr = win ? 100 : prox(km);
+    const full = win ? 5 : Math.floor(pr / 20), half = !win && pr % 20 >= 10 ? 1 : 0;
+    for (let i = 0; i < 5; i++) {
+      x.globalAlpha = i >= full && i < full + half ? .45 : 1;
+      x.fillStyle = i < full + half ? (win ? "#3ddc84" : proxCol(pr)) : "#28496a"; rrect(x, 80 + i * step, y, sq, sq, 10); x.fill();
+    }
+    x.globalAlpha = 1; x.fillStyle = "#f2f6f9"; x.font = `600 ${Math.round(sq * .75)}px ${F}`;
+    x.fillText(win ? "🎉 trovato" : `${arrowOf(bearing(IDX[gid], t))}  ${Math.round(km)} km`, 100 + 5 * step, y + sq * .78);
+    y += step;
+  }
+  // piè di pagina
+  x.fillStyle = "#6f8aa1"; x.font = `500 32px ${F}`; x.textAlign = "center";
+  x.fillText(`${location.host || "campanile"} · indovina il comune di oggi`, W / 2, H - 50);
+  return new Promise(r => cv.toBlob(r, "image/png"));
+}
 async function share() {
   const txt = shareText();
+  try {
+    const blob = await shareCard();
+    const file = blob && new File([blob], `campanile-${DAYN}.png`, {type:"image/png"});
+    if (file && navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:txt}); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
   try { if (navigator.share) { await navigator.share({text:txt}); return; } } catch(e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(txt); toast("Risultato copiato: incollalo su WhatsApp!"); }
   catch(e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Risultato copiato!"); } catch(_) { toast("Copia non riuscita"); } ta.remove(); }
@@ -646,7 +799,7 @@ function tick() {
 }
 setInterval(() => {
   tick();
-  if (DG && !ARCH && DAYN !== todayKey()) { loadDaily(); if (VIEW === "oggi") renderOggi(); else updDot(); }
+  if (DG && !ARCH && DAYN !== todayKey()) { loadDaily(); if (VIEW === "oggi") renderOggi(); else updDot(); checkStreakSave(); }
 }, 1000);
 
 /* ===== vista: ALLENAMENTO ===== */
@@ -705,6 +858,7 @@ async function renderAllena(fresh) {
     if (TG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
   });
   bindJolly(TG, () => renderAllena());
+  bindHints(TG, () => renderAllena());
   const nb = $("#bNextT"); if (nb) nb.onclick = () => { newTrain(); renderAllena(); $("#view").scrollTop = 0; };
   const sk = $("#bSkip"); if (sk) sk.onclick = () => { TStreak = 0; TG.done = true; renderAllena(); };
   const restart = () => { newTrain(); renderAllena(); };
@@ -759,7 +913,7 @@ function trainHere(sig) { S.train.area = "prov"; S.train.prov = sig; save(); new
 /* ===== bussole e jolly mappa ===== */
 function renderBus() { $("#busN").textContent = S.bus; }
 function addBus(n, why) {
-  S.bus += n; save(); renderBus();
+  S.bus += n; save(); renderBus(); sfx("coin");
   const b = $("#bBus"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
   setTimeout(() => toast("🧭 +" + n + " bussola: " + why), 700);
 }
@@ -976,6 +1130,9 @@ async function settingsModal() {
         <button class="btn gold sm full" id="sPrev">👀 Prova la notifica</button>
       </div>
       <div class="row" style="margin-top:10px"><a class="btn ghost sm" id="sGcal" target="_blank" rel="noopener" href="${googleCalUrl()}">📅 Calendar</a><button class="btn ghost sm" id="sIcs">📥 File .ics</button></div></div>
+    <div class="set"><h3>🔊 Suoni e vibrazione</h3><div class="pers" style="margin:0;padding:0;border:0">
+      <label class="tg"><input type="checkbox" id="sSnd" ${(S.fx || {}).snd !== false ? "checked" : ""}> Suoni (rintocco di campana quando indovini)</label>
+      <label class="tg"><input type="checkbox" id="sVib" ${(S.fx || {}).vib !== false ? "checked" : ""}> Vibrazione</label></div></div>
     <div class="set"><h3>📶 Gioco offline</h3><p style="margin-top:0">${off}</p></div>`);
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
   m.querySelector("#sRem").onclick = async () => { if (S.rem.on) await disableReminder(); else await enableReminder(); m.remove(); settingsModal(); };
@@ -984,6 +1141,8 @@ async function settingsModal() {
   m.querySelector("#sNick").oninput = e => { S.rem.nick = e.target.value.trim().slice(0, 20); save(); syncReminder(); };
   m.querySelector("#sSil").onchange = e => { S.rem.sil = e.target.checked; save(); syncReminder(); };
   m.querySelector("#sPrev").onclick = previewNotification;
+  m.querySelector("#sSnd").onchange = e => { S.fx = Object.assign({}, S.fx, {snd:e.target.checked}); save(); if (e.target.checked) sfx("win"); };
+  m.querySelector("#sVib").onchange = e => { S.fx = Object.assign({}, S.fx, {vib:e.target.checked}); save(); if (e.target.checked) sfx("buy"); };
 }
 $("#bSet").onclick = settingsModal;
 /* offline: registro il service worker e salvo tutti i dati dei comuni */
@@ -1028,7 +1187,7 @@ function homeModal(after) {
 $("#bStats").onclick = statsModal;
 $("#bHelp").onclick = helpModal;
 $("#bLv").onclick = () => { const L = levelOf(S.xp); modal(`<h2 class="serif">🎖️ ${esc(L.name)}</h2><p class="muted" style="text-align:left">${S.xp} XP${L.hi ? " · prossimo titolo a " + L.hi + " XP" : " · titolo massimo!"}</p><div class="dist" style="margin-top:12px">${LEVELS.map(([x, n]) => `<div><span style="width:110px">${x <= S.xp ? "✅" : "⬜"} ${esc(n)}</span><span class="muted">${x} XP</span></div>`).join("")}</div>`); };
-$("#bBus").onclick = () => modal(`<h2 class="serif">🧭 Bussole: ${S.bus}</h2><div class="help"><p>Le bussole servono per il <b>jolly mappa</b>, che puoi giocare dopo 4 errori.</p><p>+1 per ogni <b>comune del giorno</b> indovinato<br>+1 ogni <b>5 allenamenti</b> superati (${(S.trainWins||0) % 5}/5)</p></div>`);
+$("#bBus").onclick = () => modal(`<h2 class="serif">🧭 Bussole: ${S.bus}</h2><div class="help"><p><b>Come si spendono</b></p><p>🗺️ <b>Jolly mappa</b> (dopo 4 errori) · 1 🧭<br>🔓 <b>Sblocca un indizio</b> subito: regione 1 🧭, provincia o iniziale 2 🧭 (tocca il riquadro 🔒)<br>➕ <b>Tentativo in più</b> quando sbagli il sesto · ${EXTRA_COST} 🧭<br>🔥 <b>Salva la serie</b> se salti un giorno · ${SAVE_COST} 🧭</p><p><b>Come si guadagnano</b></p><p>+1 per ogni <b>comune del giorno</b> indovinato<br>+1 ogni <b>5 allenamenti</b> superati (${(S.trainWins||0) % 5}/5)</p></div>`);
 
 /* ===== coriandoli ===== */
 function confetti(k) {
@@ -1058,7 +1217,8 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b
   try { await loadData(); }
   catch(e) { $("#view").innerHTML = `<p class="muted" style="padding:60px 0">Non riesco a caricare i dati. Ricarica la pagina.</p>`; return; }
   renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline();
-  if (!S.seenHelp) { S.seenHelp = true; save(); helpModal(); }
+  if (!S.seenHelp) { S.seenHelp = true; save(); helpModal(); } else checkStreakSave();
+  sendPendingResult();
 })();
 </script>
 </body>
