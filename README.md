@@ -9,6 +9,12 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 - `prov/` — mappe delle province per lo svelamento finale
 - `italia.json` — mappa delle province per l'Album
 - `manifest.json`, `icon*.png`, `icon.svg` — per installarlo sul telefono come app ("Aggiungi a schermata Home")
+- `sw.js` — service worker: salva app e dati sul telefono per giocare offline e manda il promemoria giornaliero
+
+## Offline e promemoria
+- **Offline:** alla prima apertura con internet il gioco salva in background tutti i comuni (circa 7 MB, salta se il telefono è in modalità risparmio dati). Poi funziona senza rete; serve internet solo per la mappa satellitare del jolly.
+- **Aggiornamenti:** la pagina si scarica sempre dalla rete se disponibile, quindi le modifiche arrivano subito. Se cambi i file in `shapes/` o `prov/`, cambia `DATA` in `sw.js` (es. `data-v2`) per far riscaricare i dati.
+- **Promemoria:** usa le notifiche con il *periodic background sync* di Chrome per Android. Funziona solo con l'app **installata** sulla schermata Home e l'orario non è preciso (lo decide Android, in base a quanto usi l'app). In alternativa, dalle Impostazioni si può aggiungere un evento giornaliero a Google Calendar o scaricare un file `.ics`. Per notifiche a orario esatto servono le notifiche push con un piccolo server.
 
 ## Pubblicarlo online (gratis)
 **Netlify Drop** (il più semplice): vai su https://app.netlify.com/drop e trascina la cartella. Ottieni subito un indirizzo pubblico.
