@@ -439,7 +439,7 @@ function stripHtml(G) {
     return `<span><i style="background:${proxCol(prox(km))}"></i>${esc(IDX[gid].n)} · ${Math.round(km)} km</span>`;
   }).join("") + `</div>`;
 }
-async function revealHtml(G) {
+async function revealHtml(G, hideFacts) {
   const c = IDX[G.id], P = await getProv(c.s);
   let paths = "";
   const gs = new Set(G.guesses);
@@ -450,7 +450,7 @@ async function revealHtml(G) {
   const tgt = P.c.find(x => x.id === c.id);
   const ttl = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Peccato, era…";
   return `<div class="card reveal"><div><div class="st ${G.won ? "w" : "l"}">${ttl}</div><h2>${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
-    <div class="tags"><span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div></div>
+    <div class="tags">${hideFacts ? `<span class="tag" style="color:var(--ink3)">🔒 abitanti e altitudine dopo il bonus</span>` : `<span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>`}${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div></div>
     <svg class="pmap" viewBox="${-10} ${-10} ${P.w + 20} ${P.h + 20}">${paths}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w/70}" fill="#fff" stroke="#2b0f00" stroke-width="${P.w/300}"/>` : ""}</svg></div>`;
 }
 
@@ -458,11 +458,12 @@ async function revealHtml(G) {
 function makeBonus(G) {
   const c = IDX[G.id], r = mulberry(parseInt(G.id, 10) + 7);
   const qs = [];
-  // 1. zona
-  qs.push({q:`${c.n} è in zona di…`, o:ZN.map((z, i) => ZI[i] + " " + z), a:c.z});
   // 2. abitanti
   const br = [[0,3000,"meno di 3 mila"],[3000,10000,"3–10 mila"],[10000,50000,"10–50 mila"],[50000,1e9,"più di 50 mila"]];
   qs.push({q:`Quanti abitanti ha ${c.n}?`, o:br.map(b => b[2]), a:br.findIndex(b => c.p >= b[0] && c.p < b[1])});
+  // 2. altitudine del centro
+  const el = [[-1e4,100,"sotto i 100 m"],[100,400,"100–400 m"],[400,800,"400–800 m"],[800,1e5,"oltre 800 m"]];
+  qs.push({q:`A che altitudine si trova il centro di ${c.n}?`, o:el.map(b => b[2]), a:el.findIndex(b => c.e >= b[0] && c.e < b[1])});
   return {qs, i:0, ans:[], c, r};
 }
 async function addNeighborQ(B) {
@@ -525,8 +526,9 @@ async function renderOggi(fresh) {
     h = `<div class="play">${await shapeHtml(DG, "N° " + n)}${hintsHtml(DG)}${guessRows(DG, fresh)}</div>`;
     dock = dockPlay(DG);
   } else {
-    h = await revealHtml(DG);
-    if (DB) { await ensureBonusQs(); h += bonusHtml(DB); }
+    if (DB) await ensureBonusQs();
+    h = await revealHtml(DG, !(DB && DB.qs.length && DB.i >= DB.qs.length));
+    if (DB) h += bonusHtml(DB);
     else h += `<div class="card bonus"><h3>Round bonus</h3><div class="row" style="align-items:center"><div class="q" style="margin:0">3 domande · ⭐ +15 XP l'una</div><button class="btn gold sm" id="bBonus" style="flex:none">Gioca</button></div></div>`;
     h = `<div class="fill">${h}${stripHtml(DG)}</div>`;
     dock = `<div class="row"><button class="btn ok" id="bShare">Condividi</button><button class="btn ghost" id="bTrain">Allenati</button></div>
