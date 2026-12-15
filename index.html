@@ -1063,43 +1063,57 @@ async function figList() {
   FIGS = Object.values(d).sort((a, b) => regOrd.indexOf(PROV[a.sig].reg) - regOrd.indexOf(PROV[b.sig].reg) || PROV[a.sig].n.localeCompare(PROV[b.sig].n, "it"));
   FIGS.forEach((f, i) => f.no = i + 1);
   FIGS.regs = regOrd;
+  /* una figurina per regione: tutte le sue province insieme */
+  FIGS.R = regOrd.map((reg, i) => {
+    const fs = FIGS.filter(f => PROV[f.sig].reg === reg);
+    const x0 = Math.min(...fs.map(f => f.box[0])), y0 = Math.min(...fs.map(f => f.box[1])), x1 = Math.max(...fs.map(f => f.box[0] + f.box[2])), y1 = Math.max(...fs.map(f => f.box[1] + f.box[3]));
+    return {reg, no:i + 1, sigs:fs.map(f => f.sig), paths:fs.map(f => f.path), box:[x0, y0, x1 - x0, y1 - y0], tot:fs.reduce((a, f) => a + PROV[f.sig].c.length, 0)};
+  });
   return FIGS;
 }
-function figCard(f, cnt, big) {
-  const P = PROV[f.sig], tot = P.c.length, n = cnt[f.sig] || 0, pct = n / tot, col = regCol(P.reg);
-  const [x, y, w, h] = f.box, pad = Math.max(w, h) * .08, vb = `${x - pad} ${y - pad} ${w + 2 * pad} ${h + 2 * pad}`;
-  const full = n >= tot, shown = n ? Math.max(.05, pct) : 0;
-  const cls = !n ? "fig empty" : full ? "fig full" : "fig";
-  const gid = "fg" + f.sig + (big ? "b" : "");
-  return `<button class="${cls}${big ? " big" : ""}" data-p="${f.sig}" style="--rc:${col}" aria-label="${esc(P.n)}: ${n} comuni su ${tot}">
-    <span class="no">${f.no}</span><span class="sg">${f.sig}</span>
-    <svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0"><stop offset="${shown}" stop-color="${col}"/><stop offset="${shown}" stop-color="var(--figoff)"/></linearGradient></defs>
-      <path d="${f.path}" fill="${n ? `url(#${gid})` : "none"}" class="${n ? "" : "ghost"}"/></svg>
-    <span class="nm">${esc(P.n)}</span><span class="pc">${full ? "✨ completa" : n ? `${n}/${tot} · ${pct < .01 ? "<1" : Math.floor(pct * 100)}%` : `0/${tot}`}</span></button>`;
+/* figurina generica: paths, riquadro, colore, trovati/totale */
+function figHtml({key, attr, no, tag, name, paths, box, col, n, tot}) {
+  const pct = n / tot, full = n >= tot, shown = n ? Math.max(.05, pct) : 0;
+  const [x, y, w, h] = box, pad = Math.max(w, h) * .08, gid = "fg" + key.replace(/\W/g, "");
+  return `<button class="${!n ? "fig empty" : full ? "fig full" : "fig"}" ${attr} style="--rc:${col}" aria-label="${esc(name)}: ${n} comuni su ${tot}">
+    <span class="no">${no}</span><span class="sg">${tag}</span>
+    <svg viewBox="${x - pad} ${y - pad} ${w + 2 * pad} ${h + 2 * pad}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${y + h}" x2="0" y2="${y}"><stop offset="${shown}" stop-color="${col}"/><stop offset="${shown}" stop-color="var(--figoff)"/></linearGradient></defs>
+      ${paths.map(d => `<path d="${d}" fill="${n ? `url(#${gid})` : "none"}" class="${n ? "" : "ghost"}"/>`).join("")}</svg>
+    <span class="nm">${esc(name)}</span><span class="pc">${full ? "✨ completa" : n ? `${n}/${tot} · ${pct < .01 ? "<1" : Math.floor(pct * 100)}%` : `0/${tot}`}</span></button>`;
 }
+const figCard = (f, cnt) => { const P = PROV[f.sig]; return figHtml({key:f.sig, attr:`data-p="${f.sig}"`, no:f.no, tag:f.sig, name:P.n, paths:[f.path], box:f.box, col:regCol(P.reg), n:cnt[f.sig] || 0, tot:P.c.length}); };
+const REGSIG = {"Piemonte":"PIE","Valle d'Aosta":"VDA","Lombardia":"LOM","Trentino-Alto Adige":"TAA","Veneto":"VEN","Friuli-Venezia Giulia":"FVG","Liguria":"LIG","Emilia-Romagna":"EMR","Toscana":"TOS","Umbria":"UMB","Marche":"MAR","Lazio":"LAZ","Abruzzo":"ABR","Molise":"MOL","Campania":"CAM","Puglia":"PUG","Basilicata":"BAS","Calabria":"CAL","Sicilia":"SIC","Sardegna":"SAR"};
+const regN = (R, cnt) => R.sigs.reduce((a, sig) => a + (cnt[sig] || 0), 0);
+const regCard = (R, cnt) => figHtml({key:"r" + R.no, attr:`data-r="${esc(R.reg)}"`, no:R.no, tag:REGSIG[R.reg] || "", name:R.reg, paths:R.paths, box:R.box, col:regCol(R.reg), n:regN(R, cnt), tot:R.tot});
 async function renderFigurine() {
   const figs = await figList();
   const cnt = {}; S.found.forEach(id => { const c = IDX[id]; if (c) cnt[c.s] = (cnt[c.s]||0) + 1; });
   const started = figs.filter(f => cnt[f.sig]).length, complete = figs.filter(f => (cnt[f.sig]||0) >= PROV[f.sig].c.length).length;
-  const flt = S.figFlt || (started ? "on" : "all");
-  const chips = [["on", `Iniziate ${started}`], ["all", "Tutte"], ...figs.regs.map(r => [r, r])];
-  const show = figs.filter(f => flt === "all" ? true : flt === "on" ? cnt[f.sig] : PROV[f.sig].reg === flt);
-  let grid = "", lastReg = null;
-  for (const f of show) {
-    const r = PROV[f.sig].reg;
-    if (flt === "all" && r !== lastReg) { grid += `<div class="fighead" style="--rc:${regCol(r)}">${esc(r)}</div>`; lastReg = r; }
-    grid += figCard(f, cnt);
+  let flt = S.figFlt || (started ? "on" : "it");
+  if (flt === "all") flt = "it"; else if (flt !== "on" && flt !== "it" && !flt.startsWith("reg:")) flt = "reg:" + flt;
+  const selReg = flt.startsWith("reg:") ? flt.slice(4) : "";
+  let grid = "";
+  if (flt === "it") grid = figs.R.map(R => regCard(R, cnt)).join("");
+  else {
+    const show = figs.filter(f => flt === "on" ? cnt[f.sig] : PROV[f.sig].reg === selReg);
+    if (selReg) { const R = figs.R.find(x => x.reg === selReg), n = regN(R, cnt); grid = `<div class="fighead" style="--rc:${regCol(selReg)}">${esc(selReg)} · ${n}/${R.tot} · ${Math.floor(n / R.tot * 100)}%</div>`; }
+    grid += show.map(f => figCard(f, cnt)).join("");
+    if (!show.length) grid = `<div class="empty" style="grid-column:1/-1"><b>🃏 Nessuna figurina ancora</b>Ogni comune che indovini colora la figurina della sua provincia. Inizia dal comune del giorno o dall'allenamento!</div>`;
   }
-  if (!show.length) grid = `<div class="empty" style="grid-column:1/-1"><b>🃏 Nessuna figurina ancora</b>Ogni comune che indovini colora la figurina della sua provincia. Inizia dal comune del giorno o dall'allenamento!</div>`;
   $("#view").innerHTML = `<div class="fill">${albumSeg()}
     <div class="stat3"><div><b>${S.found.length}</b><small>comuni scoperti</small></div><div><b>${started}/${figs.length}</b><small>figurine iniziate</small></div><div><b>${complete}</b><small>complete ✨</small></div></div>
-    <div class="chips2" id="figFlt">${chips.map(([k, l]) => `<button data-f="${esc(k)}" class="${flt === k ? "on" : ""}">${esc(l)}</button>`).join("")}<button data-f="__list">🔎 I miei comuni</button></div>
+    <div class="chips2" id="figFlt"><button data-f="on" class="${flt === "on" ? "on" : ""}">Iniziate ${started}</button><button data-f="it" class="${flt === "it" ? "on" : ""}">🇮🇹 Italia</button><button data-f="reg" class="${selReg ? "on" : ""}">${selReg ? "📍 " + esc(selReg) : "Regioni"} ▾</button><button data-f="__list">🔎 I miei comuni</button></div>
     <div class="figs" id="figs">${grid}</div></div>`;
   $("#dock").innerHTML = ""; $("#dock").classList.add("hide");
   bindAlbumSeg();
-  const on = $("#figFlt .on"); if (on) on.scrollIntoView({inline:"center", block:"nearest"});
-  $("#figFlt").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.f === "__list") return myComuniModal(); S.figFlt = b.dataset.f; save(); renderFigurine(); });
-  $("#figs").onclick = e => { const b = e.target.closest(".fig"); if (b) provSheet(b.dataset.p); };
+  const setF = f => { S.figFlt = f; save(); renderFigurine(); };
+  $("#figFlt").querySelectorAll("button").forEach(b => b.onclick = () => { const f = b.dataset.f; if (f === "__list") return myComuniModal(); if (f === "reg") return regPicker(figs, cnt, r => setF("reg:" + r)); setF(f); });
+  $("#figs").onclick = e => { const b = e.target.closest(".fig"); if (!b) return; if (b.dataset.r) setF("reg:" + b.dataset.r); else provSheet(b.dataset.p); };
+}
+function regPicker(figs, cnt, pick) {
+  const m = modal(`<h2>📍 Scegli una regione</h2><div class="lb" style="gap:6px">${figs.R.map(R => { const n = regN(R, cnt), pc = n / R.tot;
+    return `<button class="item" data-r="${esc(R.reg)}" style="--rc:${regCol(R.reg)}"><span class="ic2" style="background:${regCol(R.reg)};color:#fff;font:700 11px var(--disp)">${REGSIG[R.reg] || ""}</span><span class="tx"><b>${esc(R.reg)}</b><small>${R.sigs.length} ${R.sigs.length > 1 ? "province" : "provincia"} · ${n}/${R.tot} comuni${n >= R.tot ? " ✨" : ""}</small><span class="pbar" style="display:block;height:6px;margin-top:5px"><i style="width:${pc * 100}%"></i></span></span><span class="rt">${pc && pc < .01 ? "<1" : Math.floor(pc * 100)}%</span></button>`; }).join("")}</div>`);
+  m.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { m.remove(); pick(b.dataset.r); });
 }
 async function provSheet(sig) {
   const P = PROV[sig], figs = await figList(), f = figs.find(x => x.sig === sig), pv = await getProv(sig);

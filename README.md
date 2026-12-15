@@ -13,7 +13,7 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 
 ## Album delle figurine e guida
 
-- **Album**: una figurina per ognuna delle 110 province, numerata e ordinata per regione. Si colora dal basso verso l'alto in base alla percentuale di comuni scoperti; al 100% diventa d'oro. Tappe al 25/50/75% (+1 🧭 ciascuna) e al 100% (+3 🧭).
+- **Album**: una figurina per ognuna delle 110 province, numerata e ordinata per regione. In alto: **Iniziate** (le tue figurine avviate), **🇮🇹 Italia** (una figurina per regione con la sua percentuale: toccandola vedi le sue province) e **Regioni ▾** (scegli una regione e vedi il completamento delle sue province). Ogni figurina si colora dal basso verso l'alto in base alla percentuale di comuni scoperti; al 100% diventa d'oro. Tappe al 25/50/75% (+1 🧭 ciascuna) e al 100% (+3 🧭).
 - Toccando una figurina si apre la **scheda della provincia** (mappa con i comuni scoperti, avanzamento, elenco, "Allenati qui"); da lì la **scheda del comune** (sagoma, abitanti, zona, altitudine, distanza da casa, posizione, quando e come l'hai scoperto). "🔎 I miei comuni" cerca tra tutti i comuni scoperti. Resta disponibile anche la vista 🗺️ Mappa.
 - **Guida iniziale**: al primo avvio un benvenuto e 5 passi illuminati sulla schermata di gioco, più un passo dopo il primo tentativo. Si può rivedere dal pulsante "?".
 
