@@ -1,2 +1,6 @@
 node_modules/
 www/
+
+# chiavi di firma Android: MAI su GitHub
+*.keystore
+*.jks
