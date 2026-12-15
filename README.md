@@ -21,6 +21,13 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 - **📤 Condividi album**: immagine 1080×1350 con l'Italia colorata provincia per provincia e i numeri della collezione.
 - **Guida iniziale**: al primo avvio un benvenuto e 5 passi illuminati sulla schermata di gioco, più un passo dopo il primo tentativo. Si può rivedere dal pulsante "?".
 
+## Salvataggio, privacy e cancellazione
+
+- **💾 Codice di salvataggio** (Impostazioni): copia di tutti i dati di gioco sul server (`campanile_backups`), con un codice di 10 caratteri (es. `ABCDE-FGHJK`). Si aggiorna da solo dopo il comune del giorno e quando chiudi l'app. Dal benvenuto o dalle Impostazioni si recupera su un altro telefono.
+- **🗑️ Elimina i miei dati** (Impostazioni → Privacy): cancella dal server nome, risultati, sfide create, gruppi, notifiche e salvataggio; facoltativamente anche i dati sul telefono.
+- **privacy.html**: informativa privacy (completa i campi evidenziati con nome e email di contatto). I risultati più vecchi di 24 mesi vengono cancellati ogni notte (pg_cron `campanile-pulizia`).
+- Pubblicazione su Google Play: vedi [PLAY_STORE.md](PLAY_STORE.md).
+
 ## Offline e promemoria
 - **Offline:** alla prima apertura con internet il gioco salva in background tutti i comuni (circa 7 MB, salta se il telefono è in modalità risparmio dati). Poi funziona senza rete; serve internet solo per la mappa satellitare del jolly.
 - **Aggiornamenti:** la pagina si scarica sempre dalla rete se disponibile, quindi le modifiche arrivano subito. Se cambi i file in `shapes/` o `prov/`, cambia `DATA` in `sw.js` (es. `data-v2`) per far riscaricare i dati.

@@ -150,6 +150,43 @@ Deno.serve(async (req) => {
         select name, pts, played, rk::int, tot::int, dev = ${dev} as me from ranked where rk <= 20 or dev = ${dev} order by rk, name limit 21`;
       return json({ scope, key, rows });
     }
+    /* ---------- salvataggio con codice: per cambiare telefono o reinstallare ---------- */
+    if (a === "bk_save") {
+      const raw = JSON.stringify(b.data ?? null);
+      if (!b.data || typeof b.data !== "object" || raw.length > 400000) return bad("dati");
+      const [old] = await sql`select code from public.campanile_backups where dev = ${dev}`;
+      if (old) { await sql`update public.campanile_backups set data = ${sql.json(b.data)}, updated_at = now() where dev = ${dev}`; return json({ code: old.code }); }
+      for (let i = 0; i < 5; i++) {
+        const al = "abcdefghjkmnpqrstuvwxyz23456789"; let code = "";
+        for (const x of crypto.getRandomValues(new Uint8Array(10))) code += al[x % al.length];
+        const r = await sql`insert into public.campanile_backups (code, dev, data) values (${code}, ${dev}, ${sql.json(b.data)}) on conflict do nothing returning code`;
+        if (r.length) return json({ code });
+      }
+      return json({ error: "riprova" }, 500);
+    }
+    if (a === "bk_load") {
+      const code = typeof b.code === "string" ? b.code.toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+      if (!/^[a-z0-9]{10}$/.test(code)) return bad("codice");
+      const [r] = await sql`select data, dev, updated_at from public.campanile_backups where code = ${code}`;
+      if (!r) return json({ error: "codice non trovato" }, 404);
+      return json({ data: r.data, at: r.updated_at });
+    }
+
+    /* ---------- elimina tutti i dati di questo telefono dal server ---------- */
+    if (a === "delete") {
+      await sql.begin(async (t) => {
+        await t`delete from public.campanile_challenge_results where dev = ${dev} or code in (select code from public.campanile_challenges where dev = ${dev})`;
+        await t`delete from public.campanile_challenges where dev = ${dev}`;
+        await t`delete from public.campanile_members where dev = ${dev}`;
+        await t`update public.campanile_groups set dev = 'rimosso' where dev = ${dev}`;
+        await t`delete from public.campanile_groups g where g.dev = 'rimosso' and not exists (select 1 from public.campanile_members m where m.code = g.code)`;
+        await t`delete from public.campanile_results where dev = ${dev}`;
+        await t`delete from public.campanile_players where dev = ${dev}`;
+        await t`delete from public.campanile_backups where dev = ${dev}`;
+        if (typeof b.endpoint === "string" && b.endpoint.startsWith("https://")) await t`delete from public.campanile_push where endpoint = ${b.endpoint}`;
+      });
+      return json({ ok: true });
+    }
     return bad("azione");
   } catch (e) {
     console.log("errore", String(e).slice(0, 300));

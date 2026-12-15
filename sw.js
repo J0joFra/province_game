@@ -1,9 +1,9 @@
 /* Campanile — service worker: gioco offline + promemoria giornaliero */
-const VER = "campanile-2026-12-15e";
+const VER = "campanile-2026-12-15g";
 const APP = "app-" + VER;          // pagina, icone, librerie
 const DATA = "data-v1";            // comuni, sagome, province (cambiano di rado)
 const STATE = "campanile-state";   // stato per il promemoria, scritto dalla pagina
-const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "badge.png"];
+const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "badge.png", "privacy.html"];
 const LIBS = ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 
 self.addEventListener("install", e => {
@@ -32,8 +32,9 @@ self.addEventListener("fetch", e => {
   const u = new URL(req.url);
   // pagina: prima la rete (così gli aggiornamenti arrivano subito), senza rete la copia salvata
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(APP).then(x => x.put("index.html", c)); return r; })
-      .catch(async () => (await caches.match("index.html")) || (await caches.match("./"))));
+    const isApp = /\/(index\.html)?$/.test(u.pathname);   // altre pagine (es. privacy.html) non sostituiscono il gioco
+    e.respondWith(fetch(req).then(r => { if (isApp && r.ok) { const c = r.clone(); caches.open(APP).then(x => x.put("index.html", c)); } return r; })
+      .catch(async () => isApp ? (await caches.match("index.html")) || (await caches.match("./")) : (await caches.match(req)) || (await caches.match("index.html"))));
     return;
   }
   // dati dei comuni: dalla copia salvata, aggiornata in background

@@ -1,15 +1,32 @@
 {
+  "id": "campanile",
   "name": "Campanile — il comune del giorno",
   "short_name": "Campanile",
-  "description": "Indovina ogni giorno il comune italiano dalla sua sagoma.",
+  "description": "Indovina ogni giorno il comune italiano dalla sua sagoma. Allenati, sfida gli amici e completa l'album delle figurine delle province.",
   "lang": "it",
-  "start_url": "./",
+  "dir": "ltr",
+  "start_url": "./?src=app",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0e1f2e",
   "theme_color": "#0e1f2e",
+  "categories": ["games", "education", "puzzle"],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "screenshots": [
+    {"src": "screenshots/1-gioco.jpg", "sizes": "1080x2340", "type": "image/jpeg", "form_factor": "narrow", "label": "Indovina il comune dalla sagoma"},
+    {"src": "screenshots/2-album.jpg", "sizes": "1080x2340", "type": "image/jpeg", "form_factor": "narrow", "label": "L'album delle figurine"},
+    {"src": "screenshots/3-regione.jpg", "sizes": "1080x2340", "type": "image/jpeg", "form_factor": "narrow", "label": "Completa le province"},
+    {"src": "screenshots/4-indovinato.jpg", "sizes": "1080x2340", "type": "image/jpeg", "form_factor": "narrow", "label": "Scopri dove si trova"}
+  ],
+  "shortcuts": [
+    {"name": "Allenamento", "url": "./?v=allena", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Album", "url": "./?v=album", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
   ]
 }

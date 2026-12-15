@@ -310,6 +310,7 @@ html[data-theme=light] .shape.hard path{fill:#7c8b99;stroke:#4a5866}
 .ccl button.rare{background:color-mix(in srgb,#7d7fd6 18%,var(--s2));font-weight:600}
 .ccl button small{color:var(--ink3);font-size:11px}
 .rart{color:#8a7cf0}
+.bkc{font:700 18px var(--disp);letter-spacing:1.5px;color:var(--ink);user-select:all}
 /* scheda provincia e comune */
 .psh .pshead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .psh .pshead h2{margin:0}
@@ -1000,6 +1001,7 @@ function finishDaily() {
   } else { S.streak = 0; addXp(5); }
   save();
   sendResult({day:n, tries:DG.guesses.length, won:DG.won});
+  setTimeout(() => backupNow(), 5000);
   if (!S.remAsked && !(S.rem && S.rem.on)) { S.remAsked = true; save(); setTimeout(reminderAsk, 2600); }
 }
 function shareText() {
@@ -1545,7 +1547,12 @@ async function settingsModal() {
     <div class="set"><h3>🔊 Suoni e vibrazione</h3><div class="pers" style="margin:0;padding:0;border:0">
       <label class="tg"><input type="checkbox" id="sSnd" ${(S.fx || {}).snd !== false ? "checked" : ""}> Suoni (rintocco di campana quando indovini)</label>
       <label class="tg"><input type="checkbox" id="sVib" ${(S.fx || {}).vib !== false ? "checked" : ""}> Vibrazione</label></div></div>
-    <div class="set"><h3>📶 Gioco offline</h3><p style="margin-top:0">${off}</p></div>`);
+    <div class="set"><h3>📶 Gioco offline</h3><p style="margin-top:0">${off}</p></div>
+    <div class="set"><h3>💾 Salvataggio</h3>${S.bk ? `<p style="margin-top:0">Il tuo codice: <b class="bkc" id="sBkC">${fmtBk(S.bk)}</b><br>Si aggiorna da solo quando giochi. Conservalo: con questo codice ritrovi album, serie e bussole su un altro telefono.</p>
+      <div class="row"><button class="btn ghost sm" id="sBkCopy">📋 Copia</button><button class="btn ghost sm" id="sBkNow">🔄 Salva ora</button></div>` : `<p style="margin-top:0">Crea un codice per ritrovare album, serie e bussole se cambi telefono o reinstalli l'app.</p><button class="btn act sm full" id="sBkNow">💾 Crea il mio codice</button>`}
+      <button class="btn ghost sm full" id="sBkLoad" style="margin-top:8px">📲 Ho un codice: recupera i dati</button></div>
+    <div class="set"><h3>🔒 Privacy</h3><p style="margin-top:0">Sul server ci sono solo un codice anonimo del telefono, il nome e la provincia che scegli per le classifiche, i risultati e l'eventuale iscrizione alle notifiche.</p>
+      <div class="row"><a class="btn ghost sm" href="privacy.html" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
   m.querySelector("#sRem").onclick = async () => { if (S.rem.on) await disableReminder(); else await enableReminder(); m.remove(); settingsModal(); };
   m.querySelector("#sHour").onchange = e => { S.rem.hour = +e.target.value; save(); syncReminder(); m.querySelector("#sGcal").href = googleCalUrl(); };
@@ -1554,6 +1561,10 @@ async function settingsModal() {
   m.querySelector("#sSil").onchange = e => { S.rem.sil = e.target.checked; save(); syncReminder(); };
   m.querySelector("#sPrev").onclick = previewNotification;
   m.querySelector("#sSnd").onchange = e => { S.fx = Object.assign({}, S.fx, {snd:e.target.checked}); save(); if (e.target.checked) sfx("win"); };
+  m.querySelector("#sBkNow").onclick = async () => { const ok = await backupNow(true); if (ok) { m.remove(); settingsModal(); } };
+  const cp = m.querySelector("#sBkCopy"); if (cp) cp.onclick = () => copyText(fmtBk(S.bk), "Codice copiato");
+  m.querySelector("#sBkLoad").onclick = () => { m.remove(); restoreModal(); };
+  m.querySelector("#sDel").onclick = () => { m.remove(); deleteModal(); };
   m.querySelector("#sVib").onchange = e => { S.fx = Object.assign({}, S.fx, {vib:e.target.checked}); save(); if (e.target.checked) sfx("buy"); };
 }
 $("#bSet").onclick = settingsModal;
@@ -1621,6 +1632,57 @@ function confetti(k) {
   })();
 }
 
+
+
+/* ===== salvataggio con codice e cancellazione dei dati ===== */
+const fmtBk = c => c ? c.slice(0, 5).toUpperCase() + "-" + c.slice(5).toUpperCase() : "";
+async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); toast("📋 " + msg); } catch (e) { toast(t); } }
+let bkT = 0;
+async function backupNow(manual) {
+  if (!manual && (!S.bk || Date.now() - bkT < 60000 || !navigator.onLine)) return false;
+  bkT = Date.now();
+  try {
+    const data = JSON.parse(JSON.stringify(S)); delete data.bk;
+    const d = await social({a:"bk_save", data});
+    S.bk = d.code; S.bkAt = Date.now(); save();
+    if (manual) toast("💾 Salvato · codice " + fmtBk(d.code));
+    return true;
+  } catch (e) { if (manual) toast(navigator.onLine ? "Salvataggio non riuscito, riprova" : "Serve internet per salvare"); return false; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") backupNow(); });
+function restoreModal() {
+  const m = modal(`<h2>📲 Recupera i tuoi dati</h2><p class="muted" style="text-align:left;margin-bottom:12px">Scrivi il codice di salvataggio (lo trovi nelle ⚙️ Impostazioni del vecchio telefono). I dati di questo telefono verranno sostituiti.</p>
+    <input class="minp" id="rCode" placeholder="ABCDE-FGHJK" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font:600 20px var(--disp);letter-spacing:2px">
+    <button class="btn act full" id="rGo" style="margin-top:10px">Recupera</button>`);
+  m.querySelector("#rGo").onclick = async () => {
+    const code = m.querySelector("#rCode").value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (code.length !== 10) return toast("Il codice ha 10 caratteri");
+    try {
+      const d = await social({a:"bk_load", code});
+      const n = (d.data.found || []).length, when = new Date(d.at).toLocaleDateString("it-IT", {day:"numeric", month:"long"});
+      const c = modal(`<h2>Trovato!</h2><p class="muted" style="text-align:left;margin-bottom:12px">Salvataggio del ${when}: <b style="color:var(--ink)">${n} comuni</b>, serie di ${d.data.streak || 0} giorni, ${d.data.bus || 0} 🧭. Sostituisco i dati di questo telefono?</p><button class="btn act full" id="rOk">Sì, recupera</button>`);
+      c.querySelector("#rOk").onclick = () => {
+        const data = Object.assign({}, d.data, {bk:code, seenHelp:true});
+        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+        location.replace(location.pathname);
+      };
+    } catch (e) { toast(e.message === "codice non trovato" ? "Codice non trovato: controlla di averlo scritto bene" : "Serve internet per recuperare i dati"); }
+  };
+}
+function deleteModal() {
+  const m = modal(`<h2>🗑️ Elimina i miei dati</h2><p class="muted" style="text-align:left;margin-bottom:12px">Cancello dal server il tuo nome, i risultati, le sfide che hai creato, l'iscrizione ai gruppi e alle notifiche e il codice di salvataggio. Non si può annullare.</p>
+    <label class="tg" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px"><input type="checkbox" id="dLocal"> Cancella anche album, serie e bussole da questo telefono</label>
+    <button class="btn full" id="dGo" style="background:var(--bad);color:#fff">Elimina</button>`);
+  m.querySelector("#dGo").onclick = async () => {
+    const local = m.querySelector("#dLocal").checked;
+    let endpoint = null; try { const sub = await getSub(); if (sub) { endpoint = sub.endpoint; await sub.unsubscribe(); } } catch (e) {}
+    try { await social({a:"delete", endpoint}); } catch (e) { return toast("Serve internet per eliminare i dati dal server"); }
+    if (local) { try { localStorage.removeItem(KEY); } catch (e) {} try { await caches.delete("campanile-state"); } catch (e) {} location.replace(location.pathname); return; }
+    ["bk", "bkAt", "name", "groups", "areaOn", "chClaim"].forEach(k => delete S[k]);
+    S.rem.on = false; S.dev = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36); save();
+    m.remove(); toast("🗑️ Dati eliminati dal server"); if (VIEW === "amici") renderAmici();
+  };
+}
 
 /* ===== AMICI: sfide, gruppi, classifiche (Supabase, funzione campanile-social) ===== */
 const SOCIAL_FN = "https://noleeodnpfautgbhpmdv.supabase.co/functions/v1/campanile-social";
@@ -1898,7 +1960,9 @@ function bindAreaJoin() {
 }
 /* ---------- link aperti: ?s=sfida, ?g=gruppo ---------- */
 function handleLinks() {
-  const u = new URL(location.href), s0 = u.searchParams.get("s"), g0 = u.searchParams.get("g");
+  const u = new URL(location.href), s0 = u.searchParams.get("s"), g0 = u.searchParams.get("g"), v0 = u.searchParams.get("v");
+  if (u.searchParams.has("src") || v0) { u.searchParams.delete("src"); u.searchParams.delete("v"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash); }
+  if (v0 && !s0 && !g0 && ["allena", "album", "amici"].includes(v0) && S.seenHelp) go(v0);
   if (!s0 && !g0) return;
   u.searchParams.delete("s"); u.searchParams.delete("g"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
   document.querySelectorAll(".modal").forEach(m => m.remove());
@@ -1971,10 +2035,11 @@ function startTour() {
   ];
   const T = document.createElement("div"); T.className = "tour";
   T.innerHTML = `<div class="welcome"><div><div class="logo">${LOGO_SVG}</div><h2>Benvenuto su Campanile!</h2><p>Ogni giorno un comune italiano da riconoscere dalla sua sagoma. Ti mostro come si gioca in 5 passi.</p>
-    <button class="btn act full" id="tGo">Iniziamo</button><button class="skipt" id="tNo" style="margin-top:10px">Lo so già, salta</button></div></div>`;
+    <button class="btn act full" id="tGo">Iniziamo</button><button class="skipt" id="tNo" style="margin-top:10px">Lo so già, salta</button><button class="skipt" id="tRest" style="margin-top:4px;display:block;width:100%">📲 Ho già giocato: recupera con il codice</button></div></div>`;
   document.body.appendChild(T);
   const end = () => { T.remove(); S.seenHelp = true; S.tourGuess = !!(DG && !DG.done && !DG.guesses.length); save(); setTimeout(() => $("#q") && $("#q").focus(), 100); };
   T.querySelector("#tNo").onclick = () => { T.remove(); S.seenHelp = true; save(); };
+  T.querySelector("#tRest").onclick = () => { T.remove(); S.seenHelp = true; save(); restoreModal(); };
   T.querySelector("#tGo").onclick = () => { if (VIEW !== "oggi" || ARCH) { if (ARCH) loadDaily(); go("oggi"); } setTimeout(() => coach(T, steps, 0, end), 200); };
 }
 function coach(T, steps, i, end) {
