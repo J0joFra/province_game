@@ -561,7 +561,7 @@ function onWin(G, how) {
   missionEv({c, mode:how, tries:G.guesses.length, hard:!!G.hard, nw});
   return nw;
 }
-const DUP_RATE = 5;
+const DUP_RATE = 3;
 function dupModal() {
   const n = S.dup || 0, top = Object.entries(S.dupc || {}).sort((a, b) => b[1] - a[1]).slice(0, 12);
   const m = modal(`<h2>🔁 Doppioni · ${n}</h2><p class="muted" style="text-align:left;margin-bottom:12px">Quando indovini un comune che hai già nell'album ricevi un doppione. Scambia ${DUP_RATE} doppioni con 1 🧭.</p>
@@ -1592,7 +1592,7 @@ function helpModal() {
     <p>Ogni comune indovinato entra nel tuo <b>🃏 Album delle figurine</b>: c'è una figurina per ogni provincia, e si colora man mano che scopri i suoi comuni. Al 25%, 50% e 75% guadagni 1 🧭; a figurina completa ne guadagni 3 e diventa d'oro. Tocca una figurina per vedere la scheda di ogni comune. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p>
     <p><b>🔥 Esperto</b>: prima del primo tentativo tocca 🔥 accanto agli indizi. Niente indizi, niente jolly, sagoma grigia, ma XP doppi.</p>
     <p><b>🎯 Missioni della settimana</b>: 3 obiettivi nuovi ogni lunedì, uguali per tutti (+1 🧭 ciascuno). Completale tutte per +2 🧭 e una <b>⭐ figurina speciale</b> che non torna più. Le trovi in Allenamento e nell'Album.</p>
-    <p>I comuni sotto i 1.000 abitanti sono <b>💎 rari</b> (sotto i 200 <b>👑 leggendari</b>) e danno XP in più. Se indovini un comune che hai già, è un <b>🔁 doppione</b>: 5 doppioni si scambiano con 1 🧭.</p>
+    <p>I comuni sotto i 1.000 abitanti sono <b>💎 rari</b> (sotto i 200 <b>👑 leggendari</b>) e danno XP in più. Se indovini un comune che hai già, è un <b>🔁 doppione</b>: 3 doppioni si scambiano con 1 🧭.</p>
     <button class="btn ghost full" id="hTour" style="margin:4px 0 10px">🧭 Rivedi la guida iniziale</button><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
   m.querySelector("#hTour").onclick = () => { m.remove(); if (VIEW !== "oggi" || ARCH) { if (ARCH) loadDaily(); go("oggi"); } setTimeout(startTour, 250); };
 }
