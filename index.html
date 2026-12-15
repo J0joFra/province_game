@@ -264,6 +264,52 @@ html[data-theme=light] .fig{box-shadow:0 2px 8px #13263a26}
 .fig.full::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffffaa 45%,transparent 60%);background-size:250% 100%;animation:foil 3.5s linear infinite;pointer-events:none}
 @keyframes foil{from{background-position:150% 0}to{background-position:-100% 0}}
 .fig.full .nm,.fig.full .pc,.fig.full .no{color:#4a3300}
+
+/* esperto */
+.shape.hard path{fill:#8b9aa8;stroke:#dfe6ec}
+html[data-theme=light] .shape.hard path{fill:#7c8b99;stroke:#4a5866}
+.hint.hardon{flex:.55;cursor:pointer;color:inherit;border-style:dashed}
+.hint.hardon b{font-size:16px}
+.hint.hardb{flex:1;border-color:#e0533f88;background:color-mix(in srgb,#e0533f 14%,var(--s1))}
+.hint.hardb small{color:#e0533f}
+.hint.hardx{flex:.4;cursor:pointer;color:inherit}
+/* missioni */
+.card.miss{padding:12px 14px}
+.miss .mh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.miss .mh b{font:600 16px var(--disp)}
+.miss .mh small{color:var(--ink3);font-size:12px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.mrow .tx{flex:1;min-width:0}
+.mrow .tx b{display:block;font-size:13.5px;font-weight:500;line-height:1.25}
+.mrow .pbar{display:block;height:6px;margin-top:5px}
+.mrow .pbar i{background:var(--act)}
+.mrow.ok .pbar i{background:var(--ok)}
+.mrow.ok .tx b{color:var(--ink2)}
+.mrow .mc{font:600 13px var(--disp);color:var(--ink2);font-variant-numeric:tabular-nums}
+.mrow .mgo{flex:none;font:600 12px var(--disp);padding:5px 9px;border-radius:10px;background:var(--s3);color:var(--ink)}
+.miss .mfoot{font-size:12px;color:var(--goldt);margin-top:6px;text-align:center}
+.mbtn{flex:none;height:40px;padding:0 10px;border-radius:12px;background:var(--goldbg);color:var(--goldt);font:600 14px var(--disp);border:1px solid var(--goldbd)}
+/* figurine speciali */
+.spec{position:relative;border-radius:12px;padding:20px 6px 6px;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+  background:conic-gradient(from 200deg,#ff9a9e,#fad0c4,#a1c4fd,#c2e9fb,#d4fc79,#fbc2eb,#ff9a9e);border:3px solid #fff;box-shadow:0 3px 10px #0005}
+.spec::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffffb0 45%,transparent 60%);background-size:250% 100%;animation:foil 3s linear infinite;pointer-events:none}
+.spec svg{width:100%;height:76px}
+.spec svg path{fill:var(--rc);stroke:#fff;stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.spec .no{position:absolute;left:6px;top:4px;font:700 12px var(--disp);color:#3a2a00}
+.spec .nm{font:700 12.5px/1.15 var(--disp);color:#1d2a36;text-align:center;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.spec .pc{font-size:10px;color:#33424f;text-align:center}
+.spec.big{width:180px;padding:26px 10px 12px}
+.spec.big svg{height:150px}
+.spec.big .nm{font-size:17px}.spec.big .pc{font-size:12px}
+.spec.lock{background:transparent;border:2px dashed var(--goldbd);box-shadow:none}
+.spec.lock::after{display:none}
+.spec.lock b{height:76px;display:grid;place-items:center;font:700 40px var(--disp);color:var(--goldt)}
+.spec.lock .no,.spec.lock .nm{color:var(--goldt)}.spec.lock .pc{color:var(--ink3)}
+/* rari */
+.fig .gem{font-style:normal;font-size:10px;margin-left:2px}
+.ccl button.rare{background:color-mix(in srgb,#7d7fd6 18%,var(--s2));font-weight:600}
+.ccl button small{color:var(--ink3);font-size:11px}
+.rart{color:#8a7cf0}
 /* scheda provincia e comune */
 .psh .pshead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .psh .pshead h2{margin:0}
@@ -450,7 +496,16 @@ const arrowOf = deg => ARR[Math.round(deg / 45) % 8];
 const proxCol = p => p >= 95 ? "#3ddc84" : p >= 80 ? "#a6e05a" : p >= 60 ? "#ffc84a" : p >= 35 ? "#ff9a5a" : "#ff6b6b";
 const prox = km => Math.max(0, Math.round(100 - km / 1100 * 100));
 const fmtPop = p => p >= 1e6 ? (p/1e6).toFixed(1).replace(".", ",") + " mln" : p >= 1e4 ? Math.round(p/1e3) + " mila" : p.toLocaleString("it-IT");
-function toast(m) { if (document.querySelector(".tour")) return setTimeout(() => toast(m), 1000); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+/* avvisi in fila: uno alla volta, mai sopra la guida */
+const TQ = []; let tBusy = false;
+function toast(m) { TQ.push(m); if (!tBusy) nextToast(); }
+function nextToast() {
+  if (!TQ.length) { tBusy = false; return; }
+  tBusy = true;
+  if (document.querySelector(".tour")) return setTimeout(nextToast, 1000);
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = TQ.shift(); document.body.appendChild(t);
+  setTimeout(() => { t.remove(); setTimeout(nextToast, 150); }, TQ.length ? 1900 : 2200);
+}
 
 /* ===== salvataggio ===== */
 const KEY = "campanile-v1";
@@ -489,6 +544,93 @@ function checkMilestone(sig) {
 }
 const regionsFound = s => new Set(s.found.map(id => IDX[id] && PROV[IDX[id].s].reg).filter(Boolean)).size;
 
+
+/* ===== ogni comune indovinato: album, rari, doppioni, missioni ===== */
+const rarity = c => c.p < 200 ? 2 : c.p < 1000 ? 1 : 0;   // 1 = 💎 raro, 2 = 👑 leggendario
+const RAR = ["", "💎 Raro", "👑 Leggendario"];
+function onWin(G, how) {
+  const c = IDX[G.id], nw = markFound(G.id, how);
+  if (nw) {
+    const r = rarity(c);
+    if (r) { addXp(r === 2 ? 40 : 15); setTimeout(() => toast(`${RAR[r]}! ${c.n} ha solo ${c.p.toLocaleString("it-IT")} abitanti · +${r === 2 ? 40 : 15} XP`), 2400); }
+  } else {
+    S.dup = (S.dup || 0) + 1; (S.dupc = S.dupc || {})[G.id] = (S.dupc[G.id] || 0) + 1; save();
+    setTimeout(() => toast(`🔁 Doppione: ${c.n} era già nell'album · doppioni ${S.dup}`), 2400);
+  }
+  if (G.hard) { S.expWins = (S.expWins || 0) + 1; save(); }
+  missionEv({c, mode:how, tries:G.guesses.length, hard:!!G.hard, nw});
+  return nw;
+}
+const DUP_RATE = 5;
+function dupModal() {
+  const n = S.dup || 0, top = Object.entries(S.dupc || {}).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const m = modal(`<h2>🔁 Doppioni · ${n}</h2><p class="muted" style="text-align:left;margin-bottom:12px">Quando indovini un comune che hai già nell'album ricevi un doppione. Scambia ${DUP_RATE} doppioni con 1 🧭.</p>
+    ${top.length ? `<div class="ccl" style="margin-bottom:12px">${top.map(([id, k]) => `<button data-id="${id}" style="--rc:${regCol(PROV[IDX[id].s].reg)}">${esc(IDX[id].n)} ×${k + 1}</button>`).join("")}</div>` : ""}
+    <button class="btn gold full" id="dSw" ${n < DUP_RATE ? "disabled" : ""}>Scambia ${DUP_RATE} doppioni → 1 🧭</button>`);
+  m.querySelectorAll(".ccl button").forEach(b => b.onclick = () => comuneSheet(b.dataset.id));
+  m.querySelector("#dSw").onclick = () => { if ((S.dup || 0) < DUP_RATE) return; S.dup -= DUP_RATE; save(); m.remove(); addBus(1, "scambio doppioni"); if (VIEW === "album") renderAlbum(); };
+}
+
+/* ===== missioni della settimana (lunedì → domenica, uguali per tutti) ===== */
+const weekOf = n => Math.floor((n - 3) / 7) + 1;          // N° 3 = lunedì 14 dicembre 2026
+const weekStart = w => 3 + (w - 1) * 7;
+const ZONEW = ["di mare 🌊", "di pianura 🌾", "di collina 🍇", "di montagna ⛰️"];
+function weekMissions(w) {
+  const r = mulberry(77000 + w * 13);
+  const regs = REGS.filter(x => x !== "Valle d'Aosta"), reg = regs[Math.floor(r() * regs.length)], z = [0, 3, 2][Math.floor(r() * 3)];
+  const all = [
+    {k:"day", t:4, l:"Indovina il comune del giorno 4 volte", f:e => e.mode === "daily"},
+    {k:"small", t:3, l:"Indovina 3 comuni sotto i 3.000 abitanti", f:e => e.c.p < 3000, go:{diff:2, area:"it"}},
+    {k:"exp", t:2, l:"Vinci 2 partite in modalità esperto 🔥", f:e => e.hard},
+    {k:"fast", t:3, l:"Indovina 3 comuni in massimo 2 tentativi", f:e => e.tries <= 2},
+    {k:"zone", t:3, l:"Indovina 3 comuni " + ZONEW[z], f:e => e.c.z === z},
+    {k:"new", t:5, l:"Aggiungi 5 comuni nuovi all'album", f:e => e.nw},
+  ];
+  const pick = [{k:"reg", t:3, reg, l:"Indovina 3 comuni della regione " + reg, f:e => PROV[e.c.s].reg === reg, go:{area:"reg", reg}}];
+  while (pick.length < 3) { const m = all.splice(Math.floor(r() * all.length), 1)[0]; pick.push(m); }
+  return pick;
+}
+function wkState() {
+  const w = weekOf(todayKey());
+  if (!S.wk || S.wk.w !== w) { S.wk = {w, p:[0, 0, 0], d:[0, 0, 0], all:0}; save(); }
+  return S.wk;
+}
+function missionEv(e) {
+  if (weekOf(todayKey()) < 1) return;
+  const st = wkState(), ms = weekMissions(st.w);
+  ms.forEach((m, i) => {
+    if (st.d[i] || !m.f(e)) return;
+    st.p[i]++;
+    if (st.p[i] >= m.t) { st.d[i] = 1; addXp(30); setTimeout(() => addBus(1, "missione completata: " + m.l.toLowerCase()), 3200); }
+  });
+  if (!st.all && st.d.every(Boolean)) {
+    st.all = 1; (S.spec = S.spec || []).push({w:st.w, reg:ms[0].reg, t:Date.now()});
+    setTimeout(() => { addBus(2, "tutte le missioni della settimana!"); specialModal(S.spec[S.spec.length - 1]); }, 4600);
+  }
+  save();
+}
+const wkRange = w => { const a = dayDate(weekStart(w)), b = dayDate(weekStart(w) + 6), f = d => d.toLocaleDateString("it-IT", {day:"numeric", month:"short"}); return f(a) + " – " + f(b); };
+function missionsHtml() {
+  const st = wkState(), ms = weekMissions(st.w), left = weekStart(st.w) + 7 - todayKey();
+  return `<div class="card miss"><div class="mh"><b>🎯 Missioni della settimana</b><small>${left > 1 ? "ancora " + left + " giorni" : "ultimo giorno!"}</small></div>
+    ${ms.map((m, i) => `<div class="mrow ${st.d[i] ? "ok" : ""}"><span class="mi">${st.d[i] ? "✅" : "⬜"}</span><span class="tx"><b>${esc(m.l)}</b><span class="pbar"><i style="width:${Math.min(1, st.p[i] / m.t) * 100}%"></i></span></span><span class="mc">${Math.min(st.p[i], m.t)}/${m.t}</span>${m.go && !st.d[i] ? `<button class="mgo" data-m="${i}">Allenati</button>` : ""}</div>`).join("")}
+    <div class="mfoot">${st.all ? "⭐ Figurina speciale ottenuta!" : "Ogni missione: +1 🧭 · tutte e 3: +2 🧭 e la ⭐ figurina speciale"}</div></div>`;
+}
+function bindMissions(root) {
+  const ms = weekMissions(wkState().w);
+  root.querySelectorAll(".mgo").forEach(b => b.onclick = () => {
+    const g = ms[+b.dataset.m].go; document.querySelectorAll(".modal").forEach(x => x.remove());
+    Object.assign(S.train, g); save(); TG = null; go("allena");
+  });
+}
+function missionsModal() { const m = modal(missionsHtml()); bindMissions(m); }
+function specHtml(sp, big) {
+  const R = FIGS && FIGS.R.find(x => x.reg === sp.reg); if (!R) return "";
+  const [x, y, w, h] = R.box, pad = Math.max(w, h) * .1;
+  return `<div class="spec${big ? " big" : ""}" style="--rc:${regCol(sp.reg)}"><span class="no">⭐ ${sp.w}</span><svg viewBox="${x - pad} ${y - pad} ${w + 2 * pad} ${h + 2 * pad}">${R.paths.map(d => `<path d="${d}"/>`).join("")}</svg><span class="nm">${esc(sp.reg)}</span><span class="pc">Settimana ${sp.w} · ${wkRange(sp.w)}</span></div>`;
+}
+async function specialModal(sp) { await figList(); confetti(); modal(`<h2 style="text-align:center">⭐ Figurina speciale!</h2><p class="muted" style="margin-bottom:12px">Hai completato tutte le missioni della settimana. Questa figurina non tornerà più: la trovi nell'album, tra le ⭐ Speciali.</p><div style="display:flex;justify-content:center">${specHtml(sp, true)}</div>`); }
+
 /* ===== partita (comune, tentativi) ===== */
 function newGame(id, mode) { return {id, mode, guesses:[], done:false, won:false, bonus:null}; }
 function hintsHtml(G) {
@@ -499,11 +641,13 @@ function hintsHtml(G) {
     {n:"Iniziale", at:5, v:c.n[0].toUpperCase() + " · " + c.n.replace(/[^A-Za-zÀ-ÿ]/g, "").length + " lettere"},
   ];
   const unl = G.unl || [];
+  if (G.hard && !all) return `<div class="hints"><div class="hint hardb"><small>🔥 Modalità esperto · XP ×2</small><b>niente indizi né jolly</b></div>${!G.guesses.length ? `<button class="hint hardx" id="bHard" aria-label="Disattiva modalità esperto"><small>Esperto</small><b>✕</b></button>` : ""}</div>`;
+  const canHard = !all && !G.guesses.length && !(G.unl || []).length && G.mode !== "sfida";
   return `<div class="hints">` + h.map((x, i) => {
     const open = all || miss >= x.at || unl.includes(i);
     if (!open) return `<button class="hint lock buy" data-h="${i}" aria-label="Sblocca ${x.n} per ${HINT_COST[i]} bussole"><small>${x.n} <em>${HINT_COST[i]}🧭</em></small><b>🔒 ${x.at} ${x.at > 1 ? "errori" : "errore"}</b></button>`;
     return `<div class="hint open ${!all && G._fresh && (miss === x.at || G._unlocked === i) ? "new" : ""}"><small>${x.n}</small><b>${esc(x.v)}</b></div>`;
-  }).join("") + `</div>`;
+  }).join("") + (canHard ? `<button class="hint hardon" id="bHard" aria-label="Attiva modalità esperto"><small>Esperto</small><b>🔥</b></button>` : "") + `</div>`;
 }
 function guessRows(G, fresh) {
   if (!G.guesses.length) return "";
@@ -522,11 +666,19 @@ async function shapeHtml(G, label, extra) {
   const home = S.home && G.mode === "daily" ? `<span class="home">🏡 ${G.done ? Math.round(dist(IDX[S.home], IDX[G.id])) + " km da casa" : "quanto dista da casa?"}</span>` : "";
   if (!sh) return `<div class="shape"><span class="muted">Sagoma non disponibile</span></div>`;
   const [w, h, d] = sh, p = 4;
-  return `<div class="shape"><span class="badge">${esc(label)}</span>${home}${extra || ""}<svg viewBox="${-p} ${-p} ${w + 2*p} ${h + 2*p}" preserveAspectRatio="xMidYMid meet"><path d="${d}"/></svg></div>`;
+  return `<div class="shape${G.hard && !G.done ? " hard" : ""}"><span class="badge">${esc(label)}</span>${home}${extra || ""}<svg viewBox="${-p} ${-p} ${w + 2*p} ${h + 2*p}" preserveAspectRatio="xMidYMid meet"><path d="${d}"/></svg></div>`;
 }
 const missOf = G => G.guesses.length - (G.won ? 1 : 0);
-const provLock = G => G && G.id && !G.done && (missOf(G) >= 3 || (G.unl || []).includes(1)) ? IDX[G.id].s : null;
+const provLock = G => G && G.id && !G.done && !G.hard && (missOf(G) >= 3 || (G.unl || []).includes(1)) ? IDX[G.id].s : null;
 function bindHints(G, rerender) {
+  const hb = $("#bHard");
+  if (hb) hb.onclick = () => {
+    if (G.guesses.length) return;
+    G.hard = S.hardPref = !G.hard; save(); sfx(G.hard ? "buy" : "coin");
+    if (G === DG) saveDaily();
+    if (G.hard) toast("🔥 Modalità esperto: niente indizi, niente jolly, XP doppi");
+    rerender();
+  };
   document.querySelectorAll(".hint.buy").forEach(b => b.onclick = () => {
     const i = +b.dataset.h, cost = HINT_COST[i], name = ["la regione", "la provincia", "l'iniziale"][i];
     const m = modal(`<h2>🔓 Sblocca l'indizio</h2><p class="muted" style="text-align:left;margin-bottom:14px">Vuoi vedere subito ${name} per <b style="color:var(--ink)">${cost} 🧭</b>? Ne hai ${S.bus}.${i === 1 ? " Dopo potrai scegliere solo i comuni di quella provincia." : ""}</p>
@@ -649,7 +801,8 @@ async function revealHtml(G, hideFacts) {
     paths += `<path d="${x.d}" class="${cls}"/>`;
   }
   const tgt = P.c.find(x => x.id === c.id);
-  const ttl = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Peccato, era…";
+  const ttl0 = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Peccato, era…";
+  const ttl = ttl0 + (G.hard ? " · 🔥 Esperto" : "");
   return `<div class="card reveal"><div><div class="st ${G.won ? "w" : "l"}">${ttl}</div><h2>${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
     <div class="tags">${hideFacts ? `<span class="tag" style="color:var(--ink3)">🔒 abitanti e altitudine dopo il bonus</span>` : `<span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>`}${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div>${G.mode === "daily" ? `<div class="gstat" id="gstat"></div>` : ""}</div>
     <svg class="pmap" viewBox="${-10} ${-10} ${P.w + 20} ${P.h + 20}">${paths}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w/70}" fill="#fff" stroke="#2b0f00" stroke-width="${P.w/300}"/>` : ""}</svg></div>`;
@@ -707,14 +860,14 @@ function dailyId(n) { return POOL[((n - 1) % POOL.length + POOL.length) % POOL.l
 function loadDaily(day) {
   ARCH = !!day && day !== todayKey();
   const n = DAYN = ARCH ? day : todayKey(), st = S.days[n];
-  DG = newGame(dailyId(n), "daily");
+  DG = newGame(dailyId(n), "daily"); DG.hard = st ? !!st.h : !!S.hardPref;
   if (st) { DG.guesses = st.g.slice(); DG.done = st.done; DG.won = st.won; DG.jolly = !!st.j; DG.extra = !!st.x; DG.offer = !!st.o && !st.done; DG.unl = (st.u || []).slice(); }
   DB = null;
   if (st && st.b) { DB = {qs:[], i:st.b.i, ans:st.b.ans, c:IDX[DG.id], r:mulberry(parseInt(DG.id, 10) + 7), restored:true}; }
 }
 function saveDaily() {
   const n = DAYN;
-  S.days[n] = {g:DG.guesses, done:DG.done, won:DG.won, j:!!DG.jolly, b:DB ? {i:DB.i, ans:DB.ans} : null, x:DG.extra ? 1 : 0, o:DG.offer ? 1 : 0, u:DG.unl || []};
+  S.days[n] = {g:DG.guesses, done:DG.done, won:DG.won, j:!!DG.jolly, b:DB ? {i:DB.i, ans:DB.ans} : null, x:DG.extra ? 1 : 0, o:DG.offer ? 1 : 0, u:DG.unl || [], h:DG.hard ? 1 : 0};
   save();
   if (!ARCH && DG.done && typeof syncReminder === "function") syncReminder();
 }
@@ -831,7 +984,7 @@ async function fillGlobal() {
 function finishDaily() {
   if (ARCH) {
     S.archPlayed = (S.archPlayed||0) + 1;
-    if (DG.won) { markFound(DG.id, "arch"); addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 10); confetti(); }
+    if (DG.won) { onWin(DG, "arch"); addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 10 * (DG.hard ? 2 : 1)); confetti(); }
     save(); return;
   }
   const n = todayKey();
@@ -840,8 +993,8 @@ function finishDaily() {
     S.wins++; if (DG.guesses.length <= MAXT) S.dist[DG.guesses.length - 1]++;
     S.streak = S.lastWin === n - 1 ? S.streak + 1 : 1; S.lastWin = n; S.maxStreak = Math.max(S.maxStreak, S.streak);
     if (DG.guesses.length === 1) S.aces++;
-    markFound(DG.id, "daily");
-    addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 20 + Math.min(S.streak, 10) * 5);
+    onWin(DG, "daily");
+    addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 20 * (DG.hard ? 2 : 1) + Math.min(S.streak, 10) * 5);
     addBus(1, "comune del giorno indovinato");
     confetti();
   } else { S.streak = 0; addXp(5); }
@@ -851,7 +1004,7 @@ function finishDaily() {
 }
 function shareText() {
   const n = DAYN, t = IDX[DG.id];
-  let s = `🔔 Campanile N° ${n} ${DG.won ? DG.guesses.length : "X"}/${MAXT}`;
+  let s = `🔔 Campanile N° ${n} ${DG.won ? DG.guesses.length : "X"}/${MAXT}${DG.hard ? " 🔥" : ""}`;
   if (DB && DB.ans.length) s += " " + DB.ans.map(a => a && a.ok ? "⭐" : "☆").join("");
   s += "\n";
   for (const gid of DG.guesses) {
@@ -947,7 +1100,7 @@ function newTrain() {
   const pool = trainPool();
   let pick, tries = 0;
   do { pick = pool[Math.floor(Math.random() * pool.length)]; tries++; } while (tries < 30 && (S.found.includes(pick.id) || (TG && TG.id === pick.id)));
-  TG = newGame(pick.id, "train");
+  TG = newGame(pick.id, "train"); TG.hard = !!S.hardPref;
 }
 function trainOptions() {
   const t = S.train;
@@ -956,6 +1109,7 @@ function trainOptions() {
     <select id="tArea" aria-label="Zona">${[["it","🇮🇹 Italia"],["reg","Regione"],["prov","Provincia"],["home","🏡 Vicino a casa"]].map(([k, n]) => o(k, n, t.area)).join("")}</select>`;
   if (t.area === "reg") h += `<select id="tReg" aria-label="Regione"><option value="">Scegli…</option>${REGS.map(r => o(r, r, t.reg)).join("")}</select>`;
   if (t.area === "prov") h += `<select id="tProv" aria-label="Provincia"><option value="">Scegli…</option>${Object.values(PROV).sort((a,b) => a.n.localeCompare(b.n, "it")).map(p => o(p.sig, p.n, t.prov)).join("")}</select>`;
+  if (weekOf(todayKey()) >= 1) { const st = wkState(); h += `<button class="mbtn" id="bMiss" aria-label="Missioni della settimana">🎯 ${st.d.filter(Boolean).length}/3</button>`; }
   return h + `</div>`;
 }
 async function renderAllena(fresh) {
@@ -979,8 +1133,8 @@ async function renderAllena(fresh) {
         S.trainWins = (S.trainWins||0) + 1; save();
         if (S.trainWins % 5 === 0) addBus(1, "5 allenamenti superati");
         if (S.train.diff === 2) S.hardWins = (S.hardWins||0) + 1;
-        const nw = markFound(TG.id, "train");
-        addXp((MAXT + 1 - TG.guesses.length) * 4 * DIFF[S.train.diff].m + (nw ? 5 : 0));
+        const nw = onWin(TG, "train");
+        addXp(((MAXT + 1 - TG.guesses.length) * 4 * DIFF[S.train.diff].m + (nw ? 5 : 0)) * (TG.hard ? 2 : 1));
         if (TG.guesses.length <= 2) confetti(.5);
       } else TStreak = 0;
     }
@@ -992,6 +1146,7 @@ async function renderAllena(fresh) {
   const nb = $("#bNextT"); if (nb) nb.onclick = () => { newTrain(); renderAllena(); $("#view").scrollTop = 0; };
   const sk = $("#bSkip"); if (sk) sk.onclick = () => { TStreak = 0; TG.done = true; renderAllena(); };
   const restart = () => { newTrain(); renderAllena(); };
+  const bm = $("#bMiss"); if (bm) bm.onclick = missionsModal;
   $("#tDiff").onchange = e => { S.train.diff = +e.target.value; save(); restart(); };
   $("#tArea").onchange = e => {
     S.train.area = e.target.value; save();
@@ -1081,7 +1236,8 @@ function figHtml({key, attr, no, tag, name, paths, box, col, n, tot}) {
       ${paths.map(d => `<path d="${d}" fill="${n ? `url(#${gid})` : "none"}" class="${n ? "" : "ghost"}"/>`).join("")}</svg>
     <span class="nm">${esc(name)}</span><span class="pc">${full ? "✨ completa" : n ? `${n}/${tot} · ${pct < .01 ? "<1" : Math.floor(pct * 100)}%` : `0/${tot}`}</span></button>`;
 }
-const figCard = (f, cnt) => { const P = PROV[f.sig]; return figHtml({key:f.sig, attr:`data-p="${f.sig}"`, no:f.no, tag:f.sig, name:P.n, paths:[f.path], box:f.box, col:regCol(P.reg), n:cnt[f.sig] || 0, tot:P.c.length}); };
+const rareIn = sig => S.found.reduce((a, id) => a + (IDX[id] && IDX[id].s === sig && rarity(IDX[id]) ? 1 : 0), 0);
+const figCard = (f, cnt) => { const P = PROV[f.sig], rr = cnt[f.sig] ? rareIn(f.sig) : 0; return figHtml({key:f.sig, attr:`data-p="${f.sig}"`, no:f.no + (rr ? ` <i class="gem">💎${rr}</i>` : ""), tag:f.sig, name:P.n, paths:[f.path], box:f.box, col:regCol(P.reg), n:cnt[f.sig] || 0, tot:P.c.length}); };
 const REGSIG = {"Piemonte":"PIE","Valle d'Aosta":"VDA","Lombardia":"LOM","Trentino-Alto Adige":"TAA","Veneto":"VEN","Friuli-Venezia Giulia":"FVG","Liguria":"LIG","Emilia-Romagna":"EMR","Toscana":"TOS","Umbria":"UMB","Marche":"MAR","Lazio":"LAZ","Abruzzo":"ABR","Molise":"MOL","Campania":"CAM","Puglia":"PUG","Basilicata":"BAS","Calabria":"CAL","Sicilia":"SIC","Sardegna":"SAR"};
 const regN = (R, cnt) => R.sigs.reduce((a, sig) => a + (cnt[sig] || 0), 0);
 const regCard = (R, cnt) => figHtml({key:"r" + R.no, attr:`data-r="${esc(R.reg)}"`, no:R.no, tag:REGSIG[R.reg] || "", name:R.reg, paths:R.paths, box:R.box, col:regCol(R.reg), n:regN(R, cnt), tot:R.tot});
@@ -1090,10 +1246,15 @@ async function renderFigurine() {
   const cnt = {}; S.found.forEach(id => { const c = IDX[id]; if (c) cnt[c.s] = (cnt[c.s]||0) + 1; });
   const started = figs.filter(f => cnt[f.sig]).length, complete = figs.filter(f => (cnt[f.sig]||0) >= PROV[f.sig].c.length).length;
   let flt = S.figFlt || (started ? "on" : "it");
-  if (flt === "all") flt = "it"; else if (flt !== "on" && flt !== "it" && !flt.startsWith("reg:")) flt = "reg:" + flt;
+  if (flt === "all") flt = "it"; else if (flt !== "on" && flt !== "it" && flt !== "sp" && !flt.startsWith("reg:")) flt = "reg:" + flt;
   const selReg = flt.startsWith("reg:") ? flt.slice(4) : "";
   let grid = "";
   if (flt === "it") grid = figs.R.map(R => regCard(R, cnt)).join("");
+  else if (flt === "sp") {
+    const st = wkState();
+    grid = `<div style="grid-column:1/-1">${missionsHtml()}</div>` + (S.spec || []).slice().reverse().map(sp => specHtml(sp)).join("")
+      + (st.all ? "" : `<div class="spec lock"><span class="no">⭐ ${st.w}</span><b>?</b><span class="nm">Settimana ${st.w}</span><span class="pc">completa le 3 missioni</span></div>`);
+  }
   else {
     const show = figs.filter(f => flt === "on" ? cnt[f.sig] : PROV[f.sig].reg === selReg);
     if (selReg) { const R = figs.R.find(x => x.reg === selReg), n = regN(R, cnt); grid = `<div class="fighead" style="--rc:${regCol(selReg)}">${esc(selReg)} · ${n}/${R.tot} · ${Math.floor(n / R.tot * 100)}%</div>`; }
@@ -1102,12 +1263,12 @@ async function renderFigurine() {
   }
   $("#view").innerHTML = `<div class="fill">${albumSeg()}
     <div class="stat3"><div><b>${S.found.length}</b><small>comuni scoperti</small></div><div><b>${started}/${figs.length}</b><small>figurine iniziate</small></div><div><b>${complete}</b><small>complete ✨</small></div></div>
-    <div class="chips2" id="figFlt"><button data-f="on" class="${flt === "on" ? "on" : ""}">Iniziate ${started}</button><button data-f="it" class="${flt === "it" ? "on" : ""}">🇮🇹 Italia</button><button data-f="reg" class="${selReg ? "on" : ""}">${selReg ? "📍 " + esc(selReg) : "Regioni"} ▾</button><button data-f="__list">🔎 I miei comuni</button></div>
+    <div class="chips2" id="figFlt"><button data-f="on" class="${flt === "on" ? "on" : ""}">Iniziate ${started}</button><button data-f="it" class="${flt === "it" ? "on" : ""}">🇮🇹 Italia</button><button data-f="reg" class="${selReg ? "on" : ""}">${selReg ? "📍 " + esc(selReg) : "Regioni"} ▾</button><button data-f="sp" class="${flt === "sp" ? "on" : ""}">⭐ Speciali ${(S.spec || []).length}</button><button data-f="__list">🔎 I miei comuni</button><button data-f="__dup">🔁 Doppioni ${S.dup || 0}</button><button data-f="__share">📤 Condividi</button></div>
     <div class="figs" id="figs">${grid}</div></div>`;
   $("#dock").innerHTML = ""; $("#dock").classList.add("hide");
-  bindAlbumSeg();
+  bindAlbumSeg(); bindMissions($("#figs"));
   const setF = f => { S.figFlt = f; save(); renderFigurine(); };
-  $("#figFlt").querySelectorAll("button").forEach(b => b.onclick = () => { const f = b.dataset.f; if (f === "__list") return myComuniModal(); if (f === "reg") return regPicker(figs, cnt, r => setF("reg:" + r)); setF(f); });
+  $("#figFlt").querySelectorAll("button").forEach(b => b.onclick = () => { const f = b.dataset.f; if (f === "__list") return myComuniModal(); if (f === "__dup") return dupModal(); if (f === "__share") return shareAlbum(); if (f === "reg") return regPicker(figs, cnt, r => setF("reg:" + r)); setF(f); });
   $("#figs").onclick = e => { const b = e.target.closest(".fig"); if (!b) return; if (b.dataset.r) setF("reg:" + b.dataset.r); else provSheet(b.dataset.p); };
 }
 function regPicker(figs, cnt, pick) {
@@ -1126,7 +1287,7 @@ async function provSheet(sig) {
       <div class="pbar"><i style="width:${found.length / tot * 100}%"></i></div>
       <div class="pmeta"><b>${found.length}/${tot}</b> scoperti · ${Math.floor(found.length / tot * 100)}%<span>${MS.map(([t, b], i) => `<em class="${i < lvl ? "ok" : ""}">${t * 100}%${i === 3 ? " ✨" : ""} · +${b}🧭</em>`).join("")}</span></div>
       <div class="lbl" style="margin-top:10px">Comuni scoperti</div>
-      <div class="ccl">${found.length ? found.map(id => `<button data-id="${id}">${esc(IDX[id].n)}</button>`).join("") : `<p class="muted" style="text-align:left">Ancora nessuno: allenati in questa provincia per iniziare la figurina!</p>`}</div>
+      <div class="ccl">${found.length ? found.map(id => `<button data-id="${id}" class="${rarity(IDX[id]) ? "rare" : ""}">${rarity(IDX[id]) ? RAR[rarity(IDX[id])].split(" ")[0] + " " : ""}${esc(IDX[id].n)}${S.dupc && S.dupc[id] ? ` <small>×${S.dupc[id] + 1}</small>` : ""}</button>`).join("") : `<p class="muted" style="text-align:left">Ancora nessuno: allenati in questa provincia per iniziare la figurina!</p>`}</div>
       <button class="btn act full" id="psTrain" style="margin-top:12px">🎯 Allenati in provincia di ${esc(P.n)}</button></div>`);
   m.querySelector("#psTrain").onclick = () => { m.remove(); trainHere(sig); };
   const openC = id => { if (fs.has(id)) comuneSheet(id); else toast("Comune non ancora scoperto 🔒"); };
@@ -1140,7 +1301,7 @@ async function comuneSheet(id) {
   const tgt = P.c.find(x => x.id === id);
   const m = modal(`<div class="csh" style="--rc:${regCol(PROV[c.s].reg)}">
       <div class="cshape">${sh ? `<svg viewBox="-4 -4 ${sh[0] + 8} ${sh[1] + 8}" preserveAspectRatio="xMidYMid meet"><path d="${sh[2]}"/></svg>` : ""}</div>
-      <h2>${esc(c.n)}</h2><p class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</p>
+      <h2>${esc(c.n)}</h2><p class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}${rarity(c) ? ` · <b class="rart">${RAR[rarity(c)]}</b>` : ""}${S.dupc && S.dupc[id] ? ` · 🔁 ×${S.dupc[id] + 1}` : ""}</p>
       <div class="tags"><span class="tag">👥 ${fmtPop(c.p)} abitanti</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>${S.home && S.home !== id ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km da casa</span>` : ""}</div>
       <svg class="pmap" viewBox="-10 -10 ${P.w + 20} ${P.h + 20}" style="margin-top:10px">${P.c.map(x => `<path d="${x.d}" class="${x.id === id ? "t" : ""}"/>`).join("")}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w / 70}" fill="#fff" stroke="#2b0f00" stroke-width="${P.w / 300}"/>` : ""}</svg>
       ${fa ? `<p class="muted" style="margin-top:8px">🃏 Scoperto il ${when}${how ? " · " + how : ""}</p>` : ""}</div>`);
@@ -1168,6 +1329,7 @@ function addBus(n, why) {
   setTimeout(() => toast("🧭 +" + n + (n > 1 ? " bussole: " : " bussola: ") + why), 700);
 }
 function jollyBtn(G) {
+  if (G.hard && !G.done) return "";
   if (!G.guesses.length && !G.jolly) return `<button class="mb off" id="bMap" aria-label="Jolly mappa">🗺️<small>4✗</small></button>`;
   const miss = missOf(G);
   if (G.jolly) return `<button class="mb on" id="bMap" aria-label="Apri la mappa">🗺️<small>✓</small></button>`;
@@ -1428,6 +1590,9 @@ function helpModal() {
     <p>Nella sezione <b>👥 Amici</b> puoi <b>sfidare un amico</b> con un comune scelto da te, creare un <b>gruppo</b> con la classifica del comune del giorno e vedere le <b>classifiche</b> della settimana nella tua provincia, nella tua regione e in Italia.</p>
     <p>Ti sei perso dei giorni? Li trovi nell'<b>📚 Archivio</b>. Dalle <b>⚙️ Impostazioni</b> attivi il promemoria giornaliero e scegli il tema. Dopo la prima apertura il gioco funziona anche <b>senza internet</b>.</p>
     <p>Ogni comune indovinato entra nel tuo <b>🃏 Album delle figurine</b>: c'è una figurina per ogni provincia, e si colora man mano che scopri i suoi comuni. Al 25%, 50% e 75% guadagni 1 🧭; a figurina completa ne guadagni 3 e diventa d'oro. Tocca una figurina per vedere la scheda di ogni comune. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p>
+    <p><b>🔥 Esperto</b>: prima del primo tentativo tocca 🔥 accanto agli indizi. Niente indizi, niente jolly, sagoma grigia, ma XP doppi.</p>
+    <p><b>🎯 Missioni della settimana</b>: 3 obiettivi nuovi ogni lunedì, uguali per tutti (+1 🧭 ciascuno). Completale tutte per +2 🧭 e una <b>⭐ figurina speciale</b> che non torna più. Le trovi in Allenamento e nell'Album.</p>
+    <p>I comuni sotto i 1.000 abitanti sono <b>💎 rari</b> (sotto i 200 <b>👑 leggendari</b>) e danno XP in più. Se indovini un comune che hai già, è un <b>🔁 doppione</b>: 5 doppioni si scambiano con 1 🧭.</p>
     <button class="btn ghost full" id="hTour" style="margin:4px 0 10px">🧭 Rivedi la guida iniziale</button><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
   m.querySelector("#hTour").onclick = () => { m.remove(); if (VIEW !== "oggi" || ARCH) { if (ARCH) loadDaily(); go("oggi"); } setTimeout(startTour, 250); };
 }
@@ -1624,7 +1789,7 @@ async function renderSfida(fresh) {
   bindInput(CG, async id => {
     applyGuess(CG, id);
     if (CG.done) {
-      if (CG.won) { markFound(CG.id, "sfida"); addXp(Math.max(1, MAXT + 1 - CG.guesses.length) * 8); confetti(.6); }
+      if (CG.won) { onWin(CG, "sfida"); addXp(Math.max(1, MAXT + 1 - CG.guesses.length) * 8); confetti(.6); }
       else addXp(3);
       c.sent = false;
     }
@@ -1741,6 +1906,58 @@ function handleLinks() {
   else if (g0 && /^[a-z0-9]{6}$/.test(g0)) needName(() => joinGroup(g0), "Per entrare nel gruppo, scegli il nome che vedranno gli altri.");
 }
 
+
+
+/* ===== immagine dell'album da condividere ===== */
+async function albumCard() {
+  try { await document.fonts.ready; } catch (e) {}
+  const figs = await figList(), it = await getItaly(), cnt = {};
+  S.found.forEach(id => { const c = IDX[id]; if (c) cnt[c.s] = (cnt[c.s]||0) + 1; });
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), F = '"Fredoka","Roboto",sans-serif';
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#14304a"); g.addColorStop(1, "#0b1a28"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#ff7a3d"; rrect(x, 60, 56, 88, 88, 24); x.fill();
+  x.fillStyle = "#2b0f00"; x.font = `700 54px ${F}`; x.textAlign = "center"; x.fillText("🔔", 104, 118);
+  x.textAlign = "left"; x.fillStyle = "#fff"; x.font = `700 58px ${F}`; x.fillText("Il mio album", 172, 104);
+  x.fillStyle = "#a7bccd"; x.font = `500 32px ${F}`; x.fillText("Campanile · il comune del giorno", 172, 144);
+  // mappa: ogni provincia colorata in base al completamento
+  const box = {x:60, y:190, w:640, h:820}, sc = Math.min(box.w / it.w, box.h / it.h), ox = box.x + (box.w - it.w * sc) / 2, oy = box.y + (box.h - it.h * sc) / 2;
+  x.save(); x.translate(ox, oy); x.scale(sc, sc); x.lineJoin = "round";
+  for (const f of figs) {
+    const P = PROV[f.sig], n = cnt[f.sig] || 0, pct = n / P.c.length, path = new Path2D(f.path);
+    x.fillStyle = "#2a465f"; x.fill(path);
+    if (n) { x.save(); x.globalAlpha = Math.min(1, .45 + pct * 1.5); x.fillStyle = pct >= 1 ? "#f4c542" : regCol(P.reg); x.fill(path); x.restore(); }
+    x.strokeStyle = "#0b1a28"; x.lineWidth = 1.2 / sc; x.stroke(path);
+  }
+  x.restore();
+  // numeri
+  const started = figs.filter(f => cnt[f.sig]).length, complete = figs.filter(f => (cnt[f.sig]||0) >= PROV[f.sig].c.length).length;
+  const rare = S.found.filter(id => IDX[id] && rarity(IDX[id])).length;
+  const regDone = figs.R.filter(R => regN(R, cnt) >= R.tot).length;
+  const st = [[S.found.length, "comuni scoperti"], [`${started}/110`, "figurine iniziate"], [complete, "province complete ✨"], [regDone, "regioni complete"], [rare, "comuni rari 💎"], [(S.spec || []).length, "speciali ⭐"]];
+  st.forEach(([v, l], i) => { const Y = 230 + i * 128;
+    x.fillStyle = "#1c3a55"; rrect(x, 730, Y, 290, 108, 22); x.fill();
+    x.fillStyle = "#fff"; x.font = `700 50px ${F}`; x.textAlign = "left"; x.fillText(String(v), 756, Y + 56);
+    x.fillStyle = "#a7bccd"; x.font = `500 25px ${F}`; x.fillText(l, 756, Y + 90); });
+  // le 3 regioni migliori
+  const best = figs.R.map(R => [R.reg, regN(R, cnt) / R.tot]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  x.fillStyle = "#a7bccd"; x.font = `600 28px ${F}`; x.fillText(best.length ? "Le mie regioni" : "", 60, 1070);
+  best.forEach(([r, p], i) => { const X = 60 + i * 330;
+    x.fillStyle = "#1c3a55"; rrect(x, X, 1090, 310, 70, 18); x.fill();
+    x.fillStyle = regCol(r); rrect(x, X, 1090, Math.max(36, 310 * Math.min(1, p)), 70, 18); x.globalAlpha = .55; x.fill(); x.globalAlpha = 1;
+    x.fillStyle = "#fff"; x.font = `600 27px ${F}`; x.fillText(r.length > 15 ? r.slice(0, 14) + "…" : r, X + 18, 1135);
+    x.textAlign = "right"; x.fillText((p < .01 ? "<1" : Math.floor(p * 100)) + "%", X + 292, 1135); x.textAlign = "left"; });
+  x.fillStyle = "#ff7a3d"; x.font = `600 32px ${F}`; x.textAlign = "center"; x.fillText("Riesci a fare meglio? " + location.host + location.pathname.replace(/index\.html$/, ""), W / 2, 1270);
+  return new Promise(r => cv.toBlob(r, "image/png"));
+}
+async function shareAlbum() {
+  const txt = `🃏 Il mio album di Campanile: ${S.found.length} comuni scoperti, ${new Set(S.found.map(id => IDX[id] && IDX[id].s)).size}/110 province. Riesci a fare meglio? ${location.origin + location.pathname}`;
+  try {
+    const blob = await albumCard(), file = new File([blob], "campanile-album.png", {type:"image/png"});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:txt}); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "campanile-album.png"; a.click(); toast("Immagine dell'album scaricata");
+  } catch (e) { if (e && e.name !== "AbortError") toast("Condivisione non riuscita"); }
+}
 
 /* ===== GUIDA INIZIALE: benvenuto + passi illuminati sulla prima partita ===== */
 const LOGO_SVG = `<svg viewBox="0 0 24 24" fill="#2b0f00"><path d="M12 2 8 7h8z"/><rect x="9" y="7" width="6" height="12"/><rect x="7" y="18" width="10" height="3" rx="1"/><path d="M11 9h2v3h-2z" fill="#ff7a3d"/></svg>`;

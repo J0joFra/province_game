@@ -15,6 +15,10 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 
 - **Album**: una figurina per ognuna delle 110 province, numerata e ordinata per regione. In alto: **Iniziate** (le tue figurine avviate), **🇮🇹 Italia** (una figurina per regione con la sua percentuale: toccandola vedi le sue province) e **Regioni ▾** (scegli una regione e vedi il completamento delle sue province). Ogni figurina si colora dal basso verso l'alto in base alla percentuale di comuni scoperti; al 100% diventa d'oro. Tappe al 25/50/75% (+1 🧭 ciascuna) e al 100% (+3 🧭).
 - Toccando una figurina si apre la **scheda della provincia** (mappa con i comuni scoperti, avanzamento, elenco, "Allenati qui"); da lì la **scheda del comune** (sagoma, abitanti, zona, altitudine, distanza da casa, posizione, quando e come l'hai scoperto). "🔎 I miei comuni" cerca tra tutti i comuni scoperti. Resta disponibile anche la vista 🗺️ Mappa.
+- **Modalità esperto 🔥**: si attiva prima del primo tentativo (comune del giorno, archivio, allenamento). Niente indizi, niente jolly mappa, niente filtro provincia, sagoma grigia; XP ×2. La scelta resta per le partite successive.
+- **Missioni della settimana 🎯**: 3 per settimana (lunedì–domenica), generate dal numero della settimana e quindi uguali per tutti: una su una regione e due a caso tra comune del giorno, comuni piccoli, esperto, pochi tentativi, zona, comuni nuovi. +1 🧭 e 30 XP ciascuna; tutte e 3: +2 🧭 e una ⭐ figurina speciale della settimana (album → ⭐ Speciali).
+- **Rari e doppioni**: comuni sotto 1.000 abitanti 💎 raro (+15 XP), sotto 200 👑 leggendario (+40 XP). Un comune già nell'album è un 🔁 doppione; 5 doppioni = 1 🧭.
+- **📤 Condividi album**: immagine 1080×1350 con l'Italia colorata provincia per provincia e i numeri della collezione.
 - **Guida iniziale**: al primo avvio un benvenuto e 5 passi illuminati sulla schermata di gioco, più un passo dopo il primo tentativo. Si può rivedere dal pulsante "?".
 
 ## Offline e promemoria
