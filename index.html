@@ -236,6 +236,79 @@ a.btn{text-decoration:none}
 .minp{width:100%;height:46px;border-radius:12px;border:2px solid var(--s3);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;outline:none;margin-bottom:10px}
 .minp:focus{border-color:var(--act)}
 .chmsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:13px;color:var(--ink);background:var(--glass);padding:6px 10px;border-radius:12px;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* album delle figurine */
+:root{--figoff:#46637c}
+html[data-theme=light]{--figoff:#d9e1ea}
+.chips2{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px 0 4px;scrollbar-width:none}
+.chips2::-webkit-scrollbar{display:none}
+.chips2 button{flex:none;height:34px;padding:0 13px;border-radius:17px;background:var(--s1);font-size:13.5px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.chips2 button.on{background:var(--act);color:#2b0f00;font-weight:600}
+.figs{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;grid-auto-rows:max-content;padding:2px 1px 8px}
+.fighead{grid-column:1/-1;font:600 13px var(--disp);text-transform:uppercase;letter-spacing:.8px;color:var(--rc);margin:6px 2px -2px;display:flex;align-items:center;gap:8px}
+.fighead::after{content:"";flex:1;height:2px;border-radius:1px;background:var(--rc);opacity:.35}
+.fig{position:relative;border-radius:12px;padding:20px 6px 6px;display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 30%,var(--s1)),var(--s1) 70%);border:3px solid #fff;box-shadow:0 3px 8px #0004;overflow:hidden}
+html[data-theme=light] .fig{box-shadow:0 2px 8px #13263a26}
+.fig svg{flex:none;width:100%;height:76px}
+.fig svg path{stroke:color-mix(in srgb,var(--rc) 60%,#000);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.fig .no{position:absolute;left:6px;top:4px;font:700 12px var(--disp);color:var(--ink2)}
+.fig .sg{position:absolute;right:5px;top:4px;font:700 10.5px var(--disp);color:#fff;background:var(--rc);border-radius:6px;padding:1px 5px}
+.fig .nm{font:600 12.5px/1.15 var(--disp);text-align:center;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig .pc{font-size:10.5px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig.empty{background:transparent;border:2px dashed var(--s3);box-shadow:none}
+.fig.empty svg path.ghost{fill:none;stroke:var(--s3);stroke-width:1.5;stroke-dasharray:3 3}
+.fig.empty .sg{background:var(--s3);color:var(--ink2)}
+.fig.empty .nm{color:var(--ink3)}
+.fig.full{border-color:#f4c542;background:linear-gradient(135deg,#fff3c4,#f4c542 35%,#fff7d6 50%,#e2a91e 70%,#fff0b8);animation:none}
+.fig.full::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffffaa 45%,transparent 60%);background-size:250% 100%;animation:foil 3.5s linear infinite;pointer-events:none}
+@keyframes foil{from{background-position:150% 0}to{background-position:-100% 0}}
+.fig.full .nm,.fig.full .pc,.fig.full .no{color:#4a3300}
+/* scheda provincia e comune */
+.psh .pshead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.psh .pshead h2{margin:0}
+.psh .pshead small{color:var(--ink2)}
+.psh .pshead .no{font:700 14px var(--disp);background:var(--rc);color:#fff;border-radius:10px;padding:6px 8px;white-space:nowrap}
+.psh .pshead .sg{margin-left:auto;font:700 18px var(--disp);color:var(--rc)}
+.pmap2{width:100%;height:auto;max-height:34vh;display:block;background:var(--s2);border-radius:14px}
+.pmap2 path{fill:var(--figoff);stroke:var(--s1);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.pmap2 path.f{fill:var(--rc)}
+.pmap2 path.h{stroke:var(--sea);stroke-width:2}
+.pbar{height:10px;border-radius:5px;background:var(--s3);overflow:hidden;margin-top:10px}
+.pbar i{display:block;height:100%;background:var(--rc)}
+.pmeta{font-size:13px;color:var(--ink2);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pmeta b{color:var(--ink);font-family:var(--disp)}
+.pmeta span{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.pmeta em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:8px;background:var(--s2);color:var(--ink3)}
+.pmeta em.ok{background:var(--goldbg);color:var(--goldt);font-weight:600}
+.ccl{display:flex;flex-wrap:wrap;gap:6px;max-height:24vh;overflow:auto}
+.ccl button{font-size:13.5px;padding:6px 12px;border-radius:16px;background:var(--s2);border:1px solid var(--rc)}
+.csh .cshape{height:150px;border-radius:16px;background:radial-gradient(circle at 50% 45%,var(--shape0),var(--s2) 75%);position:relative;margin-bottom:10px}
+.csh .cshape svg{position:absolute;inset:0;margin:auto;width:80%;height:84%}
+.csh .cshape path{fill:var(--rc);stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.csh h2{margin:0}
+.csh .sub{color:var(--ink2);font-size:13.5px}
+.csh .pmap{max-height:26vh}
+/* guida iniziale */
+.tour{position:fixed;inset:0;z-index:80}
+.tour .hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #000000b3;transition:all .3s ease;pointer-events:none}
+.tour .hole::after{content:"";position:absolute;inset:-4px;border-radius:19px;border:3px solid var(--act);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.tour .tip{position:fixed;left:16px;right:16px;max-width:488px;margin:0 auto;background:var(--s1);color:var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px #0008;transition:top .3s ease}
+.tour .tip h3{font:700 18px var(--disp);margin-bottom:4px}
+.tour .tip p{font-size:14.5px;color:var(--ink2)}
+.tour .tip p b{color:var(--ink)}
+.tour .tip .row{margin-top:12px;align-items:center}
+.tour .tip .dots2{display:flex;gap:5px;flex:none}
+.tour .tip .dots2 i{width:7px;height:7px;border-radius:50%;background:var(--s3)}
+.tour .tip .dots2 i.on{background:var(--act)}
+.tour .skipt{flex:none;color:var(--ink3);font-size:13.5px;padding:0 6px}
+.tour .welcome{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000000b3;padding:20px}
+.tour .welcome>div{background:var(--s1);border-radius:24px;padding:22px 20px;max-width:420px;text-align:center}
+.tour .welcome .logo{width:64px;height:64px;border-radius:18px;margin:0 auto 12px}
+.tour .welcome .logo svg{width:40px;height:40px}
+.tour .welcome h2{font:700 26px var(--disp);margin-bottom:6px}
+.tour .welcome p{color:var(--ink2);font-size:15px;margin-bottom:16px}
 /* finestre (bottom sheet) */
 .modal{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal .sheet{background:var(--s1);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .25s ease-out}
@@ -395,10 +468,24 @@ function renderLevel() {
   $("#bLv").title = S.xp + " XP" + (L.hi ? " · prossimo titolo a " + L.hi : "");
   $("#lvBar").style.width = (L.hi ? (S.xp - L.lo) / (L.hi - L.lo) * 100 : 100) + "%";
 }
-function markFound(id) {
+function markFound(id, how) {
   if (S.found.includes(id)) return false;
-  S.found.push(id); save();
+  initMilestones();
+  S.found.push(id); (S.foundAt = S.foundAt || {})[id] = {t:Date.now(), m:how || ""}; save();
+  checkMilestone(IDX[id].s);
   return true;
+}
+/* tappe della figurina di una provincia: 25%, 50%, 75%, 100% */
+const MS = [[.25, 1], [.5, 1], [.75, 1], [1, 3]];
+const foundIn = sig => S.found.reduce((a, id) => a + (IDX[id] && IDX[id].s === sig ? 1 : 0), 0);
+const msLevel = sig => { const f = foundIn(sig) / PROV[sig].c.length; return MS.filter(([t]) => f >= t).length; };
+function initMilestones() { if (S.ms) return; S.ms = {}; Object.keys(PROV).forEach(sig => { const l = msLevel(sig); if (l) S.ms[sig] = l; }); }
+function checkMilestone(sig) {
+  const was = S.ms[sig] || 0, now = msLevel(sig);
+  if (now <= was) return;
+  S.ms[sig] = now; save();
+  const gain = MS.slice(was, now).reduce((a, m) => a + m[1], 0);
+  setTimeout(() => addBus(gain, now === 4 ? `🃏 figurina di ${PROV[sig].n} completa!` : `figurina di ${PROV[sig].n} al ${MS[now - 1][0] * 100}%`), 1500);
 }
 const regionsFound = s => new Set(s.found.map(id => IDX[id] && PROV[IDX[id].s].reg).filter(Boolean)).size;
 
@@ -662,6 +749,7 @@ async function renderOggi(fresh) {
     if (DG.done) finishDaily();
     saveDaily(); await renderOggi(true);
     if (DG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
+    if (S.tourGuess && !DG.done) setTimeout(tourAfterGuess, 450); else if (S.tourGuess && DG.won) setTimeout(tourAfterGuess, 2600);
   });
   const bb = $("#bBonus"); if (bb) bb.onclick = async () => { DB = makeBonus(DG); await addNeighborQ(DB); saveDaily(); renderOggi(); };
   if (DB && DB.qs.length) bindBonus(DB, () => { saveDaily(); renderOggi(); }, () => {
@@ -743,7 +831,7 @@ async function fillGlobal() {
 function finishDaily() {
   if (ARCH) {
     S.archPlayed = (S.archPlayed||0) + 1;
-    if (DG.won) { markFound(DG.id); addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 10); confetti(); }
+    if (DG.won) { markFound(DG.id, "arch"); addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 10); confetti(); }
     save(); return;
   }
   const n = todayKey();
@@ -752,7 +840,7 @@ function finishDaily() {
     S.wins++; if (DG.guesses.length <= MAXT) S.dist[DG.guesses.length - 1]++;
     S.streak = S.lastWin === n - 1 ? S.streak + 1 : 1; S.lastWin = n; S.maxStreak = Math.max(S.maxStreak, S.streak);
     if (DG.guesses.length === 1) S.aces++;
-    markFound(DG.id);
+    markFound(DG.id, "daily");
     addXp(Math.max(1, MAXT + 1 - DG.guesses.length) * 20 + Math.min(S.streak, 10) * 5);
     addBus(1, "comune del giorno indovinato");
     confetti();
@@ -891,7 +979,7 @@ async function renderAllena(fresh) {
         S.trainWins = (S.trainWins||0) + 1; save();
         if (S.trainWins % 5 === 0) addBus(1, "5 allenamenti superati");
         if (S.train.diff === 2) S.hardWins = (S.hardWins||0) + 1;
-        const nw = markFound(TG.id);
+        const nw = markFound(TG.id, "train");
         addXp((MAXT + 1 - TG.guesses.length) * 4 * DIFF[S.train.diff].m + (nw ? 5 : 0));
         if (TG.guesses.length <= 2) confetti(.5);
       } else TStreak = 0;
@@ -918,6 +1006,14 @@ async function renderAllena(fresh) {
 /* ===== vista: ALBUM ===== */
 let selProv = null;
 async function renderAlbum() {
+  if ((S.albumView || "fig") === "fig") return renderFigurine();
+  await renderAlbumMap();
+  $("#view .fill").insertAdjacentHTML("afterbegin", albumSeg());
+  bindAlbumSeg();
+}
+const albumSeg = () => `<div class="seg big" id="alSeg"><button data-a="fig" class="${(S.albumView || "fig") === "fig" ? "on" : ""}">🃏 Figurine</button><button data-a="map" class="${S.albumView === "map" ? "on" : ""}">🗺️ Mappa</button></div>`;
+const bindAlbumSeg = () => $("#alSeg").querySelectorAll("button").forEach(b => b.onclick = () => { S.albumView = b.dataset.a; save(); renderAlbum(); });
+async function renderAlbumMap() {
   const it = await getItaly();
   const cnt = {}; S.found.forEach(id => { const c = IDX[id]; if (c) cnt[c.s] = (cnt[c.s]||0) + 1; });
   const light = document.documentElement.dataset.theme === "light";
@@ -937,7 +1033,7 @@ async function renderAlbum() {
     <div class="lrow"><button id="bRegs"><b>📊 Regioni</b><span>›</span></button><button id="bHome">🏡 <b>${S.home ? esc(IDX[S.home].n) : "Il tuo comune"}</b><span>›</span></button></div>
   </div>`;
   $("#dock").innerHTML = ""; $("#dock").classList.add("hide");
-  $("#italy").onclick = e => { const s = e.target.dataset && e.target.dataset.s; if (s) { selProv = s; renderAlbum(); } };
+  $("#italy").onclick = e => { const s = e.target.dataset && e.target.dataset.s; if (s && PROV[s]) { selProv = s; renderAlbum().then(() => provSheet(s)); } };
   $("#bHome").onclick = () => homeModal(renderAlbum);
   $("#bRegs").onclick = () => {
     const regTot = {}, regF = {};
@@ -946,6 +1042,104 @@ async function renderAlbum() {
     modal(`<h2>Regioni</h2><div class="regs">` + REGS.map(r => `<div class="reg"><span>${esc(r)}</span><div class="bar"><i style="width:${(regF[r]||0) / regTot[r] * 100}%"></i></div><span>${regF[r]||0}/${regTot[r]}</span></div>`).join("") + `</div>`);
   };
 }
+
+/* ===== ALBUM DELLE FIGURINE: una per provincia, si colora con i comuni scoperti ===== */
+const REGCOL = {"Piemonte":"#e05a47","Valle d'Aosta":"#8e6bd8","Lombardia":"#2f9e6e","Trentino-Alto Adige":"#3c8dd6","Veneto":"#d94f8a","Friuli-Venezia Giulia":"#e0a032",
+  "Liguria":"#2bb3b8","Emilia-Romagna":"#d9712f","Toscana":"#7a9c2e","Umbria":"#9c6bd0","Marche":"#d6545f","Lazio":"#c58f22","Abruzzo":"#3f8fd0","Molise":"#b5653a",
+  "Campania":"#2f9c8d","Puglia":"#e06a3c","Basilicata":"#7d7fd6","Calabria":"#c94a74","Sicilia":"#e3a02b","Sardegna":"#3aa0c8"};
+const regCol = r => REGCOL[r] || "#ff7a3d";
+let FIGS = null;   // ordine delle figurine: per regione da nord a sud, poi per nome, con il numero di album
+async function figList() {
+  if (FIGS) return FIGS;
+  const it = await getItaly(), d = {};
+  for (const [sig, path] of it.p) {
+    if (!PROV[sig]) continue;
+    const nums = path.match(/-?\d+(\.\d+)?/g).map(Number);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i + 1 < nums.length; i += 2) { x0 = Math.min(x0, nums[i]); x1 = Math.max(x1, nums[i]); y0 = Math.min(y0, nums[i + 1]); y1 = Math.max(y1, nums[i + 1]); }
+    d[sig] = {sig, path, box:[x0, y0, x1 - x0, y1 - y0], cy:(y0 + y1) / 2};
+  }
+  const ist = Object.keys(REGCOL), regOrd = [...new Set(Object.values(d).map(f => PROV[f.sig].reg))].sort((a, b) => (ist.indexOf(a) + 1 || 99) - (ist.indexOf(b) + 1 || 99));
+  FIGS = Object.values(d).sort((a, b) => regOrd.indexOf(PROV[a.sig].reg) - regOrd.indexOf(PROV[b.sig].reg) || PROV[a.sig].n.localeCompare(PROV[b.sig].n, "it"));
+  FIGS.forEach((f, i) => f.no = i + 1);
+  FIGS.regs = regOrd;
+  return FIGS;
+}
+function figCard(f, cnt, big) {
+  const P = PROV[f.sig], tot = P.c.length, n = cnt[f.sig] || 0, pct = n / tot, col = regCol(P.reg);
+  const [x, y, w, h] = f.box, pad = Math.max(w, h) * .08, vb = `${x - pad} ${y - pad} ${w + 2 * pad} ${h + 2 * pad}`;
+  const full = n >= tot, shown = n ? Math.max(.05, pct) : 0;
+  const cls = !n ? "fig empty" : full ? "fig full" : "fig";
+  const gid = "fg" + f.sig + (big ? "b" : "");
+  return `<button class="${cls}${big ? " big" : ""}" data-p="${f.sig}" style="--rc:${col}" aria-label="${esc(P.n)}: ${n} comuni su ${tot}">
+    <span class="no">${f.no}</span><span class="sg">${f.sig}</span>
+    <svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0"><stop offset="${shown}" stop-color="${col}"/><stop offset="${shown}" stop-color="var(--figoff)"/></linearGradient></defs>
+      <path d="${f.path}" fill="${n ? `url(#${gid})` : "none"}" class="${n ? "" : "ghost"}"/></svg>
+    <span class="nm">${esc(P.n)}</span><span class="pc">${full ? "✨ completa" : n ? `${n}/${tot} · ${pct < .01 ? "<1" : Math.floor(pct * 100)}%` : `0/${tot}`}</span></button>`;
+}
+async function renderFigurine() {
+  const figs = await figList();
+  const cnt = {}; S.found.forEach(id => { const c = IDX[id]; if (c) cnt[c.s] = (cnt[c.s]||0) + 1; });
+  const started = figs.filter(f => cnt[f.sig]).length, complete = figs.filter(f => (cnt[f.sig]||0) >= PROV[f.sig].c.length).length;
+  const flt = S.figFlt || (started ? "on" : "all");
+  const chips = [["on", `Iniziate ${started}`], ["all", "Tutte"], ...figs.regs.map(r => [r, r])];
+  const show = figs.filter(f => flt === "all" ? true : flt === "on" ? cnt[f.sig] : PROV[f.sig].reg === flt);
+  let grid = "", lastReg = null;
+  for (const f of show) {
+    const r = PROV[f.sig].reg;
+    if (flt === "all" && r !== lastReg) { grid += `<div class="fighead" style="--rc:${regCol(r)}">${esc(r)}</div>`; lastReg = r; }
+    grid += figCard(f, cnt);
+  }
+  if (!show.length) grid = `<div class="empty" style="grid-column:1/-1"><b>🃏 Nessuna figurina ancora</b>Ogni comune che indovini colora la figurina della sua provincia. Inizia dal comune del giorno o dall'allenamento!</div>`;
+  $("#view").innerHTML = `<div class="fill">${albumSeg()}
+    <div class="stat3"><div><b>${S.found.length}</b><small>comuni scoperti</small></div><div><b>${started}/${figs.length}</b><small>figurine iniziate</small></div><div><b>${complete}</b><small>complete ✨</small></div></div>
+    <div class="chips2" id="figFlt">${chips.map(([k, l]) => `<button data-f="${esc(k)}" class="${flt === k ? "on" : ""}">${esc(l)}</button>`).join("")}<button data-f="__list">🔎 I miei comuni</button></div>
+    <div class="figs" id="figs">${grid}</div></div>`;
+  $("#dock").innerHTML = ""; $("#dock").classList.add("hide");
+  bindAlbumSeg();
+  const on = $("#figFlt .on"); if (on) on.scrollIntoView({inline:"center", block:"nearest"});
+  $("#figFlt").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.f === "__list") return myComuniModal(); S.figFlt = b.dataset.f; save(); renderFigurine(); });
+  $("#figs").onclick = e => { const b = e.target.closest(".fig"); if (b) provSheet(b.dataset.p); };
+}
+async function provSheet(sig) {
+  const P = PROV[sig], figs = await figList(), f = figs.find(x => x.sig === sig), pv = await getProv(sig);
+  const found = S.found.filter(id => IDX[id] && IDX[id].s === sig).sort((a, b) => IDX[a].n.localeCompare(IDX[b].n, "it"));
+  const fs = new Set(found), tot = P.c.length, col = regCol(P.reg), lvl = msLevel(sig);
+  const paths = pv.c.map(x => `<path d="${x.d}" class="${fs.has(x.id) ? "f" : ""} ${S.home === x.id ? "h" : ""}" data-id="${x.id}"/>`).join("");
+  const m = modal(`<div class="psh" style="--rc:${col}">
+      <div class="pshead"><span class="no">N° ${f ? f.no : ""}</span><div><h2>${esc(P.n)}</h2><small>${esc(P.reg)} · ${tot} comuni</small></div><span class="sg">${sig}</span></div>
+      <svg class="pmap2" viewBox="-10 -10 ${pv.w + 20} ${pv.h + 20}" id="psMap">${paths}</svg>
+      <div class="pbar"><i style="width:${found.length / tot * 100}%"></i></div>
+      <div class="pmeta"><b>${found.length}/${tot}</b> scoperti · ${Math.floor(found.length / tot * 100)}%<span>${MS.map(([t, b], i) => `<em class="${i < lvl ? "ok" : ""}">${t * 100}%${i === 3 ? " ✨" : ""} · +${b}🧭</em>`).join("")}</span></div>
+      <div class="lbl" style="margin-top:10px">Comuni scoperti</div>
+      <div class="ccl">${found.length ? found.map(id => `<button data-id="${id}">${esc(IDX[id].n)}</button>`).join("") : `<p class="muted" style="text-align:left">Ancora nessuno: allenati in questa provincia per iniziare la figurina!</p>`}</div>
+      <button class="btn act full" id="psTrain" style="margin-top:12px">🎯 Allenati in provincia di ${esc(P.n)}</button></div>`);
+  m.querySelector("#psTrain").onclick = () => { m.remove(); trainHere(sig); };
+  const openC = id => { if (fs.has(id)) comuneSheet(id); else toast("Comune non ancora scoperto 🔒"); };
+  m.querySelectorAll(".ccl button").forEach(b => b.onclick = () => comuneSheet(b.dataset.id));
+  m.querySelector("#psMap").onclick = e => { const id = e.target.dataset && e.target.dataset.id; if (id) openC(id); };
+}
+async function comuneSheet(id) {
+  const c = IDX[id], P = await getProv(c.s), sh = await getShape(id), fa = (S.foundAt || {})[id];
+  const how = fa ? ({daily:"comune del giorno", arch:"archivio", train:"allenamento", sfida:"sfida di un amico"}[fa.m] || "") : "";
+  const when = fa ? new Date(fa.t).toLocaleDateString("it-IT", {day:"numeric", month:"long", year:"numeric"}) : "";
+  const tgt = P.c.find(x => x.id === id);
+  const m = modal(`<div class="csh" style="--rc:${regCol(PROV[c.s].reg)}">
+      <div class="cshape">${sh ? `<svg viewBox="-4 -4 ${sh[0] + 8} ${sh[1] + 8}" preserveAspectRatio="xMidYMid meet"><path d="${sh[2]}"/></svg>` : ""}</div>
+      <h2>${esc(c.n)}</h2><p class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</p>
+      <div class="tags"><span class="tag">👥 ${fmtPop(c.p)} abitanti</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>${S.home && S.home !== id ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km da casa</span>` : ""}</div>
+      <svg class="pmap" viewBox="-10 -10 ${P.w + 20} ${P.h + 20}" style="margin-top:10px">${P.c.map(x => `<path d="${x.d}" class="${x.id === id ? "t" : ""}"/>`).join("")}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w / 70}" fill="#fff" stroke="#2b0f00" stroke-width="${P.w / 300}"/>` : ""}</svg>
+      ${fa ? `<p class="muted" style="margin-top:8px">🃏 Scoperto il ${when}${how ? " · " + how : ""}</p>` : ""}</div>`);
+}
+function myComuniModal() {
+  const list = S.found.filter(id => IDX[id]).sort((a, b) => IDX[a].n.localeCompare(IDX[b].n, "it"));
+  const row = id => `<button class="item" data-id="${id}"><span class="ic2" style="background:${regCol(PROV[IDX[id].s].reg)}33">🃏</span><span class="tx"><b>${esc(IDX[id].n)}</b><small>${esc(PROV[IDX[id].s].n)} · ${esc(PROV[IDX[id].s].reg)}</small></span><span class="rt">›</span></button>`;
+  const m = modal(`<h2>🔎 I miei comuni · ${list.length}</h2><input class="minp" id="mcQ" placeholder="Cerca tra i comuni scoperti…" autocomplete="off"><div class="lb" id="mcL" style="gap:6px">${list.map(row).join("") || `<p class="muted">Ancora nessun comune scoperto.</p>`}</div>`);
+  const L = m.querySelector("#mcL");
+  m.querySelector("#mcQ").oninput = e => { const q = norm(e.target.value); L.innerHTML = list.filter(id => !q || IDX[id].k.includes(q)).map(row).join("") || `<p class="muted">Nessun risultato</p>`; };
+  L.onclick = e => { const b = e.target.closest("[data-id]"); if (b) comuneSheet(b.dataset.id); };
+}
+
 function provInfo(sig, cnt) {
   const P = PROV[sig]; if (!P) return "";
   return `<b>${esc(P.n)}</b> · ${cnt[sig]||0}/${P.c.length} scoperti · <button onclick="trainHere('${sig}')">allenati qui</button>`;
@@ -957,7 +1151,7 @@ function renderBus() { $("#busN").textContent = S.bus; }
 function addBus(n, why) {
   S.bus += n; save(); renderBus(); sfx("coin");
   const b = $("#bBus"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
-  setTimeout(() => toast("🧭 +" + n + " bussola: " + why), 700);
+  setTimeout(() => toast("🧭 +" + n + (n > 1 ? " bussole: " : " bussola: ") + why), 700);
 }
 function jollyBtn(G) {
   if (!G.guesses.length && !G.jolly) return `<button class="mb off" id="bMap" aria-label="Jolly mappa">🗺️<small>4✗</small></button>`;
@@ -1211,15 +1405,17 @@ function statsModal() {
     <div class="lbl">Tentativi</div><div class="dist">${S.dist.map((v, i) => `<div><span style="width:12px">${i+1}</span><i class="${cur === i+1 ? "cur" : ""}" style="width:${Math.max(6, v / mx * 100)}%">${v}</i></div>`).join("")}</div>`);
 }
 function helpModal() {
-  modal(`<h2 class="serif">Come si gioca</h2><div class="help">
+  const m = modal(`<h2 class="serif">Come si gioca</h2><div class="help">
     <p>Ogni giorno c'è un <b>comune misterioso</b>, uguale per tutti. Lo riconosci dalla sagoma? Hai <b>6 tentativi</b>.</p>
     <p>Dopo ogni tentativo vedi la <b>distanza</b>, la <b>direzione</b> ⬆️↗️ e quanto sei vicino in <b>%</b>.</p>
     <p>Sbagli? Si sbloccano gli indizi: <b>regione</b> dopo 1 errore, <b>provincia</b> dopo 3 (da lì cerchi solo tra i comuni di quella provincia), <b>iniziale</b> dopo 5.</p>
-    <p>Dopo 4 errori puoi giocare il <b>jolly mappa 🗺️</b>: una cartina della zona intorno al tuo ultimo tentativo, con tutti i nomi dei paesi. Il raggio è la distanza dal comune misterioso: il comune si trova lungo il cerchio. Costa 1 <b>bussola 🧭</b>. Guadagni una bussola per ogni comune del giorno indovinato e ogni 5 allenamenti superati.</p>
+    <p>Dopo 4 errori puoi giocare il <b>jolly mappa 🗺️</b>: una cartina della zona intorno al tuo ultimo tentativo, con tutti i nomi dei paesi. Il raggio è la distanza dal comune misterioso: il comune si trova lungo il cerchio. Costa 1 <b>bussola 🧭</b>. Guadagni bussole indovinando il comune del giorno, con i bonus (2 risposte giuste su 3: +1, tutte e 3: +2), ogni 5 allenamenti, quando un amico gioca la tua sfida e completando le figurine.</p>
     <p>Finito il comune del giorno ci sono i <b>3 bonus ⭐</b>, poi puoi continuare con l'<b>Allenamento</b> infinito: scegli difficoltà, regione o i comuni vicino a casa tua.</p>
     <p>Nella sezione <b>👥 Amici</b> puoi <b>sfidare un amico</b> con un comune scelto da te, creare un <b>gruppo</b> con la classifica del comune del giorno e vedere le <b>classifiche</b> della settimana nella tua provincia, nella tua regione e in Italia.</p>
     <p>Ti sei perso dei giorni? Li trovi nell'<b>📚 Archivio</b>. Dalle <b>⚙️ Impostazioni</b> attivi il promemoria giornaliero e scegli il tema. Dopo la prima apertura il gioco funziona anche <b>senza internet</b>.</p>
-    <p>Ogni comune indovinato entra nel tuo <b>Album</b> e colora la mappa d'Italia. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
+    <p>Ogni comune indovinato entra nel tuo <b>🃏 Album delle figurine</b>: c'è una figurina per ogni provincia, e si colora man mano che scopri i suoi comuni. Al 25%, 50% e 75% guadagni 1 🧭; a figurina completa ne guadagni 3 e diventa d'oro. Tocca una figurina per vedere la scheda di ogni comune. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p>
+    <button class="btn ghost full" id="hTour" style="margin:4px 0 10px">🧭 Rivedi la guida iniziale</button><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
+  m.querySelector("#hTour").onclick = () => { m.remove(); if (VIEW !== "oggi" || ARCH) { if (ARCH) loadDaily(); go("oggi"); } setTimeout(startTour, 250); };
 }
 function homeModal(after) {
   modal(`<h2 class="serif">Il tuo comune</h2><p class="muted" style="text-align:left;margin-bottom:10px">Dove vivi? Resta salvato solo su questo dispositivo.</p><div class="inp" id="inpBox"><input id="q" placeholder="Cerca il tuo comune…" autocomplete="off"><button class="btn act" id="go">OK</button><div class="sug hide" id="sug"></div></div>`, m => {
@@ -1414,7 +1610,7 @@ async function renderSfida(fresh) {
   bindInput(CG, async id => {
     applyGuess(CG, id);
     if (CG.done) {
-      if (CG.won) { markFound(CG.id); addXp(Math.max(1, MAXT + 1 - CG.guesses.length) * 8); confetti(.6); }
+      if (CG.won) { markFound(CG.id, "sfida"); addXp(Math.max(1, MAXT + 1 - CG.guesses.length) * 8); confetti(.6); }
       else addXp(3);
       c.sent = false;
     }
@@ -1531,6 +1727,48 @@ function handleLinks() {
   else if (g0 && /^[a-z0-9]{6}$/.test(g0)) needName(() => joinGroup(g0), "Per entrare nel gruppo, scegli il nome che vedranno gli altri.");
 }
 
+
+/* ===== GUIDA INIZIALE: benvenuto + passi illuminati sulla prima partita ===== */
+const LOGO_SVG = `<svg viewBox="0 0 24 24" fill="#2b0f00"><path d="M12 2 8 7h8z"/><rect x="9" y="7" width="6" height="12"/><rect x="7" y="18" width="10" height="3" rx="1"/><path d="M11 9h2v3h-2z" fill="#ff7a3d"/></svg>`;
+function startTour() {
+  const steps = [
+    {sel:".shape", t:"🔍 Il comune misterioso", p:"Questa è la <b>sagoma</b> del comune di oggi, uguale per tutti. Lo riconosci?"},
+    {sel:"#inpBox", t:"✍️ Prova un comune", p:"Scrivi un nome e scegli dall'elenco. Hai <b>6 tentativi</b>.", pos:"above"},
+    {sel:".hints", t:"💡 Indizi", p:"Ogni errore sblocca un indizio: <b>regione</b>, poi <b>provincia</b>, poi <b>iniziale</b>. Con le 🧭 li apri subito."},
+    {sel:"#bMap", t:"🗺️ Jolly mappa", p:"Dopo 4 errori puoi aprire la <b>mappa satellitare</b> della zona. Costa 1 bussola.", pos:"above"},
+    {sel:"#bBus", t:"🧭 Bussole", p:"Le guadagni indovinando, con il bonus e sfidando gli amici. Ne hai già <b>" + S.bus + "</b> per iniziare."},
+  ];
+  const T = document.createElement("div"); T.className = "tour";
+  T.innerHTML = `<div class="welcome"><div><div class="logo">${LOGO_SVG}</div><h2>Benvenuto su Campanile!</h2><p>Ogni giorno un comune italiano da riconoscere dalla sua sagoma. Ti mostro come si gioca in 5 passi.</p>
+    <button class="btn act full" id="tGo">Iniziamo</button><button class="skipt" id="tNo" style="margin-top:10px">Lo so già, salta</button></div></div>`;
+  document.body.appendChild(T);
+  const end = () => { T.remove(); S.seenHelp = true; S.tourGuess = !!(DG && !DG.done && !DG.guesses.length); save(); setTimeout(() => $("#q") && $("#q").focus(), 100); };
+  T.querySelector("#tNo").onclick = () => { T.remove(); S.seenHelp = true; save(); };
+  T.querySelector("#tGo").onclick = () => { if (VIEW !== "oggi" || ARCH) { if (ARCH) loadDaily(); go("oggi"); } setTimeout(() => coach(T, steps, 0, end), 200); };
+}
+function coach(T, steps, i, end) {
+  if (i >= steps.length) return end();
+  const st = steps[i], el = document.querySelector(st.sel);
+  if (!el) return coach(T, steps, i + 1, end);
+  const r = el.getBoundingClientRect(), pad = 6;
+  T.innerHTML = `<div class="hole" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px"></div>
+    <div class="tip"><h3>${st.t}</h3><p>${st.p}</p><div class="row"><span class="dots2">${steps.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span>
+      ${st.final ? "" : `<button class="skipt" id="tSkip">Salta</button>`}<button class="btn act sm" id="tNext" style="flex:none;margin-left:auto">${i === steps.length - 1 ? (st.final ? "Ho capito!" : "Gioca!") : "Avanti"}</button></div></div>`;
+  const tip = T.querySelector(".tip"), th = tip.offsetHeight || 150;
+  const above = st.pos === "above" || r.bottom + th + 24 > innerHeight;
+  tip.style.top = (above ? Math.max(12, r.top - pad - th - 14) : Math.min(innerHeight - th - 12, r.bottom + pad + 14)) + "px";
+  T.querySelector("#tNext").onclick = () => coach(T, steps, i + 1, end);
+  const sk = T.querySelector("#tSkip"); if (sk) sk.onclick = end;
+}
+/* dopo il primo tentativo della prima partita: come leggere la riga */
+function tourAfterGuess() {
+  if (!S.tourGuess || !document.querySelector(".guesses .g")) return;
+  S.tourGuess = false; save();
+  const T = document.createElement("div"); T.className = "tour"; document.body.appendChild(T);
+  const ok = DG && DG.won;
+  coach(T, [{sel:".guesses .g:last-child", final:true, t:ok ? "🎉 Al primo colpo!" : "📏 Come leggere un tentativo", p:ok ? "Incredibile! Domani prova a rifarlo." : "Vedi quanti <b>km</b> mancano, la <b>direzione</b> ↗️ in cui cercare e quanto sei <b>vicino</b> in %: più è verde, più sei vicino. Il tuo comune è da quella parte!"}], 0, () => { T.remove(); setTimeout(() => $("#q") && $("#q").focus(), 100); });
+}
+
 /* ===== navigazione ===== */
 function go(v) {
   VIEW = v;
@@ -1546,7 +1784,8 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b
   catch(e) { $("#view").innerHTML = `<p class="muted" style="padding:60px 0">Non riesco a caricare i dati. Ricarica la pagina.</p>`; return; }
   renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline();
   handleLinks();
-  if (!S.seenHelp) { S.seenHelp = true; save(); helpModal(); } else checkStreakSave();
+  const hasLink = /[?&][sg]=/.test(location.search);
+  if (!S.seenHelp && !hasLink) startTour(); else if (S.seenHelp) checkStreakSave();
   sendPendingResult();
 })();
 </script>

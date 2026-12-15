@@ -11,6 +11,12 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 - `manifest.json`, `icon*.png`, `icon.svg` — per installarlo sul telefono come app ("Aggiungi a schermata Home")
 - `sw.js` — service worker: salva app e dati sul telefono per giocare offline e manda il promemoria giornaliero
 
+## Album delle figurine e guida
+
+- **Album**: una figurina per ognuna delle 110 province, numerata e ordinata per regione. Si colora dal basso verso l'alto in base alla percentuale di comuni scoperti; al 100% diventa d'oro. Tappe al 25/50/75% (+1 🧭 ciascuna) e al 100% (+3 🧭).
+- Toccando una figurina si apre la **scheda della provincia** (mappa con i comuni scoperti, avanzamento, elenco, "Allenati qui"); da lì la **scheda del comune** (sagoma, abitanti, zona, altitudine, distanza da casa, posizione, quando e come l'hai scoperto). "🔎 I miei comuni" cerca tra tutti i comuni scoperti. Resta disponibile anche la vista 🗺️ Mappa.
+- **Guida iniziale**: al primo avvio un benvenuto e 5 passi illuminati sulla schermata di gioco, più un passo dopo il primo tentativo. Si può rivedere dal pulsante "?".
+
 ## Offline e promemoria
 - **Offline:** alla prima apertura con internet il gioco salva in background tutti i comuni (circa 7 MB, salta se il telefono è in modalità risparmio dati). Poi funziona senza rete; serve internet solo per la mappa satellitare del jolly.
 - **Aggiornamenti:** la pagina si scarica sempre dalla rete se disponibile, quindi le modifiche arrivano subito. Se cambi i file in `shapes/` o `prov/`, cambia `DATA` in `sw.js` (es. `data-v2`) per far riscaricare i dati.

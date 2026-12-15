@@ -1,5 +1,5 @@
 /* Campanile — service worker: gioco offline + promemoria giornaliero */
-const VER = "campanile-2026-12-14b";
+const VER = "campanile-2026-12-15a";
 const APP = "app-" + VER;          // pagina, icone, librerie
 const DATA = "data-v1";            // comuni, sagome, province (cambiano di rado)
 const STATE = "campanile-state";   // stato per il promemoria, scritto dalla pagina
