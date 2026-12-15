@@ -450,7 +450,7 @@ const arrowOf = deg => ARR[Math.round(deg / 45) % 8];
 const proxCol = p => p >= 95 ? "#3ddc84" : p >= 80 ? "#a6e05a" : p >= 60 ? "#ffc84a" : p >= 35 ? "#ff9a5a" : "#ff6b6b";
 const prox = km => Math.max(0, Math.round(100 - km / 1100 * 100));
 const fmtPop = p => p >= 1e6 ? (p/1e6).toFixed(1).replace(".", ",") + " mln" : p >= 1e4 ? Math.round(p/1e3) + " mila" : p.toLocaleString("it-IT");
-function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+function toast(m) { if (document.querySelector(".tour")) return setTimeout(() => toast(m), 1000); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 
 /* ===== salvataggio ===== */
 const KEY = "campanile-v1";
@@ -1796,7 +1796,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b
 (async function boot() {
   try { await loadData(); }
   catch(e) { $("#view").innerHTML = `<p class="muted" style="padding:60px 0">Non riesco a caricare i dati. Ricarica la pagina.</p>`; return; }
-  renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline();
+  renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline(); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
   handleLinks();
   const hasLink = /[?&][sg]=/.test(location.search);
   if (!S.seenHelp && !hasLink) startTour(); else if (S.seenHelp) checkStreakSave();
