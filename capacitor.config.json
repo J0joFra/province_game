@@ -1,0 +1,18 @@
+{
+  "appId": "app.campanile.gioco",
+  "appName": "Campanile",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0e1f2e"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_campanile",
+      "iconColor": "#ff7a3d"
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

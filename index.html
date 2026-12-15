@@ -1062,11 +1062,12 @@ async function shareCard() {
   }
   // piè di pagina
   x.fillStyle = "#6f8aa1"; x.font = `500 32px ${F}`; x.textAlign = "center";
-  x.fillText(`${location.host || "campanile"} · indovina il comune di oggi`, W / 2, H - 50);
+  x.fillText(`${siteHost() || "campanile"} · indovina il comune di oggi`, W / 2, H - 50);
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 async function share() {
   const txt = shareText();
+  if (NATIVE) { let blob = null; try { blob = await shareCard(); } catch (e) {} return shareAny({text:txt, url:SITE, blob, name:`campanile-${DAYN}.png`}); }
   try {
     const blob = await shareCard();
     const file = blob && new File([blob], `campanile-${DAYN}.png`, {type:"image/png"});
@@ -1426,11 +1427,76 @@ function modal(html, onReady) {
   onReady && onReady(m);
   return m;
 }
-window.onThemeChange = () => { if (VIEW === "album") renderAlbum(); if (typeof syncReminder === "function") syncReminder(); };
+window.onThemeChange = () => { setBars(); if (VIEW === "album") renderAlbum(); if (typeof syncReminder === "function") syncReminder(); };
 /* ===== impostazioni: tema, promemoria, offline ===== */
 const getTheme = () => { try { return localStorage.getItem("campanile-theme") || "auto"; } catch (e) { return "auto"; } };
 if (!S.rem) S.rem = {on:false, hour:9};
-const hasSW = "serviceWorker" in navigator;
+/* ===== APP ANDROID (Capacitor): stesse pagine, ma con notifiche, condivisione e tasto indietro nativi ===== */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const CP = NATIVE ? window.Capacitor.Plugins : {};
+const SITE = "https://j0jofra.github.io/province_game/";   // indirizzo pubblico: i link condivisi dall'app portano qui
+const siteHost = () => (NATIVE ? SITE : location.href).replace(/^https?:\/\//, "").split("?")[0].split("#")[0].replace(/index\.html$/, "").replace(/\/$/, "");
+async function blobB64(blob) { const r = new FileReader(); return new Promise(res => { r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(blob); }); }
+/* condivisione: menu di Android nell'app, Web Share nel browser, altrimenti copia */
+async function shareAny({text, url, blob, name, title}) {
+  if (NATIVE && CP.Share) {
+    try {
+      const o = {title:title || "Campanile", text:url ? text + " " + url : text, dialogTitle:"Condividi"};
+      if (blob && CP.Filesystem) { const w = await CP.Filesystem.writeFile({path:name || "campanile.png", data:await blobB64(blob), directory:"CACHE"}); o.files = [w.uri]; }
+      await CP.Share.share(o); return true;
+    } catch (e) { if (/cancel/i.test(String(e && e.message))) return true; }
+  }
+  try {
+    const file = blob && new File([blob], name || "campanile.png", {type:"image/png"});
+    if (file && navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:url ? text + " " + url : text}); return true; }
+    if (navigator.share) { await navigator.share({title, text, url}); return true; }
+  } catch (e) { if (e && e.name === "AbortError") return true; }
+  try { await navigator.clipboard.writeText(url ? text + " " + url : text); toast("Copiato: incollalo su WhatsApp!"); return true; } catch (e) { toast(url || text); return false; }
+}
+/* promemoria nell'app: notifiche locali programmate sul telefono per i prossimi 14 giorni (niente server) */
+const LN_IDS = Array.from({length:14}, (_, i) => 100 + i);
+function nativeText(d, n) {
+  const nick = S.rem.nick ? S.rem.nick + ", " : "", y = S.days[n - 1];
+  if (d <= 1 && S.streak > 1 && S.lastWin === n - 1) return [`🔥 ${nick}serie di ${S.streak} giorni!`, `Non perderla: il comune N° ${n} ti aspetta.`];
+  if (d <= 1 && y && y.done) return y.won ? [`🔔 ${nick}nuovo comune!`, `Ieri era ${IDX[dailyId(n - 1)].n}, in ${y.g.length}/${MAXT}. Riesci a fare meglio?`] : [`🔔 ${nick}rivincita?`, `Ieri era ${IDX[dailyId(n - 1)].n}. Oggi c'è il comune N° ${n}.`];
+  const T = [["🔔 Il comune del giorno è pronto", `N° ${n}: lo riconosci dalla sagoma?`], [`🗺️ ${nick}dove siamo oggi?`, `Il comune N° ${n} ti aspetta. 6 tentativi.`],
+    ["🔔 Campanile", `Nuova sagoma, nuovo comune (N° ${n}). ${levelOf(S.xp).name}, tocca a te!`], [`🧭 ${nick}è ora di Campanile`, `Indovina il comune N° ${n} e allunga la serie.`]];
+  return T[n % T.length];
+}
+async function scheduleNative() {
+  const LN = CP.LocalNotifications; if (!LN) return;
+  try { await LN.cancel({notifications:LN_IDS.map(id => ({id}))}); } catch (e) {}
+  if (!S.rem.on) return;
+  const n0 = todayKey(), done = S.days[n0] && S.days[n0].done, list = [];
+  for (let d = 0; d < 14; d++) {
+    const at = new Date(); at.setDate(at.getDate() + d); at.setHours(S.rem.hour, 0, 0, 0);
+    if (at <= new Date() || (d === 0 && done)) continue;
+    const [title, body] = nativeText(d, n0 + d);
+    list.push({id:LN_IDS[d], title, body, schedule:{at, allowWhileIdle:true}, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d", extra:{open:"oggi"}});
+  }
+  try { if (list.length) await LN.schedule({notifications:list}); } catch (e) {}
+}
+async function nativePerm(ask) {
+  const LN = CP.LocalNotifications; if (!LN) return false;
+  try { let p = await LN.checkPermissions(); if (p.display !== "granted" && ask) p = await LN.requestPermissions(); return p.display === "granted"; } catch (e) { return false; }
+}
+function initNative() {
+  if (!NATIVE) return;
+  document.documentElement.classList.add("native");
+  if (CP.App) CP.App.addListener("backButton", () => {
+    const ms = document.querySelectorAll(".modal, .mapm"); if (ms.length) return ms[ms.length - 1].remove();
+    const t = document.querySelector(".tour"); if (t) return t.remove();
+    if (VIEW !== "oggi" || ARCH) { if (ARCH) loadDaily(); return go("oggi"); }
+    CP.App.minimizeApp ? CP.App.minimizeApp() : CP.App.exitApp();
+  });
+  if (CP.App) CP.App.addListener("appStateChange", st => { if (st.isActive && DG && !ARCH && DAYN !== todayKey()) { loadDaily(); if (VIEW === "oggi") renderOggi(); } if (!st.isActive) backupNow(); });
+  if (CP.LocalNotifications) CP.LocalNotifications.addListener("localNotificationActionPerformed", () => { document.querySelectorAll(".modal").forEach(m => m.remove()); if (ARCH) loadDaily(); go("oggi"); });
+  setBars();
+  S.offline = true; save();   // nell'app tutti i comuni sono già dentro
+  scheduleNative();
+}
+function setBars() { if (NATIVE && CP.SystemBars) try { CP.SystemBars.setStyle({style:document.documentElement.dataset.theme === "light" ? "LIGHT" : "DARK"}); } catch (e) {} }
+const hasSW = "serviceWorker" in navigator && !NATIVE;
 async function swReg() { return hasSW ? navigator.serviceWorker.ready : null; }
 const PUSH_FN = "https://noleeodnpfautgbhpmdv.supabase.co/functions/v1/campanile-push";
 const VAPID_PUB = "BMO-NjYyQVqSJ1ulpXWV2M5mSrOo-8dWThEQBY0nip0v9rCfaq3RmaRdnrLiJldsoMl3lRtlrFNc8TqxQEi-SJI";
@@ -1451,6 +1517,7 @@ async function syncReminder() {
         light:document.documentElement.dataset.theme === "light", level:levelOf(S.xp).name, last})));
     } catch (e) {}
   }
+  if (NATIVE) return scheduleNative();
   if (!S.rem.on || !canPush() || !navigator.onLine) return;
   const key = [S.rem.hour, TZ, done].join("|");
   if (S.rem.synced === key) return;
@@ -1463,11 +1530,16 @@ async function syncReminder() {
 }
 async function reminderStatus() {
   if (!S.rem.on) return "off";
+  if (NATIVE) return (await nativePerm(false)) ? "ok" : "noperm";
   if (!canPush()) return "nopush";
   if (Notification.permission !== "granted") return "noperm";
   return (await getSub()) ? "ok" : "nosub";
 }
 async function enableReminder() {
+  if (NATIVE) {
+    if (!(await nativePerm(true))) { toast("Notifiche non consentite: attivale nelle impostazioni di Android"); return false; }
+    S.rem.on = true; save(); await scheduleNative(); return true;
+  }
   if (!canPush()) { toast("Questo browser non supporta le notifiche push: usa il calendario"); return false; }
   const perm = await Notification.requestPermission();
   if (perm !== "granted") { toast("Notifiche non consentite: puoi usare il calendario"); return false; }
@@ -1487,10 +1559,17 @@ async function enableReminder() {
   }
 }
 async function disableReminder() {
+  if (NATIVE) { S.rem.on = false; save(); return scheduleNative(); }
   S.rem.on = false; save(); await syncReminder();
   try { const sub = await getSub(); if (sub) { await pushApi({a:"unsub", endpoint:sub.endpoint}).catch(() => {}); await sub.unsubscribe(); } } catch (e) {}
 }
 async function previewNotification() {
+  if (NATIVE) {
+    if (!(await nativePerm(true))) return toast("Notifiche non consentite: attivale nelle impostazioni di Android");
+    const n = todayKey(), [title, body] = nativeText(0, n);
+    try { await CP.LocalNotifications.schedule({notifications:[{id:99, title, body, schedule:{at:new Date(Date.now() + 1500)}, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d"}]}); } catch (e) {}
+    return;
+  }
   if (!canPush() || Notification.permission !== "granted") { if (!(await enableReminder())) return; return; }
   await syncReminder();
   const reg = await swReg(); if (reg && reg.active) reg.active.postMessage({type:"preview", n:todayKey(), kind:"daily"});
@@ -1500,7 +1579,7 @@ function calDates() {
   const f = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + "0000";
   return [f(t), f(new Date(+t + 5 * 60e3))];
 }
-const APP_URL = () => location.href.split("#")[0].split("?")[0];
+const APP_URL = () => NATIVE ? SITE : location.href.split("#")[0].split("?")[0];
 function googleCalUrl() {
   const [a, b] = calDates();
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("🔔 Campanile — il comune del giorno") +
@@ -1527,7 +1606,8 @@ async function settingsModal() {
     nopush:"Questo browser non supporta le notifiche push: usa il calendario qui sotto.",
     nosub:"Iscrizione persa: tocca <b>Disattiva</b> e poi di nuovo <b>Attiva</b>.",
     ok:"✓ <b>Attive.</b> Arrivano all'ora scelta, solo se non hai ancora giocato. Dalla notifica puoi anche rimandare di 2 ore.",
-  }[rs];
+  }[rs] + "";
+  const remMsg2 = NATIVE ? {off:"Spento.", noperm:"Le notifiche sono bloccate: consentile in Impostazioni di Android → App → Campanile → Notifiche.", ok:"✓ <b>Attive.</b> Arrivano all'ora scelta, solo se non hai ancora giocato."}[rs] : remMsg;
   let off = "";
   if (!hasSW) off = "Questo browser non permette il gioco offline.";
   else if (S.offline) off = "✓ <b>Pronto offline:</b> tutti i comuni sono salvati sul telefono. Senza internet manca solo la mappa satellitare del jolly.";
@@ -1537,22 +1617,22 @@ async function settingsModal() {
     <div class="set"><h3>🎨 Tema</h3><div class="seg" id="sTheme">${[["auto","Automatico"],["light","☀️ Chiaro"],["dark","🌙 Scuro"]].map(([k, l]) => `<button data-t="${k}" class="${th === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div class="set"><h3>🔔 Promemoria giornaliero</h3>
       <div class="row" style="align-items:center"><button class="btn ${S.rem.on ? "ghost" : "act"} sm" id="sRem">${S.rem.on ? "Disattiva" : "Attiva"}</button><select id="sHour" aria-label="Ora del promemoria" style="flex:none">${hours}</select></div>
-      <p>${remMsg}</p>
+      <p>${remMsg2}</p>
       <div class="pers">
         <label>Come ti chiamo nella notifica?<input id="sNick" maxlength="20" placeholder="Il tuo nome (facoltativo)" value="${esc(S.rem.nick || "")}" autocomplete="given-name"></label>
         <label class="tg"><input type="checkbox" id="sSil" ${S.rem.sil !== false ? "checked" : ""}> Mostra la sagoma del giorno nella notifica</label>
         <button class="btn gold sm full" id="sPrev">👀 Prova la notifica</button>
       </div>
-      <div class="row" style="margin-top:10px"><a class="btn ghost sm" id="sGcal" target="_blank" rel="noopener" href="${googleCalUrl()}">📅 Calendar</a><button class="btn ghost sm" id="sIcs">📥 File .ics</button></div></div>
+      <div class="row" style="margin-top:10px;${NATIVE ? "display:none" : ""}"><a class="btn ghost sm" id="sGcal" target="_blank" rel="noopener" href="${googleCalUrl()}">📅 Calendar</a><button class="btn ghost sm" id="sIcs">📥 File .ics</button></div></div>
     <div class="set"><h3>🔊 Suoni e vibrazione</h3><div class="pers" style="margin:0;padding:0;border:0">
       <label class="tg"><input type="checkbox" id="sSnd" ${(S.fx || {}).snd !== false ? "checked" : ""}> Suoni (rintocco di campana quando indovini)</label>
       <label class="tg"><input type="checkbox" id="sVib" ${(S.fx || {}).vib !== false ? "checked" : ""}> Vibrazione</label></div></div>
-    <div class="set"><h3>📶 Gioco offline</h3><p style="margin-top:0">${off}</p></div>
+    ${NATIVE ? "" : `<div class="set"><h3>📶 Gioco offline</h3><p style="margin-top:0">${off}</p></div>`}
     <div class="set"><h3>💾 Salvataggio</h3>${S.bk ? `<p style="margin-top:0">Il tuo codice: <b class="bkc" id="sBkC">${fmtBk(S.bk)}</b><br>Si aggiorna da solo quando giochi. Conservalo: con questo codice ritrovi album, serie e bussole su un altro telefono.</p>
       <div class="row"><button class="btn ghost sm" id="sBkCopy">📋 Copia</button><button class="btn ghost sm" id="sBkNow">🔄 Salva ora</button></div>` : `<p style="margin-top:0">Crea un codice per ritrovare album, serie e bussole se cambi telefono o reinstalli l'app.</p><button class="btn act sm full" id="sBkNow">💾 Crea il mio codice</button>`}
       <button class="btn ghost sm full" id="sBkLoad" style="margin-top:8px">📲 Ho un codice: recupera i dati</button></div>
     <div class="set"><h3>🔒 Privacy</h3><p style="margin-top:0">Sul server ci sono solo un codice anonimo del telefono, il nome e la provincia che scegli per le classifiche, i risultati e l'eventuale iscrizione alle notifiche.</p>
-      <div class="row"><a class="btn ghost sm" href="privacy.html" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
+      <div class="row"><a class="btn ghost sm" href="${NATIVE ? SITE + "privacy.html" : "privacy.html"}" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
   m.querySelector("#sRem").onclick = async () => { if (S.rem.on) await disableReminder(); else await enableReminder(); m.remove(); settingsModal(); };
   m.querySelector("#sHour").onchange = e => { S.rem.hour = +e.target.value; save(); syncReminder(); m.querySelector("#sGcal").href = googleCalUrl(); };
@@ -1718,6 +1798,7 @@ function nameModal(then, why) {
 }
 const needName = (then, why) => myName() ? then() : nameModal(then, why);
 async function shareLink(url, text, title) {
+  if (NATIVE) return shareAny({text, url, title});
   try { if (navigator.share) { await navigator.share({title, text, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text + " " + url); toast("Link copiato: incollalo su WhatsApp!"); } catch (e) { toast(url); }
 }
@@ -2011,11 +2092,12 @@ async function albumCard() {
     x.fillStyle = regCol(r); rrect(x, X, 1090, Math.max(36, 310 * Math.min(1, p)), 70, 18); x.globalAlpha = .55; x.fill(); x.globalAlpha = 1;
     x.fillStyle = "#fff"; x.font = `600 27px ${F}`; x.fillText(r.length > 15 ? r.slice(0, 14) + "…" : r, X + 18, 1135);
     x.textAlign = "right"; x.fillText((p < .01 ? "<1" : Math.floor(p * 100)) + "%", X + 292, 1135); x.textAlign = "left"; });
-  x.fillStyle = "#ff7a3d"; x.font = `600 32px ${F}`; x.textAlign = "center"; x.fillText("Riesci a fare meglio? " + location.host + location.pathname.replace(/index\.html$/, ""), W / 2, 1270);
+  x.fillStyle = "#ff7a3d"; x.font = `600 32px ${F}`; x.textAlign = "center"; x.fillText("Riesci a fare meglio? " + siteHost(), W / 2, 1270);
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 async function shareAlbum() {
-  const txt = `🃏 Il mio album di Campanile: ${S.found.length} comuni scoperti, ${new Set(S.found.map(id => IDX[id] && IDX[id].s)).size}/110 province. Riesci a fare meglio? ${location.origin + location.pathname}`;
+  const txt = `🃏 Il mio album di Campanile: ${S.found.length} comuni scoperti, ${new Set(S.found.map(id => IDX[id] && IDX[id].s)).size}/110 province. Riesci a fare meglio? ${APP_URL()}`;
+  if (NATIVE) { let blob = null; try { blob = await albumCard(); } catch (e) {} return shareAny({text:txt, blob, name:"campanile-album.png"}); }
   try {
     const blob = await albumCard(), file = new File([blob], "campanile-album.png", {type:"image/png"});
     if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:txt}); return; }
@@ -2078,7 +2160,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b
 (async function boot() {
   try { await loadData(); }
   catch(e) { $("#view").innerHTML = `<p class="muted" style="padding:60px 0">Non riesco a caricare i dati. Ricarica la pagina.</p>`; return; }
-  renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline(); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
+  renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline(); initNative(); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
   handleLinks();
   const hasLink = /[?&][sg]=/.test(location.search);
   if (!S.seenHelp && !hasLink) startTour(); else if (S.seenHelp) checkStreakSave();

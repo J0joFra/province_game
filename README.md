@@ -21,6 +21,15 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 - **📤 Condividi album**: immagine 1080×1350 con l'Italia colorata provincia per provincia e i numeri della collezione.
 - **Guida iniziale**: al primo avvio un benvenuto e 5 passi illuminati sulla schermata di gioco, più un passo dopo il primo tentativo. Si può rivedere dal pulsante "?".
 
+## App Android (Capacitor)
+
+L'app per Android contiene tutti i file del gioco (funziona offline senza service worker) e usa funzioni native:
+promemoria con **notifiche locali** programmate sul telefono (14 giorni avanti, niente server), **condivisione** con il menu di Android (immagine + testo), **tasto indietro**, barre di sistema in tinta col tema. I link condivisi dall'app puntano al sito (`SITE` in `index.html`).
+
+- `npm run sync` copia i file in `www/` e aggiorna il progetto `android/`.
+- La compilazione la fa GitHub: **Actions → App Android**. Ogni push su `main` produce l'APK di prova da installare sul telefono; con i segreti della chiave di firma produce anche l'AAB per Google Play. Dettagli in [PLAY_STORE.md](PLAY_STORE.md).
+- Per lavorarci in locale: Node 24, JDK 21, Android Studio → `npm ci && npm run sync && npx cap open android`.
+
 ## Salvataggio, privacy e cancellazione
 
 - **💾 Codice di salvataggio** (Impostazioni): copia di tutti i dati di gioco sul server (`campanile_backups`), con un codice di 10 caratteri (es. `ABCDE-FGHJK`). Si aggiorna da solo dopo il comune del giorno e quando chiudi l'app. Dal benvenuto o dalle Impostazioni si recupera su un altro telefono.

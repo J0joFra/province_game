@@ -1,0 +1,23 @@
+{
+  "name": "campanile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campanile — il comune del giorno (sito e app Android con Capacitor)",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "sync": "npm run www && npx cap sync android",
+    "assets": "npx capacitor-assets generate --android --iconBackgroundColor '#c4532d' --iconBackgroundColorDark '#c4532d' --splashBackgroundColor '#0e1f2e' --splashBackgroundColorDark '#0e1f2e'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

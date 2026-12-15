@@ -1,0 +1,66 @@
+# Costruisce l'app Android di Campanile.
+# - Ogni push su main: APK di prova (debug), da scaricare in Actions → questa esecuzione → Artifacts.
+# - Se ci sono i segreti della chiave di firma: anche l'AAB firmato per Google Play.
+name: App Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "privacy.html", "comuni.json", "italia.json", "shapes/**", "prov/**", "android/**", "capacitor.config.json", "package.json", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.CAMPANILE_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: File del gioco nell'app
+        run: |
+          npm ci
+          npm run sync
+
+      - name: APK di prova
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campanile-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: AAB firmato per Google Play
+        if: env.HAS_KEY == 'true'
+        working-directory: android
+        env:
+          KS: ${{ secrets.CAMPANILE_KEYSTORE_BASE64 }}
+          VERSION_CODE: ${{ github.run_number }}
+          CAMPANILE_KEYSTORE_PASSWORD: ${{ secrets.CAMPANILE_KEYSTORE_PASSWORD }}
+          CAMPANILE_KEY_ALIAS: ${{ secrets.CAMPANILE_KEY_ALIAS }}
+          CAMPANILE_KEY_PASSWORD: ${{ secrets.CAMPANILE_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/campanile.keystore"
+          export CAMPANILE_KEYSTORE="$RUNNER_TEMP/campanile.keystore"
+          ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          name: campanile-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
