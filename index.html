@@ -101,6 +101,12 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;-webkit-o
 .g .pc{font:600 14px var(--disp);color:#0e1f2e}
 .g.win>div{background:var(--okbg)}
 .g.new>div{animation:pop .4s}
+.lastg{display:none;flex-direction:column;gap:4px;margin-bottom:7px}
+.lastg .g>div{background:var(--s2);height:30px;font-size:13.5px}
+.lastg .g.best{opacity:.8}
+html.kbd .lastg{display:flex}
+html.kbd .play .shape{min-height:84px}
+html.kbd .play .guesses,html.kbd .tabs{display:none}
 /* barra in basso */
 .dock{background:var(--s1);border-top:1px solid var(--line);padding:8px 12px 10px;border-radius:20px 20px 0 0}
 .dinfo{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-bottom:7px;min-height:16px}
@@ -408,6 +414,8 @@ html[data-theme=light] .shape.hard path{fill:#7c8b99;stroke:#4a5866}
 .mapm .top .f{flex:1;font-size:13.5px;line-height:1.35;color:var(--ink2)}
 .mapm .top .f b{color:var(--ink)}
 .mapm .top .f b.r{color:var(--act)}
+.mapm .top .f b.y{color:#e6b800}
+html:not([data-theme=light]) .mapm .top .f b.y{color:#ffd60a}
 .mapm .lst{background:var(--s1);border-bottom:1px solid var(--line);padding:4px 14px 10px;max-height:30vh;overflow:auto}
 .mapm .lst .h{font-size:12.5px;color:var(--ink2);margin-bottom:7px}
 .mapm .lst .h b{color:var(--ink)}
@@ -418,6 +426,8 @@ html[data-theme=light] .shape.hard path{fill:#7c8b99;stroke:#4a5866}
 .leaflet-container{font:inherit;background:var(--bg)}
 .tt{background:#0e1f2ee6;border:0;border-radius:8px;padding:3px 8px;font-weight:600;color:var(--gold);box-shadow:0 2px 6px #0006}
 .tt.last{color:var(--act2);font-size:14px}
+.tt.win{color:#0e1f2e;background:#ffd60a;font-size:14px}
+.tag.mapb{color:var(--sea);font-weight:600;border:1px solid var(--line);cursor:pointer}
 .tt::before{display:none}
 .leaflet-control-layers{border-radius:12px!important;font-size:13px}
 </style>
@@ -651,15 +661,21 @@ function hintsHtml(G) {
 }
 function guessRows(G, fresh) {
   if (!G.guesses.length) return "";
-  const t = IDX[G.id]; let h = `<div class="guesses">`;
-  G.guesses.forEach((gid, i) => {
-    const g = IDX[gid], win = gid === G.id, km = dist(g, t);
-    h += `<div class="g ${win ? "win" : ""} ${fresh && i === G.guesses.length - 1 ? "new" : ""}"><div><span class="nm">${esc(g.n)} <small>${g.s}</small></span></div>
+  return `<div class="guesses">` + G.guesses.map((gid, i) => gRow(G, gid, fresh && i === G.guesses.length - 1 ? "new" : "")).join("") + `</div>`;
+}
+function gRow(G, gid, cls, pre) {
+  const t = IDX[G.id], g = IDX[gid], win = gid === G.id, km = dist(g, t);
+  return `<div class="g ${win ? "win" : ""} ${cls || ""}"><div><span class="nm">${pre || ""}${esc(g.n)} <small>${g.s}</small></span></div>
       <div class="km">${win ? "🎉" : km < 10 ? km.toFixed(1) + " km" : Math.round(km) + " km"}</div>
       <div class="ar">${win ? "📍" : arrowOf(bearing(g, t))}</div>
       <div class="pc" style="background:${proxCol(win ? 100 : prox(km))}">${win ? "100%" : prox(km) + "%"}</div></div>`;
-  });
-  return h + `</div>`;
+}
+/* con la tastiera aperta i tentativi restano nascosti: nella barra mostro l'ultimo (e il più vicino), proprio sopra il campo */
+function lastHtml(G) {
+  if (!G.guesses.length) return "";
+  const t = IDX[G.id], last = G.guesses[G.guesses.length - 1];
+  const best = G.guesses.reduce((a, b) => dist(IDX[b], t) < dist(IDX[a], t) ? b : a);
+  return `<div class="lastg">${gRow(G, last, G._fresh ? "new" : "")}${best !== last ? gRow(G, best, "best", "🏅 ") : ""}</div>`;
 }
 async function shapeHtml(G, label, extra) {
   const sh = await getShape(G.id);
@@ -696,7 +712,7 @@ function dockPlay(G) {
   const pl = provLock(G), left = maxOf(G) - G.guesses.length;
   const info = pl ? `🔎 Solo comuni della provincia di <b>${esc(PROV[pl].n)}</b>` : `<b>${left}</b> ${left === 1 ? "tentativo rimasto" : "tentativi rimasti"}`;
   return `<div class="dinfo"><span class="f">${info}</span>${dotsHtml(G)}</div>
-    <div class="inp" id="inpBox"><input id="q" placeholder="${pl ? "Comune in provincia di " + esc(PROV[pl].n) + "…" : "Nome del comune"}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">${jollyBtn(G)}<button class="btn act" id="go">Indovina</button><div class="sug hide" id="sug"></div></div>`;
+    ${lastHtml(G)}<div class="inp" id="inpBox"><input id="q" placeholder="${pl ? "Comune in provincia di " + esc(PROV[pl].n) + "…" : "Nome del comune"}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">${jollyBtn(G)}<button class="btn act" id="go">Indovina</button><div class="sug hide" id="sug"></div></div>`;
 }
 function search(q, G) {
   q = norm(q); if (q.length < 2) return [];
@@ -803,8 +819,9 @@ async function revealHtml(G, hideFacts) {
   const tgt = P.c.find(x => x.id === c.id);
   const ttl0 = G.won ? ["Bravo!", "Al primo colpo! 🤯", "Ottimo!", "Bene!", "Ce l'hai fatta!", "Per un pelo!", "Salvato all'ultimo!"][G.guesses.length] || "Bravo!" : "Peccato, era…";
   const ttl = ttl0 + (G.hard ? " · 🔥 Esperto" : "");
+  REVG = G;
   return `<div class="card reveal"><div><div class="st ${G.won ? "w" : "l"}">${ttl}</div><h2>${esc(c.n)}</h2><div class="sub">${esc(PROV[c.s].n)} · ${esc(PROV[c.s].reg)}</div>
-    <div class="tags">${hideFacts ? `<span class="tag" style="color:var(--ink3)">🔒 abitanti e altitudine dopo il bonus</span>` : `<span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>`}${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}</div>${G.mode === "daily" ? `<div class="gstat" id="gstat"></div>` : ""}</div>
+    <div class="tags">${hideFacts ? `<span class="tag" style="color:var(--ink3)">🔒 abitanti e altitudine dopo il bonus</span>` : `<span class="tag">👥 ${fmtPop(c.p)}</span><span class="tag">${ZI[c.z]} ${ZN[c.z]}</span><span class="tag">⛰️ ${c.e} m</span>`}${S.home && G.mode === "daily" ? `<span class="tag">🏡 ${Math.round(dist(IDX[S.home], c))} km</span>` : ""}<button class="tag mapb" data-resmap>🛰️ Vedi sulla mappa</button></div>${G.mode === "daily" ? `<div class="gstat" id="gstat"></div>` : ""}</div>
     <svg class="pmap" viewBox="${-10} ${-10} ${P.w + 20} ${P.h + 20}">${paths}${tgt ? `<circle cx="${tgt.x}" cy="${tgt.y}" r="${P.w/70}" fill="#fff" stroke="#2b0f00" stroke-width="${P.w/300}"/>` : ""}</svg></div>`;
 }
 
@@ -901,7 +918,7 @@ async function renderOggi(fresh) {
     applyGuess(DG, id);
     if (DG.done) finishDaily();
     saveDaily(); await renderOggi(true);
-    if (DG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
+    if (DG.done) $("#view").scrollTop = 0; else { $("#q") && $("#q").focus(); kbdUpdate(); }
     if (S.tourGuess && !DG.done) setTimeout(tourAfterGuess, 450); else if (S.tourGuess && DG.won) setTimeout(tourAfterGuess, 2600);
   });
   const bb = $("#bBonus"); if (bb) bb.onclick = async () => { DB = makeBonus(DG); await addNeighborQ(DB); saveDaily(); renderOggi(); };
@@ -1141,7 +1158,7 @@ async function renderAllena(fresh) {
       } else TStreak = 0;
     }
     await renderAllena(true);
-    if (TG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
+    if (TG.done) $("#view").scrollTop = 0; else { $("#q") && $("#q").focus(); kbdUpdate(); }
   });
   bindJolly(TG, () => renderAllena());
   bindHints(TG, () => renderAllena());
@@ -1371,6 +1388,36 @@ function shapeToLatLngs(sh) {
   }
   return rings;
 }
+/* fine partita: il comune giusto in giallo sulla mappa satellitare, con i tentativi */
+let REVG = null;
+document.addEventListener("click", e => { if (e.target.closest("[data-resmap]") && REVG) openResultMap(REVG); });
+async function openResultMap(G) {
+  if (!navigator.onLine || !window.L) return toast("🛰️ La mappa satellitare ha bisogno di internet");
+  const tgt = IDX[G.id], gs = G.guesses.filter(id => id !== G.id).map(id => IDX[id]);
+  const m = document.createElement("div"); m.className = "mapm";
+  m.innerHTML = `<div class="top"><div class="f"><b>📍 ${esc(tgt.n)}</b> è in <b class="y">giallo</b>${gs.length ? `<br>In arancione i tuoi tentativi, con la distanza` : ""}</div><button class="btn" data-x>Chiudi</button></div>
+    <div class="sv"><div id="lmap" style="position:absolute;inset:0"></div></div>`;
+  document.body.appendChild(m);
+  const map = L.map("lmap", {zoomControl:true, attributionControl:true, zoomSnap:.25}).setView([tgt.lat, tgt.lon], 11); m._map = map;
+  m.querySelector("[data-x]").onclick = () => { map.remove(); m.remove(); };
+  satLayer().addTo(map);
+  const files = {};
+  await Promise.all([...new Set([tgt, ...gs].map(c => c.s))].map(async s => files[s] = await shapeFile(s)));
+  const poly = (c, st) => { const sh = files[c.s] && files[c.s][c.id]; return sh && sh.length >= 7 ? L.polygon(shapeToLatLngs(sh), st).addTo(map) : L.circleMarker([c.lat, c.lon], Object.assign({radius:8}, st)).addTo(map); };
+  const pts = [];   // i tentativi oltre 150 km restano fuori dall'inquadratura: si vede la linea che parte verso di loro
+  for (const c of gs) {
+    const km = dist(c, tgt);
+    L.polyline([[c.lat, c.lon], [tgt.lat, tgt.lon]], {color:"#ff7a3d", weight:2, dashArray:"6 6", opacity:.9, interactive:false}).addTo(map);
+    const gp = poly(c, {color:"#ff7a3d", weight:2.5, fillColor:"#ff7a3d", fillOpacity:.18}); if (km <= 150 && gp.getBounds) pts.push(gp.getBounds());
+    gp.bindTooltip(esc(c.n) + " · " + (km < 10 ? km.toFixed(1) : Math.round(km)) + " km", {permanent:true, direction:"center", className:"tt"});
+  }
+  const tp = poly(tgt, {color:"#ffd60a", weight:3.5, fillColor:"#ffd60a", fillOpacity:.45});
+  tp.bindTooltip(esc(tgt.n), {permanent:true, direction:"top", offset:[0, -10], className:"tt win"}); tp.bringToFront();
+  L.circleMarker([tgt.lat, tgt.lon], {radius:6, color:"#3a2a00", weight:2, fillColor:"#ffd60a", fillOpacity:1, interactive:false}).addTo(map);
+  const b = L.latLngBounds([[tgt.lat, tgt.lon]]); if (tp.getBounds) b.extend(tp.getBounds()); pts.forEach(x => b.extend(x));
+  map.invalidateSize(); map.fitBounds(b, {padding:[95, 60], maxZoom:12});
+  setTimeout(() => { map.invalidateSize(); map.fitBounds(b, {padding:[95, 60], maxZoom:12}); }, 60);
+}
 async function openMap(G, onPick) {
   const last = IDX[G.guesses[G.guesses.length - 1]], tgt = IDX[G.id];
   const r = Math.max(4, dist(last, tgt)), R = r * 1.18;
@@ -1379,7 +1426,11 @@ async function openMap(G, onPick) {
   const within = C.filter(c => !gs.has(c.id) && (!pl || c.s === pl) && dist(c, last) <= r * 1.03 + .5).sort((a, b) => a.n.localeCompare(b.n, "it"));
   const km = r < 10 ? r.toFixed(1) : Math.round(r);
   const m = document.createElement("div"); m.className = "mapm";
-  m.innerHTML = `<div class="top"><div class="f"><b>🗺️ Jolly mappa</b><br>Il comune misterioso dista <b>${km} km</b> da <b class="r">${esc(last.n)}</b>: è lungo il cerchio tratteggiato</div><button class="btn" data-x>Chiudi</button></div>
+  // zona gialla: un cerchio di qualche km che contiene il comune, spostato a caso (sempre lo stesso per la stessa partita)
+  const rnd = mulberry(parseInt(G.id, 10) * 7 + G.guesses.length * 131);
+  const zr = Math.min(Math.max(3, r * .28), 18), za = rnd() * Math.PI * 2, zd = zr * (.25 + rnd() * .5);
+  const zlat = tgt.lat + zd / 111.2 * Math.cos(za), zlon = tgt.lon + zd / (111.2 * Math.cos(tgt.lat * Math.PI / 180)) * Math.sin(za);
+  m.innerHTML = `<div class="top"><div class="f"><b>🗺️ Jolly mappa</b><br>Il comune misterioso dista <b>${km} km</b> da <b class="r">${esc(last.n)}</b>: è lungo il cerchio tratteggiato, dentro la <b class="y">zona gialla</b></div><button class="btn" data-x>Chiudi</button></div>
     <div class="lst"><div class="h"><b>${within.length} comuni</b> entro ${km} km${pl ? " in provincia di " + esc(PROV[pl].n) : ""}: uno di questi è quello giusto. Tocca un nome per provarlo.</div><div class="chips">${within.map(c => `<button data-n="${esc(c.n)}">${esc(c.n)}</button>`).join("")}</div></div>
     <div class="sv"><div id="lmap" style="position:absolute;inset:0"></div></div>`;
   document.body.appendChild(m);
@@ -1387,9 +1438,9 @@ async function openMap(G, onPick) {
   m.querySelector("[data-x]").onclick = close;
   m.querySelectorAll(".chips button").forEach(b => b.onclick = () => { close(); onPick && onPick(b.dataset.n); });
   if (!window.L) { m.querySelector(".sv").innerHTML = `<p class="muted" style="padding:40px;color:#fff">Mappa non disponibile: controlla la connessione.</p>`; return; }
-  const map = L.map("lmap", {zoomControl:true, attributionControl:true});
+  const map = L.map("lmap", {zoomControl:true, attributionControl:true, zoomSnap:.25});
   m._map = map;
-  map.fitBounds(L.latLng(last.lat, last.lon).toBounds(r * 2000), {padding:[12, 12]});
+  map.fitBounds(L.latLng(last.lat, last.lon).toBounds(r * 2000).extend(L.latLng(zlat, zlon).toBounds(zr * 2000)), {padding:[12, 12]});
   const sat = satLayer().addTo(map);
   const rilievo = L.layerGroup();
   const files = {};
@@ -1408,6 +1459,7 @@ async function openMap(G, onPick) {
   }
   polys.filter(p => p._c.id === last.id || gs.has(p._c.id)).forEach(p => p.bringToFront());
   const circle = L.circle([last.lat, last.lon], {radius:r * 1000, color:"#ff3b30", weight:2.5, dashArray:"8 6", fill:false, interactive:false}).addTo(map);
+  L.circle([zlat, zlon], {radius:zr * 1000, color:"#ffd60a", weight:2.5, fillColor:"#ffd60a", fillOpacity:.22, interactive:false}).addTo(map);
   L.control.layers({"Satellite":sat, "Rilievo":rilievo}, null, {position:"topright", collapsed:false}).addTo(map);
   map.on("baselayerchange", e => {
     const relief = e.name === "Rilievo";
@@ -1936,7 +1988,7 @@ async function renderSfida(fresh) {
       c.sent = false;
     }
     saveCG(); await renderSfida(true);
-    if (CG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
+    if (CG.done) $("#view").scrollTop = 0; else { $("#q") && $("#q").focus(); kbdUpdate(); }
   });
   bindJolly(CG, () => { saveCG(); renderSfida(); });
   bindHints(CG, () => { saveCG(); renderSfida(); });
@@ -2145,6 +2197,23 @@ function tourAfterGuess() {
   const ok = DG && DG.won;
   coach(T, [{sel:".guesses .g:last-child", final:true, t:ok ? "🎉 Al primo colpo!" : "📏 Come leggere un tentativo", p:ok ? "Incredibile! Domani prova a rifarlo." : "Vedi quanti <b>km</b> mancano, la <b>direzione</b> ↗️ in cui cercare e quanto sei <b>vicino</b> in %: più è verde, più sei vicino. Il tuo comune è da quella parte!"}], 0, () => { T.remove(); setTimeout(() => $("#q") && $("#q").focus(), 100); });
 }
+
+/* ===== tastiera aperta: il campo del gioco ha il fuoco e lo schermo visibile si è ristretto ===== */
+(function () {
+  const vv = window.visualViewport, H = () => vv ? vv.height : innerHeight;
+  let full = H(), w = innerWidth, t = 0;
+  const upd = () => {
+    if (innerWidth !== w) { w = innerWidth; full = H(); }        // rotazione: nuova misura di riferimento
+    const h = H(), q = document.activeElement;
+    if (!(q && q.id === "q" && q.closest("#dock"))) full = Math.max(full, h);
+    const on = !!(q && q.id === "q" && q.closest("#dock")) && h < full * .82;
+    document.documentElement.classList.toggle("kbd", on);
+  };
+  const later = () => { clearTimeout(t); t = setTimeout(upd, 60); };
+  (vv || window).addEventListener("resize", later);
+  document.addEventListener("focusin", later); document.addEventListener("focusout", later);
+  window.kbdUpdate = later;
+})();
 
 /* ===== navigazione ===== */
 function go(v) {
