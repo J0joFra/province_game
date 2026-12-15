@@ -1,19 +1,23 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../fonts/fonts.css">
+<!-- Screenshot per Google Play. Parametri: d=phone|tab7|tab10, i=r1..r6, t=titolo (HTML), s=sottotitolo. Viewport: phone 1080x1920, tab7 1260x2240, tab10 1620x2880 -->
 <style>
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
-body{background:linear-gradient(180deg,#14304a 0%,#2c3f68 45%,#8f4f5a 78%,#e08a55 100%);font-family:Fredoka,sans-serif;color:#fff;position:relative}
-.cap{position:absolute;top:90px;left:60px;right:60px;text-align:center}
-.cap h1{margin:0;font-size:78px;line-height:1.05;font-weight:700;letter-spacing:-.5px}
-.cap h1 b{color:#ffb347}
-.cap p{margin:22px 0 0;font:400 38px Roboto,sans-serif;opacity:.88}
-.ph{position:absolute;left:50%;top:415px;transform:translateX(-50%);width:750px;height:1462px;border-radius:64px;overflow:hidden;
- box-shadow:0 0 0 14px #0b1621,0 0 0 16px #3a4d66,0 40px 90px rgba(0,0,0,.55);background:#0e1f2e}
+html,body{margin:0;overflow:hidden}
+body{width:1080px;height:1920px;transform-origin:0 0;background:linear-gradient(180deg,#fffaf3 0%,#fff1e2 55%,#ffd9b8 100%);font-family:Fredoka,sans-serif;color:#1d2a36;position:relative}
+body:before{content:"";position:absolute;inset:auto -10% -18% -10%;height:55%;background:radial-gradient(closest-side,#ffb37a66,transparent)}
+.cap{position:absolute;top:92px;left:60px;right:60px;text-align:center}
+.cap h1{margin:0;font-size:80px;line-height:1.05;font-weight:700;letter-spacing:-.5px}
+.cap h1 b{color:#f26b1d}
+.cap p{margin:22px 0 0;font:400 38px Roboto,sans-serif;color:#4a5866}
+.ph{position:absolute;left:50%;top:415px;transform:translateX(-50%);width:750px;height:1462px;border-radius:64px;overflow:hidden;background:#fff;
+ box-shadow:0 0 0 14px #fff,0 0 0 16px #e3d6c8,0 40px 90px rgba(120,70,30,.25)}
+.tab7 .ph,.tab10 .ph{width:900px;height:1440px;top:420px;border-radius:40px;box-shadow:0 0 0 26px #fff,0 0 0 28px #e3d6c8,0 40px 90px rgba(120,70,30,.25)}
 .ph img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
 </style></head><body>
 <div class="cap"><h1 id="t"></h1><p id="s"></p></div>
 <div class="ph"><img id="i"></div>
 <script>
-const q=new URLSearchParams(location.search);
+const q=new URLSearchParams(location.search),d=q.get('d')||'phone';
+document.body.className=d;document.body.style.transform='scale('+(innerWidth/1080)+')';
 document.getElementById('t').innerHTML=q.get('t');document.getElementById('s').textContent=q.get('s');
-document.getElementById('i').src='raw/'+q.get('i')+'.png';
+document.getElementById('i').src='raw/'+d+'/'+q.get('i')+'.png';
 </script></body></html>
