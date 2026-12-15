@@ -231,6 +231,9 @@ a.btn{text-decoration:none}
 .lb .td{font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .lb .td.w{color:var(--okt)}.lb .td.l{color:var(--badt)}
 .lb .pt{font:700 16px var(--disp);text-align:right}
+.lb>div[data-pid]{cursor:pointer}
+.rulesn{font-size:12px;color:var(--ink3);text-align:left;margin:6px 0 10px;line-height:1.4}.rulesn a{color:var(--ink2)}
+.lnk{font:inherit;color:var(--sea);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
 .lb>div.me{outline:2px solid var(--act);outline-offset:-2px}
 .lb .gap{background:none!important;padding:0;text-align:center;color:var(--ink3);display:block}
 .chpick{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:14px;padding:10px;margin:10px 0}
@@ -240,7 +243,7 @@ a.btn{text-decoration:none}
 .chpick small{color:var(--ink2)}
 .minp{width:100%;height:46px;border-radius:12px;border:2px solid var(--s3);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;outline:none;margin-bottom:10px}
 .minp:focus{border-color:var(--act)}
-.chmsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:13px;color:var(--ink);background:var(--glass);padding:6px 10px;border-radius:12px;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chmsg{position:absolute;left:10px;bottom:10px;right:10px;font:400 13px "Roboto",system-ui,sans-serif;text-align:left;border:0;cursor:pointer;color:var(--ink);background:var(--glass);padding:6px 10px;border-radius:12px;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* album delle figurine */
 :root{--figoff:#46637c}
@@ -455,7 +458,7 @@ html:not([data-theme=light]) .mapm .top .f b.y{color:#ffd60a}
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const ZN = ["Mare","Pianura","Collina","Montagna"], ZI = ["🌊","🌾","🍇","⛰️"];
 const EXTRA_COST = 2, HINT_COST = [1, 2, 2], SAVE_COST = 3;
 const MAXT = 6, EPOCH = new Date(2026, 11, 12);
@@ -1683,7 +1686,9 @@ async function settingsModal() {
       <div class="row"><button class="btn ghost sm" id="sBkCopy">📋 Copia</button><button class="btn ghost sm" id="sBkNow">🔄 Salva ora</button></div>` : `<p style="margin-top:0">Crea un codice per ritrovare album, serie e bussole se cambi telefono o reinstalli l'app.</p><button class="btn act sm full" id="sBkNow">💾 Crea il mio codice</button>`}
       <button class="btn ghost sm full" id="sBkLoad" style="margin-top:8px">📲 Ho un codice: recupera i dati</button></div>
     <div class="set"><h3>🔒 Privacy</h3><p style="margin-top:0">Sul server ci sono solo un codice anonimo del telefono, il nome e la provincia che scegli per le classifiche, i risultati e l'eventuale iscrizione alle notifiche.</p>
+      ${Object.keys(S.blk).length ? `<p>🚫 Giocatori bloccati: <b>${Object.keys(S.blk).length}</b> · <button class="lnk" id="sUnblk">sblocca tutti</button></p>` : ""}
       <div class="row"><a class="btn ghost sm" href="${NATIVE ? SITE + "privacy.html" : "privacy.html"}" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
+  const ub = m.querySelector("#sUnblk"); if (ub) ub.onclick = () => { S.blk = {}; save(); m.remove(); toast("Giocatori sbloccati"); settingsModal(); };
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
   m.querySelector("#sRem").onclick = async () => { if (S.rem.on) await disableReminder(); else await enableReminder(); m.remove(); settingsModal(); };
   m.querySelector("#sHour").onchange = e => { S.rem.hour = +e.target.value; save(); syncReminder(); m.querySelector("#sGcal").href = googleCalUrl(); };
@@ -1836,24 +1841,67 @@ function profileBody() {
 async function pushProfile() { if (myName()) { try { await social(profileBody()); } catch (e) {} } }
 function nameModal(then, why) {
   const m = modal(`<h2>👤 Come ti chiami?</h2><p class="muted" style="text-align:left;margin-bottom:10px">${why || "Il nome che vedranno i tuoi amici nelle sfide e nelle classifiche."}</p>
-    <input class="minp" id="nmIn" maxlength="20" placeholder="Il tuo nome o soprannome" value="${esc(myName())}" autocomplete="nickname"><button class="btn act full" id="nmOk">Salva</button>`);
+    <input class="minp" id="nmIn" maxlength="20" placeholder="Il tuo nome o soprannome" value="${esc(myName())}" autocomplete="nickname">${rulesNote()}<button class="btn act full" id="nmOk">Salva</button>`);
   const inp = m.querySelector("#nmIn"); setTimeout(() => inp.focus(), 60);
   const ok = async () => {
     const v = inp.value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
     if (!v) { inp.focus(); return toast("Scrivi un nome"); }
+    if (badText(v)) { inp.focus(); return toast("🚫 Questo nome non è ammesso: scegline un altro"); }
     S.name = v; if (!S.rem.nick) S.rem.nick = v; save(); syncReminder(); m.remove();
     try { await social(profileBody()); } catch (e) {}
     then && then();
   };
   m.querySelector("#nmOk").onclick = ok; inp.onkeydown = e => { if (e.key === "Enter") ok(); };
 }
+/* filtro delle parole offensive (stesso codice nel gioco e nel server) */
+const BADSUB = "cazz minchi stronz vaffancul fancul coglion puttan mignott merda froci ricchion culatton mongoloid pompin sborr segaiol inculat fuck shit cunt nigg fagg whore asshol motherf hitler nazis pedofil stupr";
+const BADTOK = "culo culi figa fica fighe troia troie zoccola zoccole negro negra negre terrone terroni dick slut porn porno sex sesso rape nazi isis kkk vaffa bitch bitches ritardato ritardata handicappato frocio troio coglione vagina tette suca sucame bocchino puttanella";
+const OKSUB = /cazzago|cazzano|moscazzano|truccazzano|faggeto|faggiano|shi+take|scazzott/g;   // comuni e parole innocue che contengono pezzi vietati
+const _rx = w => w.replace(/[^a-z]/g, "").split("").map(c => c + "+").join("");
+const BAD1 = new RegExp(BADSUB.split(" ").map(_rx).join("|"));
+const BAD3 = new RegExp("(?:^| )(?:" + "porcodio diocan dioporc porcamadonn madonnaputt diobest diomaial dioboia ostiadio porcod".split(" ").map(w => w.split("").map(c => c + "+ ?").join("")).join("|") + ")");   // bestemmie: anche staccate, ma dall'inizio di una parola
+const BAD2 = new RegExp("^(?:" + BADTOK.split(" ").map(_rx).join("|") + ")$");
+function badText(s) {
+  const t = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[0@4]/g, m => ({0:"o", "@":"a", 4:"a"})[m]).replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/[5$]/g, "s").replace(/7/g, "t").replace(/€/g, "e");
+  if (BAD1.test(t.replace(/[^a-z]/g, "").replace(OKSUB, ""))) return true;
+  if (BAD3.test(t.replace(/[^a-z]+/g, " ").trim())) return true;
+  return t.split(/[^a-z]+/).some(w => w && BAD2.test(w));
+}
+const RULES_URL = () => (NATIVE ? SITE : "") + "privacy.html#it-regole";
+const rulesNote = () => `<p class="rulesn">Niente parolacce, insulti, bestemmie o dati personali: i contenuti offensivi si possono segnalare e vengono nascosti. <a href="${RULES_URL()}" target="_blank" rel="noopener">Regole della community</a></p>`;
+const modErr = e => /non adatto/.test(e.message) ? toast("🚫 Contiene parole non ammesse: scrivi qualcos'altro") : e.message === "rete" || e.message === "Failed to fetch" ? offlineToast() : toast("Errore: " + e.message);
+/* giocatori bloccati (solo su questo telefono): nomi e messaggi nascosti */
+if (!S.blk) S.blk = {};
+const isBlk = pid => !!(pid && S.blk[pid]);
+function reportSheet({pid, name, kind, code, text}) {
+  const what = kind === "msg" ? "questo messaggio" : kind === "group" ? "il nome del gruppo" : "il nome di questo giocatore";
+  const m = modal(`<h2>${kind === "group" ? "👥 " : kind === "msg" ? "💬 " : "👤 "}${esc(text || name || "")}</h2>
+    <p class="muted" style="text-align:left;margin-bottom:12px">È offensivo o inappropriato? Segnalalo: dopo alcune segnalazioni viene nascosto a tutti e lo controlliamo.</p>
+    <button class="btn ghost full" id="rpRep" style="color:var(--bad)">🚩 Segnala ${what}</button>
+    ${pid ? `<button class="btn ghost full" id="rpBlk" style="margin-top:8px">${isBlk(pid) ? "✅ Sblocca il giocatore" : "🚫 Blocca il giocatore"}</button><p class="muted" style="margin-top:6px;font-size:12.5px">Il giocatore non lo saprà: il suo nome e i suoi messaggi spariscono solo dal tuo telefono.</p>` : ""}`);
+  m.querySelector("#rpRep").onclick = async () => {
+    try { await social({a:"report", kind:kind || "name", pid, code}); m.remove(); toast("🚩 Grazie, segnalazione inviata"); }
+    catch (e) { modErr(e); }
+  };
+  const bb = m.querySelector("#rpBlk"); if (bb) bb.onclick = () => {
+    if (isBlk(pid)) delete S.blk[pid]; else S.blk[pid] = String(name || "").slice(0, 20) || "?";
+    save(); m.remove(); toast(isBlk(pid) ? "🚫 Giocatore bloccato" : "Giocatore sbloccato");
+    refreshView();
+  };
+}
+function refreshView() { if (VIEW === "amici") renderAmici(); else if (VIEW === "sfida") renderSfida(); document.querySelectorAll(".modal").forEach(x => x.remove()); }
+document.addEventListener("click", e => {
+  const r = e.target.closest(".lb [data-pid]"); if (r) return reportSheet({pid:r.dataset.pid, name:r.dataset.nm});
+  const c = e.target.closest("[data-chrep]"); if (c) { const ch = S.ch[c.dataset.chrep]; if (ch) reportSheet({pid:ch.fpid, name:ch.from, kind:"msg", code:c.dataset.chrep, text:ch.msg}); }
+});
 const needName = (then, why) => myName() ? then() : nameModal(then, why);
 async function shareLink(url, text, title) {
   if (NATIVE) return shareAny({text, url, title});
   try { if (navigator.share) { await navigator.share({title, text, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text + " " + url); toast("Link copiato: incollalo su WhatsApp!"); } catch (e) { toast(url); }
 }
-const lbRows = rows => `<div class="lb">` + rows.map((r, i) => r === "gap" ? `<div class="gap">⋯</div>` : `<div class="${r.me ? "me" : ""}"><span class="rk r${r.rk}">${r.rk}</span><span class="nm">${esc(r.name)}${r.me ? " (tu)" : ""}</span><span class="td ${r.tdc || ""}">${r.td || ""}</span><span class="pt">${r.pt}</span></div>`).join("") + `</div>`;
+const lbRows = rows => `<div class="lb">` + rows.map((r, i) => r === "gap" ? `<div class="gap">⋯</div>` : `<div class="${r.me ? "me" : ""}"${r.pid && !r.me ? ` data-pid="${esc(r.pid)}" data-nm="${esc(r.name)}"` : ""}><span class="rk r${r.rk}">${r.rk}</span><span class="nm">${isBlk(r.pid) && !r.me ? "🚫 Giocatore bloccato" : esc(r.name)}${r.me ? " (tu)" : ""}</span><span class="td ${r.tdc || ""}">${r.td || ""}</span><span class="pt">${r.pt}</span></div>`).join("") + `</div>`;
 
 /* ---------- vista Amici ---------- */
 async function renderAmici() {
@@ -1896,7 +1944,7 @@ async function fillChallenges(L) {
   if (recv.length) {
     h += `<div class="lbl">Sfide ricevute</div>` + recv.map(([code, c]) => {
       const st = !c.done ? ["n", "da giocare"] : c.won ? ["w", "✓ " + c.g.length + "/" + MAXT] : ["l", "✗"];
-      return `<button class="item" data-rc="${code}"><span class="ic2">⚔️</span><span class="tx"><b>Da ${esc(c.from)}</b><small>${c.done ? esc(IDX[c.id] ? IDX[c.id].n : "") : c.msg ? "💬 " + esc(c.msg) : "Indovina il comune dalla sagoma"}</small></span><span class="rt ${st[0]}">${st[1]}</span></button>`;
+      return `<button class="item" data-rc="${code}"><span class="ic2">⚔️</span><span class="tx"><b>Da ${isBlk(c.fpid) ? "🚫 giocatore bloccato" : esc(c.from)}</b><small>${c.done ? esc(IDX[c.id] ? IDX[c.id].n : "") : c.msg && !isBlk(c.fpid) ? "💬 " + esc(c.msg) : "Indovina il comune dalla sagoma"}</small></span><span class="rt ${st[0]}">${st[1]}</span></button>`;
     }).join("");
   }
   if (mine.length) {
@@ -1917,7 +1965,7 @@ async function chBoardModal(code, id, mine) {
   try {
     const rows = (await social({a:"ch_board", code})).rows || [];
     let rk = 0;
-    m.querySelector("#chb").innerHTML = rows.length ? lbRows(rows.map(r => ({name:r.name, me:r.me, rk:++rk, td:"", pt:r.won ? r.tries + "/" + MAXT : "✗"})))
+    m.querySelector("#chb").innerHTML = rows.length ? lbRows(rows.map(r => ({name:r.name, pid:r.pid, me:r.me, rk:++rk, td:"", pt:r.won ? r.tries + "/" + MAXT : "✗"})))
       : `<div class="empty">Nessuno l'ha ancora giocata. Manda il link!</div>`;
   } catch (e) { m.querySelector("#chb").innerHTML = `<div class="empty">📶 Serve internet per vedere i risultati</div>`; }
 }
@@ -1930,14 +1978,15 @@ function chCreateModal() {
     const show = async id => {
       pick = id; const c = IDX[id], sh = await getShape(id);
       mm.querySelector("#chSel").innerHTML = `<div class="chpick">${sh ? `<svg viewBox="-2 -2 ${sh[0] + 4} ${sh[1] + 4}"><path d="${sh[2]}"/></svg>` : ""}<div><b>${esc(c.n)}</b><small>${esc(PROV[c.s].n)} · ${fmtPop(c.p)} abitanti</small></div></div>
-        <input class="minp" id="chMsg" maxlength="80" placeholder="Un messaggio per il tuo amico (facoltativo)"><button class="btn act full" id="chGo">📤 Crea e manda la sfida</button>`;
+        <input class="minp" id="chMsg" maxlength="80" placeholder="Un messaggio per il tuo amico (facoltativo)">${rulesNote()}<button class="btn act full" id="chGo">📤 Crea e manda la sfida</button>`;
       mm.querySelector("#chGo").onclick = async () => {
+        if (badText(mm.querySelector("#chMsg").value)) return toast("🚫 Il messaggio contiene parole non ammesse");
         const b = mm.querySelector("#chGo"); b.disabled = true; b.textContent = "Creo la sfida…";
         try {
           const {code} = await social({a:"ch_create", comune:pick, msg:mm.querySelector("#chMsg").value.trim()});
           S.chClaim[code] = 0; save(); mm.remove(); await shareChallenge(code);
           if (VIEW === "amici") renderAmici();
-        } catch (e) { b.disabled = false; b.textContent = "📤 Crea e manda la sfida"; e.message === "rete" || e.message === "Failed to fetch" ? offlineToast() : toast("Errore: " + e.message); }
+        } catch (e) { b.disabled = false; b.textContent = "📤 Crea e manda la sfida"; modErr(e); }
       };
     };
     bindInput({guesses:[]}, id => show(id));
@@ -1956,7 +2005,7 @@ async function openChallenge(code) {
     try { d = await social({a:"ch_get", code}); } catch (e) { return e.message === "sfida non trovata" ? toast("Sfida non trovata: controlla il link") : offlineToast(); }
     if (d.mine) { go("amici"); return chBoardModal(code, d.comune, true); }
     if (!IDX[d.comune]) return toast("Sfida non valida");
-    S.ch[code] = {id:d.comune, from:d.from, msg:d.msg || "", g:[], done:false, won:false, t:Date.now()}; save();
+    S.ch[code] = {id:d.comune, from:d.from, fpid:d.from_pid || null, msg:d.msg || "", g:[], done:false, won:false, t:Date.now()}; save();
   }
   CH = code; CG = null;
   needName(() => go("sfida"), `Scegli il nome che vedrà ${esc(S.ch[code].from)} nella classifica della sfida.`);
@@ -1973,7 +2022,7 @@ async function renderSfida(fresh) {
   let h, dock;
   const back = `<button class="skip" id="bBack">‹ Amici</button>`;
   if (!CG.done) {
-    h = `<div class="play">${await shapeHtml(CG, "⚔️ Sfida di " + c.from, back + (c.msg ? `<span class="chmsg">💬 ${esc(c.msg)}</span>` : ""))}${hintsHtml(CG)}${guessRows(CG, fresh)}</div>`;
+    h = `<div class="play">${await shapeHtml(CG, "⚔️ Sfida di " + c.from, back + (c.msg && !isBlk(c.fpid) ? `<button class="chmsg" data-chrep="${CH}" aria-label="Messaggio: tocca per segnalarlo">💬 ${esc(c.msg)}</button>` : ""))}${hintsHtml(CG)}${guessRows(CG, fresh)}</div>`;
     dock = dockPlay(CG);
   } else {
     h = `<div class="fill">${await revealHtml(CG)}<div class="card"><h3 class="lbl" style="margin:0 0 8px">⚔️ Classifica della sfida di ${esc(c.from)}</h3><div id="chb"><p class="muted">Carico…</p></div></div>${stripHtml(CG)}</div>`;
@@ -2001,7 +2050,7 @@ async function renderSfida(fresh) {
       const rows = (await social({a:"ch_board", code})).rows || [];
       const el = $("#chb"); if (!el || CH !== code) return;
       let rk = 0;
-      el.innerHTML = rows.length ? lbRows(rows.slice(0, 5).map(r => ({name:r.name, me:r.me, rk:++rk, pt:r.won ? r.tries + "/" + MAXT : "✗"}))) : `<p class="muted">Sei il primo a giocarla!</p>`;
+      el.innerHTML = rows.length ? lbRows(rows.slice(0, 5).map(r => ({name:r.name, pid:r.pid, me:r.me, rk:++rk, pt:r.won ? r.tries + "/" + MAXT : "✗"}))) : `<p class="muted">Sei il primo a giocarla!</p>`;
     } catch (e) { const el = $("#chb"); if (el) el.innerHTML = `<p class="muted">📶 Il risultato verrà inviato appena torni online</p>`; }
   }
 }
@@ -2026,7 +2075,7 @@ function groupBoard(d) {
   return lbRows(rows.map((r, i) => {
     if (prev === null || r.pts !== prev) rk = i + 1; prev = r.pts;
     const td = r.t_tries == null ? "oggi —" : r.t_won ? "oggi ✓ " + r.t_tries + "/" + MAXT : "oggi ✗";
-    return {name:r.name, me:r.me, rk, td, tdc:r.t_tries == null ? "" : r.t_won ? "w" : "l", pt:r.pts};
+    return {name:r.name, pid:r.pid, me:r.me, rk, td, tdc:r.t_tries == null ? "" : r.t_won ? "w" : "l", pt:r.pts};
   }));
 }
 const groupUrl = code => APP_URL() + "?g=" + code;
@@ -2036,7 +2085,9 @@ async function groupModal(code) {
   try {
     const d = await social({a:"g_board", code});
     m.querySelector("#gm").innerHTML = `<h2>👥 ${esc(d.name)}</h2><p class="muted" style="text-align:left;margin:-4px 0 10px">Punti degli ultimi 7 giorni · codice <b style="color:var(--ink);letter-spacing:1px">${code}</b></p>${groupBoard(d)}
-      <div class="row" style="margin-top:12px"><button class="btn act" id="gInv">📤 Invita amici</button><button class="btn ghost" id="gLeave">Esci</button></div>`;
+      <div class="row" style="margin-top:12px"><button class="btn act" id="gInv">📤 Invita amici</button><button class="btn ghost" id="gLeave">Esci</button></div>
+      <p class="muted" style="margin-top:10px;font-size:12.5px">Tocca un giocatore per segnalarlo o bloccarlo · <button class="lnk" id="gRep">🚩 Segnala il nome del gruppo</button></p>`;
+    m.querySelector("#gRep").onclick = () => reportSheet({kind:"group", code, text:d.name});
     m.querySelector("#gInv").onclick = () => inviteGroup(code, d.name);
     m.querySelector("#gLeave").onclick = async () => {
       if (!confirm(`Vuoi uscire dal gruppo "${d.name}"?`)) return;
@@ -2046,12 +2097,13 @@ async function groupModal(code) {
 }
 function groupCreateModal() {
   const m = modal(`<h2>➕ Nuovo gruppo</h2><p class="muted" style="text-align:left;margin-bottom:10px">Dagli un nome, poi manda il link di invito ai tuoi amici.</p>
-    <input class="minp" id="gName" maxlength="30" placeholder="Es. Famiglia, Amici del bar…"><button class="btn act full" id="gOk">Crea e invita</button>`);
+    <input class="minp" id="gName" maxlength="30" placeholder="Es. Famiglia, Amici del bar…">${rulesNote()}<button class="btn act full" id="gOk">Crea e invita</button>`);
   const inp = m.querySelector("#gName"); setTimeout(() => inp.focus(), 60);
   m.querySelector("#gOk").onclick = async () => {
     const name = inp.value.trim(); if (!name) return inp.focus();
+    if (badText(name)) return toast("🚫 Questo nome non è ammesso: scegline un altro");
     try { const d = await social({a:"g_create", name}); m.remove(); S.am.tab = "gr"; save(); go("amici"); inviteGroup(d.code, d.name); }
-    catch (e) { e.message === "Failed to fetch" ? offlineToast() : toast("Errore: " + e.message); }
+    catch (e) { modErr(e); }
   };
 }
 function groupJoinModal() {
@@ -2078,7 +2130,7 @@ async function fillArea(L) {
   const el = L(); if (!el) return;
   const title = z === "prov" ? "Provincia di " + PROV[H.s].n : z === "reg" ? PROV[H.s].reg : "Italia";
   const rows = d.rows || [], out = [];
-  rows.forEach((r, i) => { if (i && r.rk > rows[i - 1].rk + 1) out.push("gap"); out.push({name:r.name, me:r.me, rk:r.rk, td:r.played + (r.played === 1 ? " giorno" : " giorni"), pt:r.pts}); });
+  rows.forEach((r, i) => { if (i && r.rk > rows[i - 1].rk + 1) out.push("gap"); out.push({name:r.name, pid:r.pid, me:r.me, rk:r.rk, td:r.played + (r.played === 1 ? " giorno" : " giorni"), pt:r.pts}); });
   el.innerHTML = head + `<div class="lbl">${esc(title)}${rows[0] ? " · " + rows[0].tot + " giocatori" : ""}</div>` +
     (out.length ? lbRows(out) : `<div class="empty">Nessuno in classifica questa settimana: inizia tu!</div>`);
   bindAreaJoin();

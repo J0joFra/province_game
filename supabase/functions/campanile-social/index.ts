@@ -23,6 +23,25 @@ const okDev = (d: unknown) => typeof d === "string" && /^[a-zA-Z0-9-]{8,64}$/.te
 const okCode = (c: unknown) => typeof c === "string" && /^[a-z0-9]{6}$/.test(c) ? c : null;
 const clean = (s: unknown, max: number) => String(s ?? "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 function newCode() { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; const b = crypto.getRandomValues(new Uint8Array(6)); for (const x of b) s += a[x % a.length]; return s; }
+/* filtro delle parole offensive (stesso codice nel gioco e nel server) */
+const BADSUB = "cazz minchi stronz vaffancul fancul coglion puttan mignott merda froci ricchion culatton mongoloid pompin sborr segaiol inculat fuck shit cunt nigg fagg whore asshol motherf hitler nazis pedofil stupr";
+const BADTOK = "culo culi figa fica fighe troia troie zoccola zoccole negro negra negre terrone terroni dick slut porn porno sex sesso rape nazi isis kkk vaffa bitch bitches ritardato ritardata handicappato frocio troio coglione vagina tette suca sucame bocchino puttanella";
+const OKSUB = /cazzago|cazzano|moscazzano|truccazzano|faggeto|faggiano|shi+take|scazzott/g;   // comuni e parole innocue che contengono pezzi vietati
+const _rx = (w: string) => w.replace(/[^a-z]/g, "").split("").map(c => c + "+").join("");
+const BAD1 = new RegExp(BADSUB.split(" ").map(_rx).join("|"));
+const BAD3 = new RegExp("(?:^| )(?:" + "porcodio diocan dioporc porcamadonn madonnaputt diobest diomaial dioboia ostiadio porcod".split(" ").map((w) => w.split("").map((c) => c + "+ ?").join("")).join("|") + ")");   // bestemmie: anche staccate, ma dall'inizio di una parola
+const BAD2 = new RegExp("^(?:" + BADTOK.split(" ").map(_rx).join("|") + ")$");
+function badText(s: unknown) {
+  const t = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[0@4]/g, (m) => (({ "0": "o", "@": "a", "4": "a" }) as Record<string, string>)[m]).replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/[5$]/g, "s").replace(/7/g, "t").replace(/€/g, "e");
+  if (BAD1.test(t.replace(/[^a-z]/g, "").replace(OKSUB, ""))) return true;
+  if (BAD3.test(t.replace(/[^a-z]+/g, " ").trim())) return true;
+  return t.split(/[^a-z]+/).some((w) => w && BAD2.test(w));
+}
+const PID = (col: unknown) => sql`left(md5('campanile-pid:' || ${col}), 12)`;
+const pidOf = (dev: string) => sql`left(md5('campanile-pid:' || ${dev}), 12)`;
+// nome mostrato agli altri: nascosto se segnalato da più persone
+const NAME = sql`case when p.hidden then 'Giocatore' else coalesce(p.name, 'Giocatore') end`;
 const PTS = sql`case when r.won then greatest(1, 7 - r.tries) else 0 end`;
 
 Deno.serve(async (req) => {
@@ -38,10 +57,15 @@ Deno.serve(async (req) => {
     if (a === "profile") {
       const name = clean(b.name, 20);
       if (!name) return bad("nome");
+      if (badText(name)) return bad("nome non adatto");
       const prov = typeof b.prov === "string" && /^[A-Z]{2}$/.test(b.prov) ? b.prov : null;
       const reg = prov ? clean(b.reg, 40) || null : null;
-      await sql`insert into public.campanile_players (dev, name, prov, reg) values (${dev}, ${name}, ${prov}, ${reg})
-        on conflict (dev) do update set name = excluded.name, prov = excluded.prov, reg = excluded.reg, updated_at = now()`;
+      // nome nuovo = si riparte da zero con le segnalazioni
+      const [old] = await sql`select name from public.campanile_players where dev = ${dev}`;
+      if (old && old.name !== name) await sql`delete from public.campanile_reports where kind = 'name' and target_dev = ${dev}`;
+      await sql`insert into public.campanile_players (dev, name, prov, reg, pid) values (${dev}, ${name}, ${prov}, ${reg}, ${pidOf(dev)})
+        on conflict (dev) do update set name = excluded.name, prov = excluded.prov, reg = excluded.reg, pid = excluded.pid,
+          hidden = case when campanile_players.name = excluded.name then campanile_players.hidden else false end, updated_at = now()`;
       return json({ ok: true });
     }
 
@@ -49,6 +73,7 @@ Deno.serve(async (req) => {
     if (a === "ch_create") {
       const comune = typeof b.comune === "string" && /^[0-9]{6}$/.test(b.comune) ? b.comune : null;
       if (!comune) return bad("comune");
+      if (badText(b.msg)) return bad("messaggio non adatto");
       const [{ n }] = await sql`select count(*)::int n from public.campanile_challenges where dev = ${dev} and created_at > now() - interval '1 day'`;
       if (n >= 30) return json({ error: "troppe sfide oggi" }, 429);
       for (let i = 0; i < 5; i++) {
@@ -61,10 +86,11 @@ Deno.serve(async (req) => {
     }
     if (a === "ch_get") {
       const code = okCode(b.code); if (!code) return bad("codice");
-      const [c] = await sql`select c.comune, c.msg, c.dev = ${dev} as mine, coalesce(p.name, 'Un amico') as from_name
+      const [c] = await sql`select c.comune, case when c.msg_hidden then null else c.msg end as msg, c.dev = ${dev} as mine,
+          case when p.hidden or p.name is null then 'Un amico' else p.name end as from_name, ${PID(sql`c.dev`)} as from_pid
         from public.campanile_challenges c left join public.campanile_players p on p.dev = c.dev where c.code = ${code}`;
       if (!c) return json({ error: "sfida non trovata" }, 404);
-      return json({ comune: c.comune, msg: c.msg, from: c.from_name, mine: c.mine });
+      return json({ comune: c.comune, msg: c.msg, from: c.from_name, from_pid: c.mine ? null : c.from_pid, mine: c.mine });
     }
     if (a === "ch_result") {
       const code = okCode(b.code); if (!code) return bad("codice");
@@ -78,7 +104,7 @@ Deno.serve(async (req) => {
     }
     if (a === "ch_board") {
       const code = okCode(b.code); if (!code) return bad("codice");
-      const rows = await sql`select coalesce(p.name, 'Giocatore') as name, r.tries, r.won, r.dev = ${dev} as me
+      const rows = await sql`select ${NAME} as name, ${PID(sql`r.dev`)} as pid, r.tries, r.won, r.dev = ${dev} as me
         from public.campanile_challenge_results r left join public.campanile_players p on p.dev = r.dev
         where r.code = ${code} order by r.won desc, r.tries asc, r.created_at asc limit 50`;
       return json({ rows });
@@ -94,6 +120,7 @@ Deno.serve(async (req) => {
     /* ---------- gruppi di amici ---------- */
     if (a === "g_create") {
       const name = clean(b.name, 30); if (!name) return bad("nome");
+      if (badText(name)) return bad("nome non adatto");
       const [{ n }] = await sql`select count(*)::int n from public.campanile_groups where dev = ${dev}`;
       if (n >= 10) return json({ error: "massimo 10 gruppi" }, 429);
       for (let i = 0; i < 5; i++) {
@@ -105,7 +132,7 @@ Deno.serve(async (req) => {
     }
     if (a === "g_join") {
       const code = okCode(b.code); if (!code) return bad("codice");
-      const [g] = await sql`select name from public.campanile_groups where code = ${code}`;
+      const [g] = await sql`select case when hidden then 'Gruppo' else name end as name from public.campanile_groups where code = ${code}`;
       if (!g) return json({ error: "gruppo non trovato" }, 404);
       const [{ n }] = await sql`select count(*)::int n from public.campanile_members where code = ${code}`;
       if (n >= 100) return json({ error: "gruppo pieno" }, 429);
@@ -118,7 +145,7 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     if (a === "g_mine") {
-      const rows = await sql`select g.code, g.name, (select count(*)::int from public.campanile_members x where x.code = g.code) as members
+      const rows = await sql`select g.code, case when g.hidden then 'Gruppo' else g.name end as name, (select count(*)::int from public.campanile_members x where x.code = g.code) as members
         from public.campanile_members m join public.campanile_groups g on g.code = m.code where m.dev = ${dev} order by m.joined_at`;
       return json({ rows });
     }
@@ -126,13 +153,13 @@ Deno.serve(async (req) => {
       const code = okCode(b.code); if (!code) return bad("codice");
       const [mem] = await sql`select 1 from public.campanile_members where code = ${code} and dev = ${dev}`;
       if (!mem) return json({ error: "non sei nel gruppo" }, 403);
-      const [g] = await sql`select name from public.campanile_groups where code = ${code}`;
-      const rows = await sql`select coalesce(p.name, 'Giocatore') as name, m.dev = ${dev} as me,
+      const [g] = await sql`select case when hidden then 'Gruppo' else name end as name from public.campanile_groups where code = ${code}`;
+      const rows = await sql`select ${NAME} as name, ${PID(sql`m.dev`)} as pid, m.dev = ${dev} as me,
           max(r.tries) filter (where r.day = ${T}) as t_tries, bool_or(r.won) filter (where r.day = ${T}) as t_won,
           coalesce(sum(${PTS}), 0)::int as pts, count(r.day)::int as played
         from public.campanile_members m left join public.campanile_players p on p.dev = m.dev
         left join public.campanile_results r on r.dev = m.dev and r.day > ${T - 7} and r.day <= ${T}
-        where m.code = ${code} group by m.dev, p.name order by pts desc, played asc, name`;
+        where m.code = ${code} group by m.dev, p.name, p.hidden order by pts desc, played asc, name`;
       return json({ name: g?.name, day: T, rows });
     }
 
@@ -142,12 +169,12 @@ Deno.serve(async (req) => {
       const key = scope === "prov" ? (typeof b.key === "string" && /^[A-Z]{2}$/.test(b.key) ? b.key : null) : scope === "reg" ? clean(b.key, 40) : "it";
       if (!key) return bad("zona");
       const rows = await sql`with pts as (
-          select p.dev, p.name, coalesce(sum(${PTS}), 0)::int as pts, count(r.day)::int as played
+          select p.dev, ${NAME} as name, p.pid, coalesce(sum(${PTS}), 0)::int as pts, count(r.day)::int as played
           from public.campanile_players p join public.campanile_results r on r.dev = p.dev and r.day > ${T - 7} and r.day <= ${T}
           where ${scope === "prov" ? sql`p.prov = ${key}` : scope === "reg" ? sql`p.reg = ${key}` : sql`p.prov is not null`}
-          group by p.dev, p.name),
+          group by p.dev, p.name, p.hidden, p.pid),
         ranked as (select *, rank() over (order by pts desc, played asc) as rk, count(*) over () as tot from pts)
-        select name, pts, played, rk::int, tot::int, dev = ${dev} as me from ranked where rk <= 20 or dev = ${dev} order by rk, name limit 21`;
+        select name, pid, pts, played, rk::int, tot::int, dev = ${dev} as me from ranked where rk <= 20 or dev = ${dev} order by rk, name limit 21`;
       return json({ scope, key, rows });
     }
     /* ---------- salvataggio con codice: per cambiare telefono o reinstallare ---------- */
@@ -172,6 +199,34 @@ Deno.serve(async (req) => {
       return json({ data: r.data, at: r.updated_at });
     }
 
+    /* ---------- segnalazioni: nome di un giocatore, messaggio di una sfida, nome di un gruppo ---------- */
+    if (a === "report") {
+      const kind = b.kind === "msg" || b.kind === "group" ? b.kind : "name";
+      const [{ n }] = await sql`select count(*)::int n from public.campanile_reports where by_dev = ${dev} and created_at > now() - interval '1 day'`;
+      if (n >= 30) return json({ error: "troppe segnalazioni oggi" }, 429);
+      let target: string | null = null, ref = "", snap: string | null = null;
+      if (kind === "name") {
+        ref = typeof b.pid === "string" && /^[0-9a-f]{12}$/.test(b.pid) ? b.pid : ""; if (!ref) return bad("giocatore");
+        const [p] = await sql`select dev, name from public.campanile_players where pid = ${ref}`; if (p) { target = p.dev; snap = p.name; }
+      } else if (kind === "msg") {
+        ref = okCode(b.code) || ""; if (!ref) return bad("codice");
+        const [c] = await sql`select dev, msg from public.campanile_challenges where code = ${ref}`; if (c) { target = c.dev; snap = c.msg; }
+      } else {
+        ref = okCode(b.code) || ""; if (!ref) return bad("codice");
+        const [g] = await sql`select dev, name from public.campanile_groups where code = ${ref}`; if (g) { target = g.dev; snap = g.name; }
+      }
+      if (!target) return json({ error: "non trovato" }, 404);
+      if (target === dev) return json({ ok: true });
+      await sql`insert into public.campanile_reports (by_dev, target_dev, kind, ref, snapshot) values (${dev}, ${target}, ${kind}, ${ref}, ${snap})
+        on conflict (by_dev, kind, ref) do nothing`;
+      const [{ k }] = await sql`select count(distinct by_dev)::int k from public.campanile_reports where kind = ${kind} and ref = ${ref}`;
+      const hide = k >= (kind === "msg" ? 2 : 3);
+      if (hide && kind === "name") await sql`update public.campanile_players set hidden = true where pid = ${ref}`;
+      if (hide && kind === "msg") await sql`update public.campanile_challenges set msg_hidden = true where code = ${ref}`;
+      if (hide && kind === "group") await sql`update public.campanile_groups set hidden = true where code = ${ref}`;
+      return json({ ok: true, hidden: hide });
+    }
+
     /* ---------- elimina tutti i dati di questo telefono dal server ---------- */
     if (a === "delete") {
       await sql.begin(async (t) => {
@@ -183,6 +238,7 @@ Deno.serve(async (req) => {
         await t`delete from public.campanile_results where dev = ${dev}`;
         await t`delete from public.campanile_players where dev = ${dev}`;
         await t`delete from public.campanile_backups where dev = ${dev}`;
+        await t`delete from public.campanile_reports where by_dev = ${dev} or target_dev = ${dev}`;
         if (typeof b.endpoint === "string" && b.endpoint.startsWith("https://")) await t`delete from public.campanile_push where endpoint = ${b.endpoint}`;
       });
       return json({ ok: true });

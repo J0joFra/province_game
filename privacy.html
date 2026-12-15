@@ -154,7 +154,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
   </div>
   <ul class="toc">
     <li><a href="#it-titolare">Titolare</a></li><li><a href="#it-locale">Sul dispositivo</a></li><li><a href="#it-server">Sul server</a></li>
-    <li><a href="#it-visibile">Chi vede cosa</a></li><li><a href="#it-basi">Basi giuridiche</a></li><li><a href="#it-fornitori">Fornitori</a></li>
+    <li><a href="#it-visibile">Chi vede cosa</a></li><li><a href="#it-regole">Regole</a></li><li><a href="#it-basi">Basi giuridiche</a></li><li><a href="#it-fornitori">Fornitori</a></li>
     <li><a href="#it-app">App Android</a></li><li><a href="#it-tempi">Conservazione</a></li><li><a href="#it-cancella">Cancellazione</a></li>
     <li><a href="#it-diritti">I tuoi diritti</a></li><li><a href="#it-minori">Minori</a></li>
   </ul>
@@ -175,6 +175,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
       <tr><td>Partite giocate, comuni trovati, album, serie, monete e bussole, missioni, preferenze (<code>campanile-v1</code>)</td><td>Ricordare i tuoi progressi</td></tr>
       <tr><td>Nome scelto, provincia di casa, codici di sfide e gruppi</td><td>Mostrarli nel gioco e inviarli solo per le funzioni con gli amici</td></tr>
       <tr><td>Codice casuale del dispositivo</td><td>Collegare al tuo dispositivo i dati sul server, senza account</td></tr>
+      <tr><td>Giocatori che hai bloccato</td><td>Nascondere i loro nomi e messaggi su questo dispositivo</td></tr>
       <tr><td>Tema chiaro o scuro (<code>campanile-theme</code>)</td><td>Ricordare la tua scelta</td></tr>
       <tr><td>Copia della pagina, dei comuni e delle sagome (cache)</td><td>Far funzionare il gioco senza internet</td></tr>
       <tr><td>Stato per il promemoria (cache <code>campanile-state</code>, solo sito)</td><td>Non avvisarti se hai già giocato e scrivere il testo della notifica</td></tr>
@@ -193,6 +194,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
       <tr><td>Sfide tra amici</td><td>Comune scelto, messaggio facoltativo (massimo 80 caratteri), risultati di chi gioca la sfida</td><td><span class="tag opt">facoltativo</span> se crei o giochi una sfida</td></tr>
       <tr><td>Gruppi</td><td>Nome del gruppo, chi l'ha creato e chi ne fa parte (tramite il codice del dispositivo)</td><td><span class="tag opt">facoltativo</span> se crei un gruppo o ti unisci</td></tr>
       <tr><td>Promemoria sul sito</td><td>Indirizzo di notifica del browser (fornito dal browser, non contiene il tuo nome), ora scelta, fuso orario, ultimo giorno giocato</td><td><span class="tag opt">facoltativo</span> se attivi il promemoria dal sito</td></tr>
+      <tr><td>Segnalazioni</td><td>Chi segnala (codice del dispositivo), cosa viene segnalato e una copia del testo</td><td><span class="tag opt">facoltativo</span> se tocchi «Segnala»</td></tr>
       <tr><td>Salvataggio con codice</td><td>Copia completa dei progressi, compresi nome e comune di casa, protetta da un codice di 10 caratteri</td><td><span class="tag opt">facoltativo</span> se crei il codice. Poi si aggiorna da solo, al massimo una volta al minuto</td></tr>
     </table></div>
     <div class="note"><b>Il codice di salvataggio è come una chiave.</b> Chi lo conosce può caricare i tuoi progressi su un altro dispositivo. Tienilo per te.</div>
@@ -213,12 +215,28 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
     <p class="muted">Lo sviluppatore può accedere ai dati sul server solo per far funzionare il gioco, risolvere problemi o rispondere alle tue richieste.</p>
   </section>
 
+  <section id="it-regole">
+    <h2><i>🤝</i>Regole della community</h2>
+    <p>Nomi, messaggi delle sfide e nomi dei gruppi li vedono altre persone. Scegliendoli accetti queste regole:</p>
+    <ul>
+      <li>niente parolacce, insulti, bestemmie, contenuti sessuali o violenti;</li>
+      <li>niente discriminazioni per origine, religione, genere, orientamento o disabilità;</li>
+      <li>niente dati personali, tuoi o di altri: numeri di telefono, indirizzi, nomi e cognomi completi;</li>
+      <li>niente spam, pubblicità o link.</li>
+    </ul>
+    <p><b>Come le facciamo rispettare.</b> Un filtro blocca le parole offensive più comuni prima che il testo venga salvato.
+      Nelle classifiche tocca un giocatore, oppure il messaggio di una sfida, per <b>segnalarlo</b> o <b>bloccarlo</b>.
+      Chi blocchi sparisce solo dal tuo telefono, senza che lo sappia. Dopo 3 segnalazioni di persone diverse un nome o un gruppo
+      viene nascosto a tutti; per un messaggio ne bastano 2. Lo sviluppatore controlla le segnalazioni e può nascondere o cancellare
+      contenuti e profili che violano le regole. Puoi segnalare anche scrivendo a <span class="todo">[EMAIL DI CONTATTO]</span>.</p>
+  </section>
+
   <section id="it-basi">
     <h2><i>⚖️</i>Basi giuridiche (GDPR)</h2>
     <ul>
       <li><b>Esecuzione del servizio che chiedi</b> (art. 6.1.b): statistiche, sfide, gruppi, classifiche, salvataggio.</li>
       <li><b>Consenso</b> (art. 6.1.a): notifiche e promemoria. Lo dai attivandoli e il permesso del telefono o del browser e lo revochi spegnendoli in qualsiasi momento.</li>
-      <li><b>Legittimo interesse</b> (art. 6.1.f): sicurezza del servizio e registri tecnici del fornitore.</li>
+      <li><b>Legittimo interesse</b> (art. 6.1.f): sicurezza del servizio, registri tecnici del fornitore, filtro e segnalazioni per proteggere gli altri giocatori.</li>
     </ul>
   </section>
 
@@ -259,6 +277,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
     <h2><i>⏳</i>Per quanto tempo</h2>
     <ul>
       <li><b>Risultati del giorno e delle sfide</b>: 24 mesi, poi si cancellano da soli ogni notte.</li>
+      <li><b>Segnalazioni</b>: 12 mesi, poi si cancellano da sole.</li>
       <li><b>Promemoria del sito</b>: finché resta attivo. Se il browser segnala l'indirizzo come non più valido, viene cancellato da solo.</li>
       <li><b>Nome, sfide, gruppi, salvataggio</b>: finché usi il gioco o finché li cancelli.</li>
       <li><b>Registri tecnici del fornitore</b>: pochi giorni.</li>
@@ -331,7 +350,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
   </div>
   <ul class="toc">
     <li><a href="#en-controller">Controller</a></li><li><a href="#en-local">On your device</a></li><li><a href="#en-server">On the server</a></li>
-    <li><a href="#en-visible">Who sees what</a></li><li><a href="#en-basis">Legal bases</a></li><li><a href="#en-providers">Providers</a></li>
+    <li><a href="#en-visible">Who sees what</a></li><li><a href="#en-rules">Rules</a></li><li><a href="#en-basis">Legal bases</a></li><li><a href="#en-providers">Providers</a></li>
     <li><a href="#en-app">Android app</a></li><li><a href="#en-retention">Retention</a></li><li><a href="#en-delete">Deletion</a></li>
     <li><a href="#en-rights">Your rights</a></li><li><a href="#en-children">Children</a></li>
   </ul>
@@ -352,6 +371,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
       <tr><td>Games played, towns found, album, streak, coins and compasses, missions, preferences (<code>campanile-v1</code>)</td><td>Remember your progress</td></tr>
       <tr><td>Chosen name, home province, challenge and group codes</td><td>Show them in the game, and send them only for features with friends</td></tr>
       <tr><td>Random device code</td><td>Link server data to your device without an account</td></tr>
+      <tr><td>Players you blocked</td><td>Hide their names and messages on this device</td></tr>
       <tr><td>Light or dark theme (<code>campanile-theme</code>)</td><td>Remember your choice</td></tr>
       <tr><td>Copy of the page, towns and outlines (cache)</td><td>Let the game work offline</td></tr>
       <tr><td>Reminder state (<code>campanile-state</code> cache, website only)</td><td>Skip the reminder if you already played, and write its text</td></tr>
@@ -370,6 +390,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
       <tr><td>Challenges with friends</td><td>Chosen town, optional message (up to 80 characters), results of the people who play it</td><td><span class="tag opt">optional</span> if you create or play a challenge</td></tr>
       <tr><td>Groups</td><td>Group name, who created it and who is in it (by device code)</td><td><span class="tag opt">optional</span> if you create or join a group</td></tr>
       <tr><td>Website reminder</td><td>Browser push address (provided by the browser, it does not contain your name), chosen time, time zone, last day played</td><td><span class="tag opt">optional</span> if you turn on the reminder on the website</td></tr>
+      <tr><td>Reports</td><td>Who reports (device code), what is reported and a copy of the text</td><td><span class="tag opt">optional</span> if you tap "Report"</td></tr>
       <tr><td>Backup code</td><td>Full copy of your progress, including name and home town, protected by a 10-character code</td><td><span class="tag opt">optional</span> if you create the code. It then updates by itself, at most once a minute</td></tr>
     </table></div>
     <div class="note"><b>The backup code works like a key.</b> Anyone who has it can load your progress on another device. Keep it to yourself.</div>
@@ -390,12 +411,28 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
     <p class="muted">The developer accesses server data only to run the game, fix problems or answer your requests.</p>
   </section>
 
+  <section id="en-rules">
+    <h2><i>🤝</i>Community rules</h2>
+    <p>Names, challenge messages and group names are seen by other people. By choosing them you accept these rules:</p>
+    <ul>
+      <li>no swearing, insults, blasphemy, sexual or violent content;</li>
+      <li>no discrimination based on origin, religion, gender, orientation or disability;</li>
+      <li>no personal data, yours or anyone else's: phone numbers, addresses, full names;</li>
+      <li>no spam, ads or links.</li>
+    </ul>
+    <p><b>How we enforce them.</b> A filter blocks the most common offensive words before the text is saved.
+      In leaderboards, tap a player, or a challenge message, to <b>report</b> or <b>block</b> them.
+      A blocked player disappears only from your phone, without being told. After reports from 3 different people a name or group
+      is hidden from everyone; 2 are enough for a message. The developer reviews reports and may hide or delete content
+      and profiles that break the rules. You can also report by writing to <span class="todo">[CONTACT EMAIL]</span>.</p>
+  </section>
+
   <section id="en-basis">
     <h2><i>⚖️</i>Legal bases (GDPR)</h2>
     <ul>
       <li><b>Providing the service you ask for</b> (Art. 6(1)(b)): statistics, challenges, groups, leaderboards, backup.</li>
       <li><b>Consent</b> (Art. 6(1)(a)): notifications and reminders. You give it by turning them on and granting the phone or browser permission. You withdraw it by turning them off at any time.</li>
-      <li><b>Legitimate interest</b> (Art. 6(1)(f)): service security and the provider's technical logs.</li>
+      <li><b>Legitimate interest</b> (Art. 6(1)(f)): service security, the provider's technical logs, filtering and reports to protect other players.</li>
     </ul>
   </section>
 
@@ -436,6 +473,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
     <h2><i>⏳</i>How long we keep it</h2>
     <ul>
       <li><b>Daily and challenge results</b>: 24 months, then deleted automatically every night.</li>
+      <li><b>Reports</b>: 12 months, then deleted automatically.</li>
       <li><b>Website reminder</b>: while it is on. If the browser reports the address as no longer valid, it is deleted automatically.</li>
       <li><b>Name, challenges, groups, backup</b>: while you use the game or until you delete them.</li>
       <li><b>Provider technical logs</b>: a few days.</li>
