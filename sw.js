@@ -1,10 +1,9 @@
 /* Campanile — service worker: gioco offline + promemoria giornaliero */
-const VER = "campanile-2026-12-15h";
+const VER = "campanile-2026-12-15i";
 const APP = "app-" + VER;          // pagina, icone, librerie
 const DATA = "data-v1";            // comuni, sagome, province (cambiano di rado)
 const STATE = "campanile-state";   // stato per il promemoria, scritto dalla pagina
-const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "badge.png", "privacy.html"];
-const LIBS = ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
+const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "badge.png", "privacy.html", "fonts/fonts.css", "fonts/Fredoka-500-latin.woff2", "fonts/Fredoka-500-latin-ext.woff2", "fonts/Roboto-400-latin.woff2", "fonts/Roboto-400-latin-ext.woff2", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -12,7 +11,6 @@ self.addEventListener("install", e => {
     await app.addAll(SHELL);
     const data = await caches.open(DATA);
     await data.addAll(["comuni.json", "italia.json"]);
-    await Promise.all(LIBS.map(u => fetch(u, {mode:"cors"}).then(r => r.ok && app.put(u, r)).catch(() => {})));
     self.skipWaiting();
   })());
 });
@@ -48,7 +46,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // resto della app, librerie e font: copia salvata, altrimenti rete (e la salvo)
-  if (u.origin === location.origin || u.host === "unpkg.com" || u.host === "fonts.googleapis.com" || u.host === "fonts.gstatic.com") {
+  if (u.origin === location.origin) {
     e.respondWith((async () => {
       const hit = await caches.match(req);
       if (hit) return hit;
