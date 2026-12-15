@@ -6,7 +6,7 @@ name: App Android
 on:
   push:
     branches: [main]
-    paths: ["index.html", "privacy.html", "comuni.json", "italia.json", "shapes/**", "prov/**", "android/**", "capacitor.config.json", "package.json", ".github/workflows/android.yml"]
+    paths: ["index.html", "privacy.html", "comuni.json", "italia.json", "shapes/**", "prov/**", "android/**", "capacitor.config.json", "package.json", ".github/workflows/android.yml", "codemagic.yaml"]
   workflow_dispatch:
 
 jobs:
@@ -49,6 +49,13 @@ jobs:
         with:
           name: campanile-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Prova della versione release (R8, senza firma)
+        if: env.HAS_KEY != 'true'
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: AAB firmato per Google Play
         if: env.HAS_KEY == 'true'

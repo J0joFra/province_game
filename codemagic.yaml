@@ -1,0 +1,69 @@
+# Codemagic: costruisce l'app Android di Campanile firmata per Google Play.
+# Si avvia a mano dal sito di Codemagic ("Start new build") oppure con un tag che inizia per v (es. v1.0.1).
+#
+# Prima di avviarlo, una volta sola:
+#  1. Codemagic → Team settings → codemagic.yaml settings → Code signing identities → Android keystores:
+#     carica il file .keystore (o .jks), scrivi password, alias e password della chiave,
+#     e come "Reference name" scrivi esattamente: campanile_keystore
+#  2. (facoltativo, dopo il primo caricamento a mano su Play Console) pubblicazione automatica: vedi in fondo.
+workflows:
+  campanile-android:
+    name: Campanile · Android (Google Play)
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      android_signing:
+        - campanile_keystore
+      java: 21
+      node: latest          # Capacitor 9 vuole Node 24 o più recente
+      vars:
+        PACKAGE_NAME: "app.campanile.gioco"
+      # groups:
+      #   - google_play     # gruppo con GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (vedi in fondo)
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "v*"
+          include: true
+    scripts:
+      - name: Versioni
+        script: |
+          node --version
+          java -version
+      - name: Android SDK
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+          SDKM="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null || true; "$SDKM" --install "platforms;android-37" "build-tools;36.0.0" > /dev/null || true; fi
+      - name: File del gioco nell'app
+        script: |
+          npm ci
+          npm run sync
+      - name: AAB e APK firmati
+        script: |
+          # numero di versione: uno in più dell'ultimo su Google Play, se Codemagic può leggerlo; altrimenti il numero della build + 100
+          LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" 2>/dev/null || true)
+          if [ -n "$LATEST" ]; then export VERSION_CODE=$((LATEST + 1)); else export VERSION_CODE=$((BUILD_NUMBER + 100)); fi
+          echo "versionCode = $VERSION_CODE"
+          # la chiave caricata su Codemagic, con i nomi che usa android/app/build.gradle
+          export CAMPANILE_KEYSTORE="$CM_KEYSTORE_PATH"
+          export CAMPANILE_KEYSTORE_PASSWORD="$CM_KEYSTORE_PASSWORD"
+          export CAMPANILE_KEY_ALIAS="$CM_KEY_ALIAS"
+          export CAMPANILE_KEY_PASSWORD="$CM_KEY_PASSWORD"
+          cd android
+          ./gradlew bundleRelease assembleRelease --no-daemon
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/release/*.apk
+      - android/app/build/outputs/mapping/release/mapping.txt
+    # Pubblicazione automatica su Google Play (test interno, come bozza).
+    # Si attiva solo dopo aver caricato A MANO il primo AAB nella Play Console.
+    # Serve un service account Google Cloud con accesso alla Play Console: il suo JSON va in
+    # Codemagic → Environment variables, variabile GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (segreta) nel gruppo google_play.
+    # Poi togli il # dalle righe "groups" sopra e da quelle qui sotto.
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
+    #     submit_as_draft: true
