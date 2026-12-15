@@ -49,3 +49,48 @@ create table if not exists public.campanile_results (
 );
 alter table public.campanile_results enable row level security;
 revoke all on public.campanile_results from anon, authenticated;
+
+-- amici: giocatori, sfide, gruppi
+create table if not exists public.campanile_players (
+  dev text primary key check (length(dev) between 8 and 64),
+  name text not null check (length(name) between 1 and 20),
+  prov text check (prov ~ '^[A-Z]{2}$'),
+  reg text check (length(reg) <= 40),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.campanile_challenges (
+  code text primary key check (code ~ '^[a-z0-9]{6}$'),
+  dev text not null,
+  comune text not null check (comune ~ '^[0-9]{6}$'),
+  msg text check (length(msg) <= 80),
+  created_at timestamptz not null default now()
+);
+create index if not exists campanile_challenges_dev on public.campanile_challenges (dev, created_at desc);
+create table if not exists public.campanile_challenge_results (
+  code text not null references public.campanile_challenges(code) on delete cascade,
+  dev text not null,
+  tries smallint not null check (tries between 1 and 7),
+  won boolean not null,
+  created_at timestamptz not null default now(),
+  primary key (code, dev)
+);
+create table if not exists public.campanile_groups (
+  code text primary key check (code ~ '^[a-z0-9]{6}$'),
+  name text not null check (length(name) between 1 and 30),
+  dev text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.campanile_members (
+  code text not null references public.campanile_groups(code) on delete cascade,
+  dev text not null,
+  joined_at timestamptz not null default now(),
+  primary key (code, dev)
+);
+create index if not exists campanile_members_dev on public.campanile_members (dev);
+create index if not exists campanile_results_dev on public.campanile_results (dev, day);
+alter table public.campanile_players enable row level security;
+alter table public.campanile_challenges enable row level security;
+alter table public.campanile_challenge_results enable row level security;
+alter table public.campanile_groups enable row level security;
+alter table public.campanile_members enable row level security;
+revoke all on public.campanile_players, public.campanile_challenges, public.campanile_challenge_results, public.campanile_groups, public.campanile_members from anon, authenticated;

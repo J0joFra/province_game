@@ -20,6 +20,14 @@ Sito statico: nessun server, nessun database. Basta caricare questa cartella su 
 - Tabella `campanile_results`: per ogni giorno solo un codice casuale del telefono, il numero di tentativi e se è stato indovinato. Nessun dato personale.
 - Funzione `supabase/functions/campanile-stats`: salva il risultato del comune del giorno (non quelli dell'archivio) e restituisce percentuale di vittorie, media e distribuzione dei tentativi. Nella schermata del risultato compare "🌍 62% l'ha indovinato · media 3,4 · meglio del 40%".
 
+## Amici: sfide e classifiche (Supabase)
+Funzione `supabase/functions/campanile-social`, tabelle `campanile_players`, `campanile_challenges`, `campanile_challenge_results`, `campanile_groups`, `campanile_members`.
+- **Sfida un amico**: scegli un comune e mandi il link `?s=codice`. Chi lo apre gioca quel comune con gli stessi indizi e vede la classifica della sfida. Chi ha creato la sfida riceve +1 🧭 per ogni amico che la gioca (fino a 3 per sfida).
+- **Gruppi**: link di invito `?g=codice` o codice di 6 caratteri. Classifica con il risultato di oggi e i punti degli ultimi 7 giorni.
+- **Classifiche di provincia, regione e Italia**: ultimi 7 giorni. Compare solo chi sceglie di partecipare (nome + comune di casa).
+- **Punti**: comune del giorno indovinato = 7 − tentativi (6 al primo colpo, 1 al sesto o con il tentativo extra), perso = 0.
+- Il telefono è identificato da un codice casuale; sul server ci sono solo il nome scelto, la provincia/regione (se partecipi) e i risultati.
+
 ## Notifiche push (Supabase)
 Server: progetto Supabase `dati-json`, tutto con nomi `campanile*` per non toccare il resto.
 - `supabase/migrations/…_campanile_push.sql` — tabelle `campanile_push` (iscritti: indirizzo push, ora scelta, fuso orario, ultimo giorno giocato) e `campanile_config` (chiavi VAPID e codice per l'invio programmato). RLS attivo e nessun accesso pubblico: ci lavora solo la funzione.

@@ -87,7 +87,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 10px;-webkit-o
 .hint.open small{color:var(--goldt)}
 .hint.new{animation:pop .45s}
 .hint.buy{position:relative;cursor:pointer;color:inherit}
-.hint.buy em{position:absolute;right:4px;top:3px;font:600 10px var(--disp);font-style:normal;color:var(--goldt);background:var(--goldbg);border-radius:7px;padding:0 4px;line-height:1.5}
+.hint.buy em{font:600 10px var(--disp);font-style:normal;color:var(--goldt);background:var(--goldbg);border-radius:7px;padding:0 4px;letter-spacing:0}
 .gstat{font-size:12.5px;color:var(--ink2);margin-top:7px;min-height:17px}
 .gstat b{color:var(--ink)}
 @keyframes pop{50%{transform:scale(1.07)}}
@@ -167,7 +167,7 @@ a.btn{text-decoration:none}
 .opt.ko{background:var(--badbg);border-color:var(--bad)}
 /* navigazione stile Android */
 .tabs{display:flex;background:var(--s1);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
-.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:var(--ink3);position:relative}
+.tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:var(--ink3);position:relative}
 .tabs button i.ic{width:60px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s}
 .tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{color:var(--ink)}
@@ -198,6 +198,44 @@ a.btn{text-decoration:none}
 .reg .bar i{display:block;height:100%;background:var(--ok)}
 .reg span:last-child{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
 .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin:0 0 6px;font-weight:500}
+
+/* amici: sfide, gruppi, classifiche */
+.amhead{display:flex;align-items:center;gap:8px;flex:none}
+.amhead .me{flex:1;display:flex;align-items:center;gap:8px;background:var(--s1);border-radius:14px;padding:8px 12px;font-size:14px;text-align:left;min-width:0}
+.amhead .me b{font-family:var(--disp);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amhead .me span{margin-left:auto;color:var(--ink3);font-size:12.5px;white-space:nowrap}
+.seg.big{background:var(--s1)}
+.seg.big button{height:40px}
+.alist{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+.alist .lbl{margin:6px 2px 0}
+.item{display:flex;align-items:center;gap:10px;background:var(--s1);border-radius:14px;padding:10px 12px;text-align:left;width:100%}
+.item .ic2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--s2);font-size:19px;flex:none}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font:600 15px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tx small{color:var(--ink2);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .rt{font:600 13px var(--disp);color:var(--ink2);white-space:nowrap}
+.item .rt.w{color:var(--okt)}.item .rt.l{color:var(--badt)}.item .rt.n{color:var(--act)}
+.empty{background:var(--s1);border-radius:14px;padding:18px 14px;text-align:center;color:var(--ink2);font-size:14px}
+.empty b{display:block;font:600 17px var(--disp);color:var(--ink);margin-bottom:4px}
+.lb{display:flex;flex-direction:column;gap:4px}
+.lb>div{display:grid;grid-template-columns:30px minmax(0,1fr) auto 46px;gap:8px;align-items:center;background:var(--s1);border-radius:12px;padding:8px 10px;font-size:14px}
+.modal .lb>div{background:var(--s2)}
+.lb .rk{font:700 15px var(--disp);color:var(--ink3);text-align:center}
+.lb .rk.r1{color:#f4b400}.lb .rk.r2{color:#9fb3c8}.lb .rk.r3{color:#d08a4b}
+.lb .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .td{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.lb .td.w{color:var(--okt)}.lb .td.l{color:var(--badt)}
+.lb .pt{font:700 16px var(--disp);text-align:right}
+.lb>div.me{outline:2px solid var(--act);outline-offset:-2px}
+.lb .gap{background:none!important;padding:0;text-align:center;color:var(--ink3);display:block}
+.chpick{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:14px;padding:10px;margin:10px 0}
+.chpick svg{width:64px;height:64px;flex:none}
+.chpick svg path{fill:var(--act);stroke:none}
+.chpick b{font:600 18px var(--disp);display:block}
+.chpick small{color:var(--ink2)}
+.minp{width:100%;height:46px;border-radius:12px;border:2px solid var(--s3);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;outline:none;margin-bottom:10px}
+.minp:focus{border-color:var(--act)}
+.chmsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:13px;color:var(--ink);background:var(--glass);padding:6px 10px;border-radius:12px;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* finestre (bottom sheet) */
 .modal{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal .sheet{background:var(--s1);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .25s ease-out}
@@ -280,6 +318,7 @@ a.btn{text-decoration:none}
   <nav class="tabs">
     <button data-v="oggi" class="on"><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i>Oggi<i class="dot hide" id="dOggi"></i></button>
     <button data-v="allena"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></i>Allenamento</button>
+    <button data-v="amici"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg></i>Amici</button>
     <button data-v="album"><i class="ic"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></i>Album</button>
   </nav>
 </div>
@@ -375,7 +414,7 @@ function hintsHtml(G) {
   const unl = G.unl || [];
   return `<div class="hints">` + h.map((x, i) => {
     const open = all || miss >= x.at || unl.includes(i);
-    if (!open) return `<button class="hint lock buy" data-h="${i}" aria-label="Sblocca ${x.n} per ${HINT_COST[i]} bussole"><small>${x.n}</small><b>🔒 ${x.at} ${x.at > 1 ? "errori" : "errore"}</b><em>${HINT_COST[i]}🧭</em></button>`;
+    if (!open) return `<button class="hint lock buy" data-h="${i}" aria-label="Sblocca ${x.n} per ${HINT_COST[i]} bussole"><small>${x.n} <em>${HINT_COST[i]}🧭</em></small><b>🔒 ${x.at} ${x.at > 1 ? "errori" : "errore"}</b></button>`;
     return `<div class="hint open ${!all && G._fresh && (miss === x.at || G._unlocked === i) ? "new" : ""}"><small>${x.n}</small><b>${esc(x.v)}</b></div>`;
   }).join("") + `</div>`;
 }
@@ -551,10 +590,11 @@ async function addNeighborQ(B) {
   const opts = shuffle([right, ...wrong], B.r);
   B.qs.push({q:`Quale di questi comuni confina con ${c.n}?`, o:opts.map(id => IDX[id] ? IDX[id].n : id), a:opts.indexOf(right)});
 }
+const bonusBus = n => ARCH ? 0 : n >= 3 ? 2 : n >= 2 ? 1 : 0;   // bussole dal bonus (non nell'archivio)
 function bonusHtml(B) {
   if (B.i >= B.qs.length) {
     const n = B.ans.filter(a => a && a.ok).length;
-    return `<div class="card bonus done"><div><h3>Bonus completati</h3><span class="muted">+${n * 15} XP</span></div><div class="stars">${"⭐".repeat(n)}${"☆".repeat(B.qs.length - n)}</div></div>`;
+    return `<div class="card bonus done"><div><h3>Bonus completati</h3><span class="muted">+${n * 15} XP${bonusBus(n) ? " · +" + bonusBus(n) + " 🧭" : ""}</span></div><div class="stars">${"⭐".repeat(n)}${"☆".repeat(B.qs.length - n)}</div></div>`;
   }
   const q = B.qs[B.i], a = B.ans[B.i];
   return `<div class="card bonus"><h3>Bonus ${B.i + 1}/${B.qs.length} ⭐</h3><div class="q">${esc(q.q)}</div><div class="opts">` +
@@ -609,7 +649,7 @@ async function renderOggi(fresh) {
     if (DB) await ensureBonusQs();
     h = await revealHtml(DG, !(DB && DB.qs.length && DB.i >= DB.qs.length));
     if (DB) h += bonusHtml(DB);
-    else h += `<div class="card bonus"><h3>Round bonus</h3><div class="row" style="align-items:center"><div class="q" style="margin:0">3 domande · ⭐ +15 XP l'una</div><button class="btn gold sm" id="bBonus" style="flex:none">Gioca</button></div></div>`;
+    else h += `<div class="card bonus"><h3>Round bonus</h3><div class="row" style="align-items:center"><div class="q" style="margin:0">3 domande · ⭐ XP e fino a 2 🧭</div><button class="btn gold sm" id="bBonus" style="flex:none">Gioca</button></div></div>`;
     h = `<div class="fill">${h}${stripHtml(DG)}</div>`;
     dock = ARCH ? `<div class="row"><button class="btn act" id="bArch">📚 Archivio</button><button class="btn ghost" id="bToday">Torna a oggi</button></div>
       <div class="count">Archivio · N° <b>${n}</b> del ${fmtDay(n)} · non conta per la serie</div>`
@@ -627,6 +667,8 @@ async function renderOggi(fresh) {
   if (DB && DB.qs.length) bindBonus(DB, () => { saveDaily(); renderOggi(); }, () => {
     const n = DB.ans.filter(a => a && a.ok).length;
     if (n === DB.qs.length) { S.perfectBonus = (S.perfectBonus||0) + 1; save(); }
+    const nb = bonusBus(n);
+    if (nb) addBus(nb, n >= 3 ? "3 domande bonus su 3!" : "2 domande bonus su 3");
   });
   bindJolly(DG, () => { saveDaily(); renderOggi(); });
   bindHints(DG, () => { saveDaily(); renderOggi(); });
@@ -1175,19 +1217,20 @@ function helpModal() {
     <p>Sbagli? Si sbloccano gli indizi: <b>regione</b> dopo 1 errore, <b>provincia</b> dopo 3 (da lì cerchi solo tra i comuni di quella provincia), <b>iniziale</b> dopo 5.</p>
     <p>Dopo 4 errori puoi giocare il <b>jolly mappa 🗺️</b>: una cartina della zona intorno al tuo ultimo tentativo, con tutti i nomi dei paesi. Il raggio è la distanza dal comune misterioso: il comune si trova lungo il cerchio. Costa 1 <b>bussola 🧭</b>. Guadagni una bussola per ogni comune del giorno indovinato e ogni 5 allenamenti superati.</p>
     <p>Finito il comune del giorno ci sono i <b>3 bonus ⭐</b>, poi puoi continuare con l'<b>Allenamento</b> infinito: scegli difficoltà, regione o i comuni vicino a casa tua.</p>
+    <p>Nella sezione <b>👥 Amici</b> puoi <b>sfidare un amico</b> con un comune scelto da te, creare un <b>gruppo</b> con la classifica del comune del giorno e vedere le <b>classifiche</b> della settimana nella tua provincia, nella tua regione e in Italia.</p>
     <p>Ti sei perso dei giorni? Li trovi nell'<b>📚 Archivio</b>. Dalle <b>⚙️ Impostazioni</b> attivi il promemoria giornaliero e scegli il tema. Dopo la prima apertura il gioco funziona anche <b>senza internet</b>.</p>
     <p>Ogni comune indovinato entra nel tuo <b>Album</b> e colora la mappa d'Italia. I punti XP ti fanno salire di titolo, da Turista a <b>Sindaco d'Italia</b>.</p><p style="font-size:12px">Confini dei comuni: ISTAT (CC-BY 3.0), openpolis. Immagini satellitari: Esri World Imagery. Popolazione e coordinate da open data.</p></div>`);
 }
 function homeModal(after) {
   modal(`<h2 class="serif">Il tuo comune</h2><p class="muted" style="text-align:left;margin-bottom:10px">Dove vivi? Resta salvato solo su questo dispositivo.</p><div class="inp" id="inpBox"><input id="q" placeholder="Cerca il tuo comune…" autocomplete="off"><button class="btn act" id="go">OK</button><div class="sug hide" id="sug"></div></div>`, m => {
-    bindInput({guesses:[]}, id => { S.home = id; save(); m.remove(); toast("🏡 " + IDX[id].n + " è casa tua"); after && after(); });
+    bindInput({guesses:[]}, id => { S.home = id; save(); m.remove(); toast("🏡 " + IDX[id].n + " è casa tua"); if (S.areaOn) pushProfile(); after && after(); });
     setTimeout(() => $("#q").focus(), 50);
   });
 }
 $("#bStats").onclick = statsModal;
 $("#bHelp").onclick = helpModal;
 $("#bLv").onclick = () => { const L = levelOf(S.xp); modal(`<h2 class="serif">🎖️ ${esc(L.name)}</h2><p class="muted" style="text-align:left">${S.xp} XP${L.hi ? " · prossimo titolo a " + L.hi + " XP" : " · titolo massimo!"}</p><div class="dist" style="margin-top:12px">${LEVELS.map(([x, n]) => `<div><span style="width:110px">${x <= S.xp ? "✅" : "⬜"} ${esc(n)}</span><span class="muted">${x} XP</span></div>`).join("")}</div>`); };
-$("#bBus").onclick = () => modal(`<h2 class="serif">🧭 Bussole: ${S.bus}</h2><div class="help"><p><b>Come si spendono</b></p><p>🗺️ <b>Jolly mappa</b> (dopo 4 errori) · 1 🧭<br>🔓 <b>Sblocca un indizio</b> subito: regione 1 🧭, provincia o iniziale 2 🧭 (tocca il riquadro 🔒)<br>➕ <b>Tentativo in più</b> quando sbagli il sesto · ${EXTRA_COST} 🧭<br>🔥 <b>Salva la serie</b> se salti un giorno · ${SAVE_COST} 🧭</p><p><b>Come si guadagnano</b></p><p>+1 per ogni <b>comune del giorno</b> indovinato<br>+1 ogni <b>5 allenamenti</b> superati (${(S.trainWins||0) % 5}/5)</p></div>`);
+$("#bBus").onclick = () => modal(`<h2 class="serif">🧭 Bussole: ${S.bus}</h2><div class="help"><p><b>Come si spendono</b></p><p>🗺️ <b>Jolly mappa</b> (dopo 4 errori) · 1 🧭<br>🔓 <b>Sblocca un indizio</b> subito: regione 1 🧭, provincia o iniziale 2 🧭 (tocca il riquadro 🔒)<br>➕ <b>Tentativo in più</b> quando sbagli il sesto · ${EXTRA_COST} 🧭<br>🔥 <b>Salva la serie</b> se salti un giorno · ${SAVE_COST} 🧭</p><p><b>Come si guadagnano</b></p><p>+1 con <b>2 domande bonus su 3</b>, +2 con <b>3 su 3</b><br>+1 per ogni <b>amico che gioca la tua sfida</b> (fino a 3 per sfida)<br>+1 per ogni <b>comune del giorno</b> indovinato<br>+1 ogni <b>5 allenamenti</b> superati (${(S.trainWins||0) % 5}/5)</p></div>`);
 
 /* ===== coriandoli ===== */
 function confetti(k) {
@@ -1203,13 +1246,298 @@ function confetti(k) {
   })();
 }
 
+
+/* ===== AMICI: sfide, gruppi, classifiche (Supabase, funzione campanile-social) ===== */
+const SOCIAL_FN = "https://noleeodnpfautgbhpmdv.supabase.co/functions/v1/campanile-social";
+async function social(body) {
+  const r = await fetch(SOCIAL_FN, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({dev:S.dev}, body))});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "rete");
+  return d;
+}
+if (!S.ch) S.ch = {};            // sfide ricevute: {code: {id, from, msg, g, done, won, j, u, sent}}
+if (!S.chClaim) S.chClaim = {};  // bussole già prese per le tue sfide
+if (!S.am) S.am = {tab:"ch", area:"prov"};
+let CH = null, CG = null, AMV = 0;
+const myName = () => S.name || (S.rem && S.rem.nick) || "";
+const offlineToast = () => toast("📶 Serve internet per sfide e classifiche");
+function profileBody() {
+  const H = S.areaOn && S.home ? IDX[S.home] : null;
+  return {a:"profile", name:myName(), prov:H ? H.s : null, reg:H ? PROV[H.s].reg : null};
+}
+async function pushProfile() { if (myName()) { try { await social(profileBody()); } catch (e) {} } }
+function nameModal(then, why) {
+  const m = modal(`<h2>👤 Come ti chiami?</h2><p class="muted" style="text-align:left;margin-bottom:10px">${why || "Il nome che vedranno i tuoi amici nelle sfide e nelle classifiche."}</p>
+    <input class="minp" id="nmIn" maxlength="20" placeholder="Il tuo nome o soprannome" value="${esc(myName())}" autocomplete="nickname"><button class="btn act full" id="nmOk">Salva</button>`);
+  const inp = m.querySelector("#nmIn"); setTimeout(() => inp.focus(), 60);
+  const ok = async () => {
+    const v = inp.value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+    if (!v) { inp.focus(); return toast("Scrivi un nome"); }
+    S.name = v; if (!S.rem.nick) S.rem.nick = v; save(); syncReminder(); m.remove();
+    try { await social(profileBody()); } catch (e) {}
+    then && then();
+  };
+  m.querySelector("#nmOk").onclick = ok; inp.onkeydown = e => { if (e.key === "Enter") ok(); };
+}
+const needName = (then, why) => myName() ? then() : nameModal(then, why);
+async function shareLink(url, text, title) {
+  try { if (navigator.share) { await navigator.share({title, text, url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text + " " + url); toast("Link copiato: incollalo su WhatsApp!"); } catch (e) { toast(url); }
+}
+const lbRows = rows => `<div class="lb">` + rows.map((r, i) => r === "gap" ? `<div class="gap">⋯</div>` : `<div class="${r.me ? "me" : ""}"><span class="rk r${r.rk}">${r.rk}</span><span class="nm">${esc(r.name)}${r.me ? " (tu)" : ""}</span><span class="td ${r.tdc || ""}">${r.td || ""}</span><span class="pt">${r.pt}</span></div>`).join("") + `</div>`;
+
+/* ---------- vista Amici ---------- */
+async function renderAmici() {
+  const v = ++AMV, tab = S.am.tab;
+  const tabs = [["ch", "⚔️ Sfide"], ["gr", "👥 Gruppi"], ["lb", "🏆 Classifiche"]];
+  $("#view").innerHTML = `<div class="fill">
+    <div class="amhead"><button class="me" id="amName">👤 <b>${myName() ? esc(myName()) : "Scegli il tuo nome"}</b><span>✎ modifica</span></button></div>
+    <div class="seg big" id="amTabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="alist" id="amList"><p class="muted" style="padding:30px 0">Carico…</p></div></div>`;
+  const dock = {
+    ch:`<button class="btn act full" id="amNewCh">⚔️ Sfida un amico</button><div class="count">Scegli un comune e manda il link: +1 🧭 per ogni amico che lo gioca</div>`,
+    gr:`<div class="row"><button class="btn act" id="amNewG">➕ Crea gruppo</button><button class="btn ghost" id="amJoinG">🔗 Ho un codice</button></div><div class="count">Classifica del comune del giorno con i tuoi amici</div>`,
+    lb:`<div class="seg" id="amArea">${[["prov", "Provincia"], ["reg", "Regione"], ["it", "Italia"]].map(([k, l]) => `<button data-z="${k}" class="${S.am.area === k ? "on" : ""}">${l}</button>`).join("")}</div><div class="count">Ultimi 7 giorni · comune del giorno: 6 punti al primo colpo, 1 al sesto</div>`,
+  }[tab];
+  $("#dock").innerHTML = dock;
+  $("#amName").onclick = () => nameModal(renderAmici);
+  $("#amTabs").querySelectorAll("button").forEach(b => b.onclick = () => { S.am.tab = b.dataset.t; save(); renderAmici(); });
+  if (tab === "ch") $("#amNewCh").onclick = () => needName(chCreateModal, "Il tuo amico vedrà chi lo sta sfidando.");
+  if (tab === "gr") { $("#amNewG").onclick = () => needName(groupCreateModal); $("#amJoinG").onclick = () => needName(groupJoinModal); }
+  if (tab === "lb") $("#amArea").querySelectorAll("button").forEach(b => b.onclick = () => { S.am.area = b.dataset.z; save(); renderAmici(); });
+  const L = () => v === AMV && VIEW === "amici" ? $("#amList") : null;
+  try {
+    if (tab === "ch") await fillChallenges(L);
+    else if (tab === "gr") await fillGroups(L);
+    else await fillArea(L);
+  } catch (e) {
+    const el = L(); if (el) el.innerHTML = `<div class="empty"><b>📶 Niente connessione</b>Sfide e classifiche hanno bisogno di internet.</div>`;
+  }
+}
+async function fillChallenges(L) {
+  const recv = Object.entries(S.ch).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  let mine = [], off = false;
+  if (myName() || Object.keys(S.chClaim).length) { try { mine = (await social({a:"ch_mine"})).rows || []; } catch (e) { off = true; } }
+  // +1 bussola per ogni amico che ha giocato una tua sfida (massimo 3 per sfida)
+  let gain = 0;
+  mine.forEach(r => { const had = S.chClaim[r.code] || 0, now = Math.min(3, r.plays); if (now > had) { gain += now - had; S.chClaim[r.code] = now; } });
+  if (gain) { save(); addBus(gain, gain === 1 ? "un amico ha giocato la tua sfida" : gain + " amici hanno giocato le tue sfide"); }
+  const el = L(); if (!el) return;
+  let h = "";
+  if (recv.length) {
+    h += `<div class="lbl">Sfide ricevute</div>` + recv.map(([code, c]) => {
+      const st = !c.done ? ["n", "da giocare"] : c.won ? ["w", "✓ " + c.g.length + "/" + MAXT] : ["l", "✗"];
+      return `<button class="item" data-rc="${code}"><span class="ic2">⚔️</span><span class="tx"><b>Da ${esc(c.from)}</b><small>${c.done ? esc(IDX[c.id] ? IDX[c.id].n : "") : c.msg ? "💬 " + esc(c.msg) : "Indovina il comune dalla sagoma"}</small></span><span class="rt ${st[0]}">${st[1]}</span></button>`;
+    }).join("");
+  }
+  if (mine.length) {
+    h += `<div class="lbl">Le tue sfide</div>` + mine.map(r => `<button class="item" data-mc="${r.code}"><span class="ic2">🎯</span><span class="tx"><b>${esc(IDX[r.comune] ? IDX[r.comune].n : r.comune)}</b><small>${r.plays ? `${r.plays} ${r.plays === 1 ? "amico" : "amici"} · ${r.wins} ${r.wins === 1 ? "l'ha" : "l'hanno"} indovinato${r.best ? " · migliore " + r.best + "/" + MAXT : ""}` : "Nessuno l'ha ancora giocata"}</small></span><span class="rt">›</span></button>`).join("");
+  }
+  if (off) h += `<p class="muted" style="margin-top:6px">📶 Senza internet non vedo i risultati delle tue sfide</p>`;
+  if (!h) h = `<div class="empty"><b>⚔️ Sfida i tuoi amici</b>Scegli un comune (magari il tuo paese!), manda il link su WhatsApp e guarda chi lo indovina in meno tentativi.</div>`;
+  el.innerHTML = h;
+  el.querySelectorAll("[data-rc]").forEach(b => b.onclick = () => { const c = S.ch[b.dataset.rc]; if (c.done) chBoardModal(b.dataset.rc, c.id, false); else openChallenge(b.dataset.rc); });
+  el.querySelectorAll("[data-mc]").forEach(b => b.onclick = () => { const r = mine.find(x => x.code === b.dataset.mc); chBoardModal(r.code, r.comune, true); });
+}
+async function chBoardModal(code, id, mine) {
+  const c = IDX[id];
+  const m = modal(`<h2>${mine ? "🎯 La tua sfida" : "⚔️ Sfida di " + esc((S.ch[code] || {}).from || "un amico")}</h2><p class="muted" style="text-align:left;margin:-4px 0 10px">${esc(c ? c.n + " · " + PROV[c.s].n : "")}</p><div id="chb"><p class="muted">Carico…</p></div>
+    ${mine ? `<button class="btn act full" id="chShare" style="margin-top:12px">📤 Manda di nuovo il link</button>` : `<button class="btn act full" id="chNew" style="margin-top:12px">⚔️ Sfida anche tu</button>`}`);
+  const sb = m.querySelector("#chShare"); if (sb) sb.onclick = () => shareChallenge(code);
+  const nb = m.querySelector("#chNew"); if (nb) nb.onclick = () => { m.remove(); needName(chCreateModal); };
+  try {
+    const rows = (await social({a:"ch_board", code})).rows || [];
+    let rk = 0;
+    m.querySelector("#chb").innerHTML = rows.length ? lbRows(rows.map(r => ({name:r.name, me:r.me, rk:++rk, td:"", pt:r.won ? r.tries + "/" + MAXT : "✗"})))
+      : `<div class="empty">Nessuno l'ha ancora giocata. Manda il link!</div>`;
+  } catch (e) { m.querySelector("#chb").innerHTML = `<div class="empty">📶 Serve internet per vedere i risultati</div>`; }
+}
+function chCreateModal() {
+  let pick = null;
+  const m = modal(`<h2>⚔️ Sfida un amico</h2><p class="muted" style="text-align:left;margin-bottom:10px">Scegli un comune: il tuo amico dovrà riconoscerlo dalla sagoma, con gli stessi indizi del gioco.</p>
+    <div class="inp" id="inpBox"><input id="q" placeholder="Cerca un comune…" autocomplete="off"><button class="btn ghost" id="go">OK</button><div class="sug hide" id="sug"></div></div>
+    <button class="btn ghost sm full" id="chRnd" style="margin-top:8px">🎲 Scegli tu a caso</button>
+    <div id="chSel"></div>`, mm => {
+    const show = async id => {
+      pick = id; const c = IDX[id], sh = await getShape(id);
+      mm.querySelector("#chSel").innerHTML = `<div class="chpick">${sh ? `<svg viewBox="-2 -2 ${sh[0] + 4} ${sh[1] + 4}"><path d="${sh[2]}"/></svg>` : ""}<div><b>${esc(c.n)}</b><small>${esc(PROV[c.s].n)} · ${fmtPop(c.p)} abitanti</small></div></div>
+        <input class="minp" id="chMsg" maxlength="80" placeholder="Un messaggio per il tuo amico (facoltativo)"><button class="btn act full" id="chGo">📤 Crea e manda la sfida</button>`;
+      mm.querySelector("#chGo").onclick = async () => {
+        const b = mm.querySelector("#chGo"); b.disabled = true; b.textContent = "Creo la sfida…";
+        try {
+          const {code} = await social({a:"ch_create", comune:pick, msg:mm.querySelector("#chMsg").value.trim()});
+          S.chClaim[code] = 0; save(); mm.remove(); await shareChallenge(code);
+          if (VIEW === "amici") renderAmici();
+        } catch (e) { b.disabled = false; b.textContent = "📤 Crea e manda la sfida"; e.message === "rete" || e.message === "Failed to fetch" ? offlineToast() : toast("Errore: " + e.message); }
+      };
+    };
+    bindInput({guesses:[]}, id => show(id));
+    mm.querySelector("#chRnd").onclick = () => show(POOL[Math.floor(Math.random() * POOL.length)]);
+    setTimeout(() => $("#q") && $("#q").focus(), 60);
+  });
+}
+const challengeUrl = code => APP_URL() + "?s=" + code;
+function shareChallenge(code) {
+  return shareLink(challengeUrl(code), `⚔️ ${myName() || "Un amico"} ti sfida su Campanile: riconosci questo comune dalla sagoma?`, "Sfida su Campanile");
+}
+/* ---------- partita di una sfida ricevuta ---------- */
+async function openChallenge(code) {
+  if (!S.ch[code]) {
+    let d;
+    try { d = await social({a:"ch_get", code}); } catch (e) { return e.message === "sfida non trovata" ? toast("Sfida non trovata: controlla il link") : offlineToast(); }
+    if (d.mine) { go("amici"); return chBoardModal(code, d.comune, true); }
+    if (!IDX[d.comune]) return toast("Sfida non valida");
+    S.ch[code] = {id:d.comune, from:d.from, msg:d.msg || "", g:[], done:false, won:false, t:Date.now()}; save();
+  }
+  CH = code; CG = null;
+  needName(() => go("sfida"), `Scegli il nome che vedrà ${esc(S.ch[code].from)} nella classifica della sfida.`);
+}
+function loadCG() {
+  const c = S.ch[CH]; CG = newGame(c.id, "sfida");
+  CG.guesses = c.g.slice(); CG.done = c.done; CG.won = c.won; CG.jolly = !!c.j; CG.unl = (c.u || []).slice();
+}
+function saveCG() { Object.assign(S.ch[CH], {g:CG.guesses, done:CG.done, won:CG.won, j:!!CG.jolly, u:CG.unl || []}); save(); }
+async function renderSfida(fresh) {
+  if (!CH || !S.ch[CH]) return go("amici");
+  if (!CG || CG.id !== S.ch[CH].id) loadCG();
+  const c = S.ch[CH]; CG._fresh = fresh;
+  let h, dock;
+  const back = `<button class="skip" id="bBack">‹ Amici</button>`;
+  if (!CG.done) {
+    h = `<div class="play">${await shapeHtml(CG, "⚔️ Sfida di " + c.from, back + (c.msg ? `<span class="chmsg">💬 ${esc(c.msg)}</span>` : ""))}${hintsHtml(CG)}${guessRows(CG, fresh)}</div>`;
+    dock = dockPlay(CG);
+  } else {
+    h = `<div class="fill">${await revealHtml(CG)}<div class="card"><h3 class="lbl" style="margin:0 0 8px">⚔️ Classifica della sfida di ${esc(c.from)}</h3><div id="chb"><p class="muted">Carico…</p></div></div>${stripHtml(CG)}</div>`;
+    dock = `<div class="row"><button class="btn act" id="bChNew">⚔️ Sfida anche tu</button><button class="btn ghost" id="bBack2">‹ Amici</button></div>`;
+  }
+  $("#view").innerHTML = h; $("#dock").innerHTML = dock;
+  bindInput(CG, async id => {
+    applyGuess(CG, id);
+    if (CG.done) {
+      if (CG.won) { markFound(CG.id); addXp(Math.max(1, MAXT + 1 - CG.guesses.length) * 8); confetti(.6); }
+      else addXp(3);
+      c.sent = false;
+    }
+    saveCG(); await renderSfida(true);
+    if (CG.done) $("#view").scrollTop = 0; else $("#q") && $("#q").focus();
+  });
+  bindJolly(CG, () => { saveCG(); renderSfida(); });
+  bindHints(CG, () => { saveCG(); renderSfida(); });
+  document.querySelectorAll("#bBack,#bBack2").forEach(b => b.onclick = () => go("amici"));
+  const nb = $("#bChNew"); if (nb) nb.onclick = () => needName(chCreateModal, "Il tuo amico vedrà chi lo sta sfidando.");
+  if (CG.done) {
+    const code = CH;
+    try {
+      if (!c.sent) { await social({a:"ch_result", code, tries:CG.guesses.length, won:CG.won}); c.sent = true; save(); }
+      const rows = (await social({a:"ch_board", code})).rows || [];
+      const el = $("#chb"); if (!el || CH !== code) return;
+      let rk = 0;
+      el.innerHTML = rows.length ? lbRows(rows.slice(0, 5).map(r => ({name:r.name, me:r.me, rk:++rk, pt:r.won ? r.tries + "/" + MAXT : "✗"}))) : `<p class="muted">Sei il primo a giocarla!</p>`;
+    } catch (e) { const el = $("#chb"); if (el) el.innerHTML = `<p class="muted">📶 Il risultato verrà inviato appena torni online</p>`; }
+  }
+}
+/* ---------- gruppi ---------- */
+async function fillGroups(L) {
+  const rows = (await social({a:"g_mine"})).rows || [];
+  S.groups = rows.map(r => ({code:r.code, name:r.name})); save();
+  const el = L(); if (!el) return;
+  if (!rows.length) { el.innerHTML = `<div class="empty"><b>👥 Gioca con i tuoi amici</b>Crea un gruppo (famiglia, colleghi, amici del bar…) e manda il link: ogni giorno vedete chi ha indovinato il comune in meno tentativi.</div>`; return; }
+  // classifica del primo gruppo direttamente in pagina, gli altri sotto
+  const first = rows[0];
+  const d = await social({a:"g_board", code:first.code});
+  const el2 = L(); if (!el2) return;
+  el2.innerHTML = `<div class="lbl">${esc(first.name)} · ${first.members} ${first.members === 1 ? "membro" : "membri"}</div>${groupBoard(d)}
+    <div class="row" style="margin-top:4px"><button class="btn ghost sm" data-inv="${first.code}">📤 Invita</button><button class="btn ghost sm" data-open="${first.code}">Dettagli</button></div>
+    ${rows.length > 1 ? `<div class="lbl">Altri gruppi</div>` + rows.slice(1).map(r => `<button class="item" data-open="${r.code}"><span class="ic2">👥</span><span class="tx"><b>${esc(r.name)}</b><small>${r.members} ${r.members === 1 ? "membro" : "membri"}</small></span><span class="rt">›</span></button>`).join("") : ""}`;
+  el2.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => inviteGroup(b.dataset.inv, first.name));
+  el2.querySelectorAll("[data-open]").forEach(b => b.onclick = () => groupModal(b.dataset.open));
+}
+function groupBoard(d) {
+  const rows = d.rows || []; let rk = 0, prev = null;
+  return lbRows(rows.map((r, i) => {
+    if (prev === null || r.pts !== prev) rk = i + 1; prev = r.pts;
+    const td = r.t_tries == null ? "oggi —" : r.t_won ? "oggi ✓ " + r.t_tries + "/" + MAXT : "oggi ✗";
+    return {name:r.name, me:r.me, rk, td, tdc:r.t_tries == null ? "" : r.t_won ? "w" : "l", pt:r.pts};
+  }));
+}
+const groupUrl = code => APP_URL() + "?g=" + code;
+const inviteGroup = (code, name) => shareLink(groupUrl(code), `👥 Entra nel gruppo "${name}" su Campanile: ogni giorno vediamo chi indovina il comune in meno tentativi!`, "Gruppo Campanile");
+async function groupModal(code) {
+  const m = modal(`<div id="gm"><p class="muted">Carico…</p></div>`);
+  try {
+    const d = await social({a:"g_board", code});
+    m.querySelector("#gm").innerHTML = `<h2>👥 ${esc(d.name)}</h2><p class="muted" style="text-align:left;margin:-4px 0 10px">Punti degli ultimi 7 giorni · codice <b style="color:var(--ink);letter-spacing:1px">${code}</b></p>${groupBoard(d)}
+      <div class="row" style="margin-top:12px"><button class="btn act" id="gInv">📤 Invita amici</button><button class="btn ghost" id="gLeave">Esci</button></div>`;
+    m.querySelector("#gInv").onclick = () => inviteGroup(code, d.name);
+    m.querySelector("#gLeave").onclick = async () => {
+      if (!confirm(`Vuoi uscire dal gruppo "${d.name}"?`)) return;
+      try { await social({a:"g_leave", code}); m.remove(); toast("Sei uscito dal gruppo"); renderAmici(); } catch (e) { offlineToast(); }
+    };
+  } catch (e) { m.querySelector("#gm").innerHTML = `<div class="empty">📶 Serve internet per vedere il gruppo</div>`; }
+}
+function groupCreateModal() {
+  const m = modal(`<h2>➕ Nuovo gruppo</h2><p class="muted" style="text-align:left;margin-bottom:10px">Dagli un nome, poi manda il link di invito ai tuoi amici.</p>
+    <input class="minp" id="gName" maxlength="30" placeholder="Es. Famiglia, Amici del bar…"><button class="btn act full" id="gOk">Crea e invita</button>`);
+  const inp = m.querySelector("#gName"); setTimeout(() => inp.focus(), 60);
+  m.querySelector("#gOk").onclick = async () => {
+    const name = inp.value.trim(); if (!name) return inp.focus();
+    try { const d = await social({a:"g_create", name}); m.remove(); S.am.tab = "gr"; save(); go("amici"); inviteGroup(d.code, d.name); }
+    catch (e) { e.message === "Failed to fetch" ? offlineToast() : toast("Errore: " + e.message); }
+  };
+}
+function groupJoinModal() {
+  const m = modal(`<h2>🔗 Entra in un gruppo</h2><p class="muted" style="text-align:left;margin-bottom:10px">Scrivi il codice di 6 caratteri che ti hanno mandato (oppure apri direttamente il loro link).</p>
+    <input class="minp" id="gCode" maxlength="6" placeholder="es. 5ywxw5" autocapitalize="off" autocomplete="off" style="letter-spacing:2px"><button class="btn act full" id="gOk">Entra</button>`);
+  const inp = m.querySelector("#gCode"); setTimeout(() => inp.focus(), 60);
+  m.querySelector("#gOk").onclick = () => { const c = inp.value.trim().toLowerCase(); if (!/^[a-z0-9]{6}$/.test(c)) return toast("Il codice ha 6 caratteri"); m.remove(); joinGroup(c); };
+}
+async function joinGroup(code) {
+  try { const d = await social({a:"g_join", code}); toast(`👥 Sei nel gruppo "${d.name}"`); S.am.tab = "gr"; save(); go("amici"); }
+  catch (e) { e.message === "gruppo non trovato" ? toast("Gruppo non trovato: controlla il codice") : offlineToast(); }
+}
+/* ---------- classifiche di provincia, regione, Italia ---------- */
+async function fillArea(L) {
+  const z = S.am.area, H = S.home ? IDX[S.home] : null;
+  const el0 = L(); if (!el0) return;
+  let head = "";
+  if (!S.areaOn || !H) {
+    head = `<div class="empty" style="text-align:left"><b>🏆 Entra in classifica</b>Partecipa con il tuo nome e il tuo comune: vedrai la tua posizione nella tua provincia, nella tua regione e in Italia.<button class="btn act full sm" id="arJoin" style="margin-top:10px">Partecipa</button></div>`;
+  }
+  if (z !== "it" && !H) { el0.innerHTML = head; bindAreaJoin(); return; }
+  const key = z === "prov" ? H.s : z === "reg" ? PROV[H.s].reg : "it";
+  const d = await social({a:"area", scope:z, key});
+  const el = L(); if (!el) return;
+  const title = z === "prov" ? "Provincia di " + PROV[H.s].n : z === "reg" ? PROV[H.s].reg : "Italia";
+  const rows = d.rows || [], out = [];
+  rows.forEach((r, i) => { if (i && r.rk > rows[i - 1].rk + 1) out.push("gap"); out.push({name:r.name, me:r.me, rk:r.rk, td:r.played + (r.played === 1 ? " giorno" : " giorni"), pt:r.pts}); });
+  el.innerHTML = head + `<div class="lbl">${esc(title)}${rows[0] ? " · " + rows[0].tot + " giocatori" : ""}</div>` +
+    (out.length ? lbRows(out) : `<div class="empty">Nessuno in classifica questa settimana: inizia tu!</div>`);
+  bindAreaJoin();
+}
+function bindAreaJoin() {
+  const b = $("#arJoin"); if (!b) return;
+  b.onclick = () => needName(() => {
+    const go2 = async () => { S.areaOn = true; save(); await pushProfile(); toast("🏆 Sei in classifica!"); renderAmici(); };
+    S.home ? go2() : homeModal(go2);
+  }, "Il nome che comparirà in classifica.");
+}
+/* ---------- link aperti: ?s=sfida, ?g=gruppo ---------- */
+function handleLinks() {
+  const u = new URL(location.href), s0 = u.searchParams.get("s"), g0 = u.searchParams.get("g");
+  if (!s0 && !g0) return;
+  u.searchParams.delete("s"); u.searchParams.delete("g"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+  document.querySelectorAll(".modal").forEach(m => m.remove());
+  if (s0 && /^[a-z0-9]{6}$/.test(s0)) openChallenge(s0);
+  else if (g0 && /^[a-z0-9]{6}$/.test(g0)) needName(() => joinGroup(g0), "Per entrare nel gruppo, scegli il nome che vedranno gli altri.");
+}
+
 /* ===== navigazione ===== */
 function go(v) {
   VIEW = v;
   $("#dock").classList.remove("hide");
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "sfida" && b.dataset.v === "amici")));
   $("#view").scrollTop = 0;
-  ({oggi:renderOggi, allena:renderAllena, album:renderAlbum})[v]();
+  ({oggi:renderOggi, allena:renderAllena, album:renderAlbum, amici:renderAmici, sfida:renderSfida})[v]();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b.dataset.v === "oggi" && ARCH) loadDaily(); go(b.dataset.v); });
 
@@ -1217,6 +1545,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b
   try { await loadData(); }
   catch(e) { $("#view").innerHTML = `<p class="muted" style="padding:60px 0">Non riesco a caricare i dati. Ricarica la pagina.</p>`; return; }
   renderLevel(); renderBus(); loadDaily(); go("oggi"); initOffline();
+  handleLinks();
   if (!S.seenHelp) { S.seenHelp = true; save(); helpModal(); } else checkStreakSave();
   sendPendingResult();
 })();
