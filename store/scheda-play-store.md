@@ -2,7 +2,9 @@
 
 File in questa cartella:
 - `grafica-1024x500.png` / `grafica-1024x500-en.png`: grafica in evidenza (italiano / inglese). Si rigenerano da `feature.html` / `feature-en.html`.
-- Icona: `../icon-512.png`. Screenshot: `../screenshots/` (1080×2340).
+- Icona: `../icon-512.png` (512×512 PNG).
+- Screenshot telefono: `screenshot-it/1..6.png` e `screenshot-en/1..6.png` (1080×1920, con didascalia). Si rigenerano da `screenshot.html` partendo dalle schermate in `raw/`.
+- Categoria: **Gioco → Quiz**. Tag: Quiz, Trivia, Geografia, Puzzle.
 
 Limiti di Google: titolo 30 caratteri, descrizione breve 80, descrizione completa 4000.
 
