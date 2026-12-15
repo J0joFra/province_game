@@ -1,7 +1,7 @@
 # Campanile su Google Play
 
 L'app è un progetto **Capacitor** (cartella `android/`): i file del gioco sono dentro l'app, non serve un dominio.
-Package: `app.campanile.gioco` (non si può cambiare dopo la prima pubblicazione).
+Package: `com.campanile.app` (non si può cambiare dopo la prima pubblicazione).
 
 ## 1. Provare l'app sul telefono (APK di prova)
 1. Su GitHub: **Actions → App Android → l'ultima esecuzione verde → Artifacts → campanile-debug-apk**.

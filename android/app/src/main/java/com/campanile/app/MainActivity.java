@@ -1,4 +1,4 @@
-package app.campanile.gioco;
+package com.campanile.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.campanile.gioco"
+    namespace = "com.campanile.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.campanile.gioco"
+        applicationId "com.campanile.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
         versionName "1.0"

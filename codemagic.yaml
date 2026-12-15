@@ -17,7 +17,7 @@ workflows:
       java: 21
       node: latest          # Capacitor 9 vuole Node 24 o più recente
       vars:
-        PACKAGE_NAME: "app.campanile.gioco"
+        PACKAGE_NAME: "com.campanile.app"
       # groups:
       #   - google_play     # gruppo con GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (vedi in fondo)
     triggering:
