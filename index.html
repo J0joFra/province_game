@@ -1691,7 +1691,7 @@ async function settingsModal() {
       <button class="btn ghost sm full" id="sBkLoad" style="margin-top:8px">📲 Ho un codice: recupera i dati</button></div>
     <div class="set"><h3>🔒 Privacy</h3><p style="margin-top:0">Sul server ci sono solo un codice anonimo del telefono, il nome e la provincia che scegli per le classifiche, i risultati e l'eventuale iscrizione alle notifiche.</p>
       ${Object.keys(S.blk).length ? `<p>🚫 Giocatori bloccati: <b>${Object.keys(S.blk).length}</b> · <button class="lnk" id="sUnblk">sblocca tutti</button></p>` : ""}
-      <div class="row"><a class="btn ghost sm" href="${NATIVE ? SITE + "privacy.html" : "privacy.html"}" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
+      <div class="row"><a class="btn ghost sm" href="${(NATIVE ? SITE : "") + "privacy.html?lang=" + LANG}" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
   const ub = m.querySelector("#sUnblk"); if (ub) ub.onclick = () => { S.blk = {}; save(); m.remove(); toast("Giocatori sbloccati"); settingsModal(); };
   m.querySelectorAll("#sLang button").forEach(b => b.onclick = () => { if (b.dataset.l !== LANG) setLang(b.dataset.l); });
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
@@ -1873,7 +1873,7 @@ function badText(s) {
   if (BAD3.test(t.replace(/[^a-z]+/g, " ").trim())) return true;
   return t.split(/[^a-z]+/).some(w => w && BAD2.test(w));
 }
-const RULES_URL = () => (NATIVE ? SITE : "") + "privacy.html#it-regole";
+const RULES_URL = () => (NATIVE ? SITE : "") + "privacy.html?lang=" + LANG + "#" + {it:"it-regole", en:"en-rules", fr:"fr-regles", es:"es-reglas"}[LANG];
 const rulesNote = () => `<p class="rulesn">Niente parolacce, insulti, bestemmie o dati personali: i contenuti offensivi si possono segnalare e vengono nascosti. <a href="${RULES_URL()}" target="_blank" rel="noopener">Regole della community</a></p>`;
 const modErr = e => /non adatto/.test(e.message) ? toast("🚫 Contiene parole non ammesse: scrivi qualcos'altro") : e.message === "rete" || e.message === "Failed to fetch" ? offlineToast() : toast("Errore: " + e.message);
 /* giocatori bloccati (solo su questo telefono): nomi e messaggi nascosti */

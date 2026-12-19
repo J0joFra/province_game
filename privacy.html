@@ -9,14 +9,15 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>
-  /* tema come nel gioco ("campanile-theme": auto / light / dark) e lingua (?lang=en o quella del telefono) */
+  /* tema come nel gioco ("campanile-theme": auto / light / dark) e lingua (?lang=it|en|fr|es, quella scelta nel gioco o quella del telefono) */
   (function () {
     var d = document.documentElement, t = "auto";
     try { t = localStorage.getItem("campanile-theme") || "auto"; } catch (e) {}
     d.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
-    var q = new URLSearchParams(location.search).get("lang");
-    var l = q || ((navigator.language || "it").slice(0, 2) === "it" ? "it" : "en");
-    d.dataset.l = l === "en" ? "en" : "it"; d.lang = d.dataset.l;
+    var L = ["it", "en", "fr", "es"], q = new URLSearchParams(location.search).get("lang"), s = null;
+    try { s = localStorage.getItem("campanile-lang"); } catch (e) {}
+    var n = (navigator.language || "it").slice(0, 2).toLowerCase(), l = L.indexOf(q) >= 0 ? q : L.indexOf(s) >= 0 ? s : L.indexOf(n) >= 0 ? n : "en";
+    d.dataset.l = l; d.lang = l;
   })();
 </script>
 <style>
@@ -100,10 +101,9 @@ footer hr{border:0;border-top:1px solid var(--line);margin:0 0 14px}
   .nav,.lang,.toc{display:none} .top{background:none;color:#000} .top .sun,.top .town{display:none} .top .in{padding:0 0 10px}
   .kicker,.top h1 small,.top .sub{color:#333} section{break-inside:avoid-page} .tw{overflow:visible} .tbl{min-width:0}
 }
-[lang-block]{display:none}
-html[data-l="it"] [lang-block="it"], html[data-l="en"] [lang-block="en"]{display:block}
-html[data-l="it"] span[lang-block="it"], html[data-l="en"] span[lang-block="en"]{display:inline}
-html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display:none!important}
+[lang-block]{display:none!important}
+html[data-l="it"] [lang-block="it"], html[data-l="en"] [lang-block="en"], html[data-l="fr"] [lang-block="fr"], html[data-l="es"] [lang-block="es"]{display:block!important}
+html[data-l="it"] span[lang-block="it"], html[data-l="en"] span[lang-block="en"], html[data-l="fr"] span[lang-block="fr"], html[data-l="es"] span[lang-block="es"]{display:inline!important}
 </style>
 </head>
 <body>
@@ -122,17 +122,21 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
     <div>
       <div class="kicker" lang-block="it">Informativa sulla privacy</div>
       <div class="kicker" lang-block="en">Privacy policy</div>
-      <h1>Campanile<small lang-block="it" class="b">il comune del giorno</small><small lang-block="en" class="b">the Italian town of the day</small></h1>
-      <div class="sub" lang-block="it">Ultimo aggiornamento: 15 dicembre 2026 · vale per l'app Android e per il sito</div>
-      <div class="sub" lang-block="en">Last updated: 15 December 2026 · applies to the Android app and the website</div>
+      <div class="kicker" lang-block="fr">Politique de confidentialité</div>
+      <div class="kicker" lang-block="es">Política de privacidad</div>
+      <h1>Campanile<small lang-block="it" class="b">il comune del giorno</small><small lang-block="en" class="b">the Italian town of the day</small><small lang-block="fr" class="b">la commune italienne du jour</small><small lang-block="es" class="b">el municipio italiano del día</small></h1>
+      <div class="sub" lang-block="it">Ultimo aggiornamento: 19 dicembre 2026 · vale per l'app Android e per il sito</div>
+      <div class="sub" lang-block="en">Last updated: 19 December 2026 · applies to the Android app and the website</div>
+      <div class="sub" lang-block="fr">Dernière mise à jour : 19 décembre 2026 · vaut pour l'appli Android et pour le site</div>
+      <div class="sub" lang-block="es">Última actualización: 19 de diciembre de 2026 · vale para la app Android y para la web</div>
     </div>
   </div>
 </header>
 
 <div class="nav">
-  <a class="back" id="back" href="./"><span aria-hidden="true">←</span> <span lang-block="it">Torna al gioco</span><span lang-block="en">Back to the game</span></a>
+  <a class="back" id="back" href="./"><span aria-hidden="true">←</span> <span lang-block="it">Torna al gioco</span><span lang-block="en">Back to the game</span><span lang-block="fr">Retour au jeu</span><span lang-block="es">Volver al juego</span></a>
   <div class="lang" role="group" aria-label="Lingua / Language">
-    <button type="button" data-set="it">Italiano</button><button type="button" data-set="en">English</button>
+    <button type="button" data-set="it">IT</button><button type="button" data-set="en">EN</button><button type="button" data-set="fr">FR</button><button type="button" data-set="es">ES</button>
   </div>
 </div>
 
@@ -176,7 +180,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
       <tr><td>Nome scelto, provincia di casa, codici di sfide e gruppi</td><td>Mostrarli nel gioco e inviarli solo per le funzioni con gli amici</td></tr>
       <tr><td>Codice casuale del dispositivo</td><td>Collegare al tuo dispositivo i dati sul server, senza account</td></tr>
       <tr><td>Giocatori che hai bloccato</td><td>Nascondere i loro nomi e messaggi su questo dispositivo</td></tr>
-      <tr><td>Tema chiaro o scuro (<code>campanile-theme</code>)</td><td>Ricordare la tua scelta</td></tr>
+      <tr><td>Tema chiaro o scuro (<code>campanile-theme</code>) e lingua (<code>campanile-lang</code>)</td><td>Ricordare la tua scelta</td></tr>
       <tr><td>Copia della pagina, dei comuni e delle sagome (cache)</td><td>Far funzionare il gioco senza internet</td></tr>
       <tr><td>Stato per il promemoria (cache <code>campanile-state</code>, solo sito)</td><td>Non avvisarti se hai già giocato e scrivere il testo della notifica</td></tr>
     </table></div>
@@ -372,7 +376,7 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
       <tr><td>Chosen name, home province, challenge and group codes</td><td>Show them in the game, and send them only for features with friends</td></tr>
       <tr><td>Random device code</td><td>Link server data to your device without an account</td></tr>
       <tr><td>Players you blocked</td><td>Hide their names and messages on this device</td></tr>
-      <tr><td>Light or dark theme (<code>campanile-theme</code>)</td><td>Remember your choice</td></tr>
+      <tr><td>Light or dark theme (<code>campanile-theme</code>) and language (<code>campanile-lang</code>)</td><td>Remember your choice</td></tr>
       <tr><td>Copy of the page, towns and outlines (cache)</td><td>Let the game work offline</td></tr>
       <tr><td>Reminder state (<code>campanile-state</code> cache, website only)</td><td>Skip the reminder if you already played, and write its text</td></tr>
     </table></div>
@@ -528,10 +532,404 @@ html[data-l="it"] [lang-block="en"], html[data-l="en"] [lang-block="it"]{display
   </section>
 </main>
 
+<!-- =========================== FRANÇAIS =========================== -->
+<main lang-block="fr">
+  <div class="tldr">
+    <h2>En bref</h2>
+    <ul>
+      <li>Pas besoin de compte, d'e-mail, de numéro de téléphone ni de mot de passe. Le jeu ne te connaît que par un <b>code aléatoire</b> créé sur ton appareil.</li>
+      <li>Presque tout reste <b>sur ton appareil</b>. Notre serveur, en Europe, ne reçoit que les données des fonctions que tu utilises : statistiques du jour, défis et groupes avec tes amis, classements, rappels et code de sauvegarde.</li>
+      <li>Le <b>nom</b> que tu choisis est facultatif et visible par les autres joueurs. N'utilise pas tes vrais nom et prénom.</li>
+      <li>Pas de publicité, pas de statistiques d'utilisation, pas de cookies de suivi, pas de vente de données.</li>
+      <li>Tu peux <b>tout effacer</b> depuis <i>Paramètres → Confidentialité</i> à tout moment.</li>
+    </ul>
+    <div class="chips">
+      <span class="chip"><b>✓</b> Sans compte</span><span class="chip"><b>✓</b> Sans pub</span>
+      <span class="chip"><b>✓</b> Sans suivi</span><span class="chip"><b>✓</b> Serveurs dans l'UE</span><span class="chip"><b>✓</b> Effacement en un geste</span>
+    </div>
+  </div>
+  <ul class="toc">
+    <li><a href="#fr-controller">Responsable</a></li><li><a href="#fr-local">Sur ton appareil</a></li><li><a href="#fr-server">Sur le serveur</a></li>
+    <li><a href="#fr-visible">Qui voit quoi</a></li><li><a href="#fr-regles">Règles</a></li><li><a href="#fr-basis">Bases juridiques</a></li><li><a href="#fr-providers">Prestataires</a></li>
+    <li><a href="#fr-app">Appli Android</a></li><li><a href="#fr-retention">Conservation</a></li><li><a href="#fr-delete">Effacement</a></li>
+    <li><a href="#fr-rights">Tes droits</a></li><li><a href="#fr-children">Mineurs</a></li>
+  </ul>
+
+  <section id="fr-controller">
+    <h2><i>👤</i>Qui est responsable</h2>
+    <p>Le responsable du traitement est <span class="todo">[NOM ET PRÉNOM]</span> (« le développeur »). Pour toute question sur cette politique ou pour exercer tes droits,
+      écris à <span class="todo">[E-MAIL DE CONTACT]</span>.
+      Tu peux aussi signaler des problèmes du jeu sur <a href="https://github.com/J0joFra/province_game/issues">GitHub</a>, mais n'y publie pas de données personnelles : les signalements sont publics.</p>
+  </section>
+
+  <section id="fr-local">
+    <h2><i>📱</i>Ce qui reste sur ton appareil</h2>
+    <p>Le jeu fonctionne sur ton appareil et enregistre ta progression dans son stockage local (<code>localStorage</code> et le cache de l'appli ou du navigateur).
+      Ces données ne sont envoyées à personne, sauf quand tu utilises les fonctions décrites dans la section suivante.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Quoi</th><th>Pourquoi</th></tr>
+      <tr><td>Parties jouées, communes trouvées, album, série, pièces et boussoles, missions, préférences (<code>campanile-v1</code>)</td><td>Se souvenir de ta progression</td></tr>
+      <tr><td>Nom choisi, province de chez toi, codes des défis et des groupes</td><td>Les afficher dans le jeu, et les envoyer seulement pour les fonctions avec les amis</td></tr>
+      <tr><td>Code aléatoire de l'appareil</td><td>Relier les données du serveur à ton appareil sans compte</td></tr>
+      <tr><td>Joueurs que tu as bloqués</td><td>Masquer leurs noms et messages sur cet appareil</td></tr>
+      <tr><td>Thème clair ou sombre (<code>campanile-theme</code>) et langue (<code>campanile-lang</code>)</td><td>Se souvenir de ton choix</td></tr>
+      <tr><td>Copie de la page, des communes et des silhouettes (cache)</td><td>Faire fonctionner le jeu hors ligne</td></tr>
+      <tr><td>État du rappel (cache <code>campanile-state</code>, site seulement)</td><td>Sauter le rappel si tu as déjà joué, et en écrire le texte</td></tr>
+    </table></div>
+    <p class="muted">Le jeu n'utilise pas de cookies. Il ne lit pas ta position, tes contacts, tes photos, ton micro ni ta caméra.</p>
+  </section>
+
+  <section id="fr-server">
+    <h2><i>☁️</i>Ce qui arrive sur le serveur et pourquoi</h2>
+    <p>Certaines fonctions ont besoin d'un serveur. Toutes les données sont liées uniquement au <b>code aléatoire de l'appareil</b> et ne contiennent ni e-mail, ni numéro de téléphone,
+      ni position, ni identifiant publicitaire.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Fonction</th><th>Données envoyées</th><th>Quand</th></tr>
+      <tr><td>Statistiques du jour (« combien l'ont devinée »)</td><td>Code de l'appareil, jour, nombre d'essais, gagné ou perdu</td><td><span class="tag need">automatique</span> à la fin de la partie du jour, si tu es en ligne</td></tr>
+      <tr><td>Profil pour les amis et les classements</td><td>Nom choisi (20 caractères maximum). Province et région de chez toi, seulement si tu actives les classements par zone</td><td><span class="tag opt">facultatif</span> si tu choisis un nom</td></tr>
+      <tr><td>Défis avec les amis</td><td>Commune choisie, message facultatif (80 caractères maximum), résultats des personnes qui le jouent</td><td><span class="tag opt">facultatif</span> si tu crées ou joues un défi</td></tr>
+      <tr><td>Groupes</td><td>Nom du groupe, qui l'a créé et qui en fait partie (par code de l'appareil)</td><td><span class="tag opt">facultatif</span> si tu crées ou rejoins un groupe</td></tr>
+      <tr><td>Rappel du site</td><td>Adresse push du navigateur (fournie par le navigateur, elle ne contient pas ton nom), heure choisie, fuseau horaire, dernier jour joué</td><td><span class="tag opt">facultatif</span> si tu actives le rappel sur le site</td></tr>
+      <tr><td>Signalements</td><td>Qui signale (code de l'appareil), ce qui est signalé et une copie du texte</td><td><span class="tag opt">facultatif</span> si tu touches « Signaler »</td></tr>
+      <tr><td>Code de sauvegarde</td><td>Copie complète de ta progression, nom et commune de chez toi compris, protégée par un code de 10 caractères</td><td><span class="tag opt">facultatif</span> si tu crées le code. Il se met ensuite à jour tout seul, au plus une fois par minute</td></tr>
+    </table></div>
+    <div class="note"><b>Le code de sauvegarde fonctionne comme une clé.</b> Quiconque l'a peut charger ta progression sur un autre appareil. Garde-le pour toi.</div>
+    <p>Comme tout service internet, le serveur reçoit aussi ton <b>adresse IP</b> et le type de navigateur ou d'appli. Le prestataire ne les utilise que pour faire fonctionner et
+      protéger le service et les garde quelques jours dans des journaux techniques. Le jeu ne les enregistre pas dans ses propres tables et ne s'en sert pas pour t'identifier.</p>
+    <p>Il n'y a ni profilage ni décision automatisée. Le seul calcul est celui des points des classements.</p>
+  </section>
+
+  <section id="fr-visible">
+    <h2><i>👀</i>Qui voit quoi</h2>
+    <ul>
+      <li><b>Classements des défis et des groupes</b> : ton nom et tes essais sont visibles par toute personne qui a le lien du défi ou qui est dans le groupe.</li>
+      <li><b>Classements par zone</b> (province, région, Italie) : ton nom et tes points de la semaine sont visibles par les autres joueurs, seulement si tu les as activés.</li>
+      <li><b>Message du défi</b> : visible par la personne qui ouvre le défi.</li>
+      <li><b>Statistiques du jour</b> : seuls les totaux sont affichés, par exemple « 62 % l'ont devinée ». Personne ne voit les résultats individuels.</li>
+      <li>Le code de ton appareil, ta province et ta sauvegarde ne sont jamais montrés à personne.</li>
+    </ul>
+    <p class="muted">Le développeur n'accède aux données du serveur que pour faire fonctionner le jeu, corriger des problèmes ou répondre à tes demandes.</p>
+  </section>
+
+  <section id="fr-regles">
+    <h2><i>🤝</i>Règles de la communauté</h2>
+    <p>Les noms, les messages des défis et les noms des groupes sont vus par d'autres personnes. En les choisissant, tu acceptes ces règles :</p>
+    <ul>
+      <li>pas de gros mots, d'insultes, de blasphèmes, de contenus sexuels ou violents ;</li>
+      <li>pas de discrimination liée à l'origine, la religion, le genre, l'orientation ou le handicap ;</li>
+      <li>pas de données personnelles, les tiennes ou celles des autres : numéros de téléphone, adresses, noms complets ;</li>
+      <li>pas de spam, de publicité ni de liens.</li>
+    </ul>
+    <p><b>Comment nous les faisons respecter.</b> Un filtre bloque les mots offensants les plus courants avant que le texte soit enregistré.
+      Dans les classements, touche un joueur, ou un message de défi, pour le <b>signaler</b> ou le <b>bloquer</b>.
+      Un joueur bloqué disparaît seulement de ton téléphone, sans en être averti. Après les signalements de 3 personnes différentes, un nom ou un groupe
+      est masqué pour tout le monde ; 2 suffisent pour un message. Le développeur examine les signalements et peut masquer ou supprimer les contenus
+      et les profils qui ne respectent pas les règles. Tu peux aussi signaler en écrivant à <span class="todo">[E-MAIL DE CONTACT]</span>.</p>
+  </section>
+
+  <section id="fr-basis">
+    <h2><i>⚖️</i>Bases juridiques (RGPD)</h2>
+    <ul>
+      <li><b>Fournir le service que tu demandes</b> (art. 6, par. 1, b) : statistiques, défis, groupes, classements, sauvegarde.</li>
+      <li><b>Consentement</b> (art. 6, par. 1, a) : notifications et rappels. Tu le donnes en les activant et en accordant l'autorisation du téléphone ou du navigateur. Tu le retires en les désactivant à tout moment.</li>
+      <li><b>Intérêt légitime</b> (art. 6, par. 1, f) : sécurité du service, journaux techniques du prestataire, filtre et signalements pour protéger les autres joueurs.</li>
+    </ul>
+  </section>
+
+  <section id="fr-providers">
+    <h2><i>🤝</i>Prestataires de services</h2>
+    <p>Le jeu utilise ces prestataires. Chacun ne reçoit que ce dont sa partie a besoin.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Prestataire</th><th>Utilisé pour</th><th>Ce qu'il reçoit</th></tr>
+      <tr><td>Supabase (serveurs en Irlande, UE)</td><td>Base de données et fonctions du serveur</td><td>Les données de « sur le serveur », adresse IP</td></tr>
+      <tr><td>GitHub Pages (GitHub, Inc.)</td><td>Héberge le site et les fichiers du jeu</td><td>Adresse IP et navigateur quand tu ouvres le site</td></tr>
+      <tr><td>Esri (ArcGIS)</td><td>Images satellite pour la carte « joker »</td><td>Adresse IP et zone de la carte, seulement quand tu utilises le joker</td></tr>
+      <tr><td>Service push du navigateur (Google, Mozilla, Apple, Microsoft)</td><td>Livrer le rappel du site</td><td>Adresse push et un message chiffré</td></tr>
+      <tr><td>Google Play</td><td>Distribuer l'appli Android</td><td>Les données de ton compte Google, selon la politique de Google</td></tr>
+      <tr><td>Google Agenda</td><td>Ajouter le rappel à ton agenda, si tu touches ce lien</td><td>Titre et heure de l'événement</td></tr>
+    </table></div>
+    <p>Les polices et la bibliothèque de cartes (Leaflet) sont incluses dans le jeu : elles ne sont pas téléchargées depuis Google ou d'autres sites.
+      GitHub et les services push peuvent traiter des données aux États-Unis. Les transferts reposent sur les garanties prévues par le RGPD,
+      c'est-à-dire le Data Privacy Framework UE-États-Unis ou les clauses contractuelles types.</p>
+  </section>
+
+  <section id="fr-app">
+    <h2><i>🤖</i>Appli Android</h2>
+    <p>Dans l'appli, les <b>rappels sont des notifications locales</b> programmées sur le téléphone : aucun serveur n'est utilisé pour eux.
+      Leur texte peut contenir ton nom et ta série, mais il reste sur le téléphone.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Autorisation</th><th>Pourquoi</th></tr>
+      <tr><td>Notifications (<code>POST_NOTIFICATIONS</code>)</td><td>Afficher le rappel. Nous ne la demandons que quand tu l'actives.</td></tr>
+      <tr><td>Démarrage terminé (<code>RECEIVE_BOOT_COMPLETED</code>)</td><td>Reprogrammer les rappels après un redémarrage</td></tr>
+      <tr><td>Maintien en éveil (<code>WAKE_LOCK</code>)</td><td>Livrer la notification à l'heure</td></tr>
+      <tr><td>Vibreur (<code>VIBRATE</code>)</td><td>Légère vibration pendant le jeu</td></tr>
+      <tr><td>Internet (<code>INTERNET</code>)</td><td>Fonctions en ligne et carte satellite</td></tr>
+    </table></div>
+    <p class="muted">L'appli n'utilise ni alarmes exactes, ni position, ni contacts, ni caméra, ni micro, ni identifiant publicitaire.
+      Quand tu partages un résultat, le menu de partage d'Android s'ouvre et c'est toi qui choisis le destinataire.</p>
+  </section>
+
+  <section id="fr-retention">
+    <h2><i>⏳</i>Combien de temps nous les gardons</h2>
+    <ul>
+      <li><b>Résultats du jour et des défis</b> : 24 mois, puis effacés automatiquement chaque nuit.</li>
+      <li><b>Signalements</b> : 12 mois, puis effacés automatiquement.</li>
+      <li><b>Rappel du site</b> : tant qu'il est actif. Si le navigateur indique que l'adresse n'est plus valable, elle est effacée automatiquement.</li>
+      <li><b>Nom, défis, groupes, sauvegarde</b> : tant que tu utilises le jeu ou jusqu'à ce que tu les effaces.</li>
+      <li><b>Journaux techniques du prestataire</b> : quelques jours.</li>
+      <li><b>Données sur ton appareil</b> : jusqu'à ce que tu désinstalles l'appli, effaces les données du site ou utilises le bouton d'effacement.</li>
+    </ul>
+  </section>
+
+  <section id="fr-security">
+    <h2><i>🔐</i>Sécurité</h2>
+    <p>Les connexions sont chiffrées (HTTPS). Les tables de la base de données ne peuvent pas être lues directement depuis internet : l'accès passe uniquement par
+      les fonctions du serveur, qui contrôlent chaque demande. Il n'y a pas de mots de passe à voler.</p>
+  </section>
+
+  <section id="fr-delete">
+    <h2><i>🗑️</i>Comment effacer tes données</h2>
+    <ul>
+      <li><b>Dans le jeu</b> : <i>Paramètres → Confidentialité → Supprimer mes données</i>. Cela efface du serveur tes résultats, ton nom, tes défis, ta présence dans les groupes,
+        ta sauvegarde et ton rappel. Les groupes que tu as créés et qui ont encore des membres restent, sans ton nom. Tu peux aussi choisir d'effacer ta progression sur l'appareil.</li>
+      <li><b>Seulement sur l'appareil</b> : désinstalle l'appli ou efface les données du site dans ton navigateur. Cela n'efface pas les données du serveur :
+        utilise d'abord le bouton, ou écris-nous.</li>
+      <li><b>Par e-mail</b> : écris à <span class="todo">[E-MAIL DE CONTACT]</span> avec le nom que tu utilises dans le jeu ou ton code de sauvegarde, pour que nous trouvions tes données.</li>
+    </ul>
+  </section>
+
+  <section id="fr-rights">
+    <h2><i>✋</i>Tes droits</h2>
+    <p>Tu as un droit d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition, et tu peux retirer ton consentement à tout moment.
+      Tu peux changer ton nom dans le jeu. Le code de sauvegarde te permet de déplacer ta progression sur un autre appareil.
+      Nous répondons dans un délai d'un mois. Tu peux aussi introduire une réclamation auprès du
+      <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> italien ou de l'autorité de ton pays (en France, la <a href="https://www.cnil.fr">CNIL</a>).</p>
+  </section>
+
+  <section id="fr-children">
+    <h2><i>🧒</i>Mineurs</h2>
+    <p>Le jeu convient à tous les âges et ne demande pas l'âge. Si tu as moins de 15 ans, demande à un parent avant de choisir un nom
+      ou d'utiliser les fonctions avec les amis. Utilise toujours un pseudo. Si des parents pensent que leur enfant nous a envoyé des données, ils peuvent nous écrire et nous les effacerons.</p>
+  </section>
+
+  <section id="fr-no">
+    <h2><i>🚫</i>Ce que nous ne faisons pas</h2>
+    <ul>
+      <li>Pas de publicité ni de SDK publicitaires.</li>
+      <li>Pas de statistiques d'utilisation, pas de cookies de suivi, pas de « pixels ».</li>
+      <li>Nous ne vendons ni ne cédons de données à personne.</li>
+      <li>Pas d'achats intégrés : les pièces et les boussoles se gagnent uniquement en jouant.</li>
+    </ul>
+  </section>
+
+  <section id="fr-changes">
+    <h2><i>📝</i>Modifications</h2>
+    <p>Si cette politique change, nous mettons à jour la date en haut. Si le changement est important, par exemple de nouvelles données collectées, nous le dirons aussi dans le jeu.</p>
+  </section>
+</main>
+
+<!-- =========================== ESPAÑOL =========================== -->
+<main lang-block="es">
+  <div class="tldr">
+    <h2>En resumen</h2>
+    <ul>
+      <li>No hace falta cuenta, correo, número de teléfono ni contraseña. El juego solo te conoce por un <b>código aleatorio</b> creado en tu dispositivo.</li>
+      <li>Casi todo se queda <b>en tu dispositivo</b>. Nuestro servidor, en Europa, solo recibe los datos de las funciones que usas: estadísticas del día, retos y grupos con amigos, clasificaciones, recordatorios y código de copia de seguridad.</li>
+      <li>El <b>nombre</b> que eliges es opcional y lo ven los demás jugadores. No uses tu nombre y apellidos reales.</li>
+      <li>Sin anuncios, sin estadísticas de uso, sin cookies de seguimiento, sin venta de datos.</li>
+      <li>Puedes <b>borrarlo todo</b> desde <i>Ajustes → Privacidad</i> en cualquier momento.</li>
+    </ul>
+    <div class="chips">
+      <span class="chip"><b>✓</b> Sin cuenta</span><span class="chip"><b>✓</b> Sin anuncios</span>
+      <span class="chip"><b>✓</b> Sin seguimiento</span><span class="chip"><b>✓</b> Servidores en la UE</span><span class="chip"><b>✓</b> Borrado con un toque</span>
+    </div>
+  </div>
+  <ul class="toc">
+    <li><a href="#es-controller">Responsable</a></li><li><a href="#es-local">En tu dispositivo</a></li><li><a href="#es-server">En el servidor</a></li>
+    <li><a href="#es-visible">Quién ve qué</a></li><li><a href="#es-reglas">Normas</a></li><li><a href="#es-basis">Bases jurídicas</a></li><li><a href="#es-providers">Proveedores</a></li>
+    <li><a href="#es-app">App Android</a></li><li><a href="#es-retention">Conservación</a></li><li><a href="#es-delete">Borrado</a></li>
+    <li><a href="#es-rights">Tus derechos</a></li><li><a href="#es-children">Menores</a></li>
+  </ul>
+
+  <section id="es-controller">
+    <h2><i>👤</i>Quién es el responsable</h2>
+    <p>El responsable del tratamiento es <span class="todo">[NOMBRE Y APELLIDOS]</span> («el desarrollador»). Para cualquier pregunta sobre esta política o para ejercer tus derechos,
+      escribe a <span class="todo">[CORREO DE CONTACTO]</span>.
+      También puedes informar de problemas del juego en <a href="https://github.com/J0joFra/province_game/issues">GitHub</a>, pero no publiques datos personales allí: los avisos son públicos.</p>
+  </section>
+
+  <section id="es-local">
+    <h2><i>📱</i>Qué se queda en tu dispositivo</h2>
+    <p>El juego funciona en tu dispositivo y guarda tu progreso en su almacenamiento local (<code>localStorage</code> y la caché de la app o del navegador).
+      Estos datos no se envían a nadie, salvo cuando usas las funciones descritas en la sección siguiente.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Qué</th><th>Para qué</th></tr>
+      <tr><td>Partidas jugadas, municipios encontrados, álbum, racha, monedas y brújulas, misiones, preferencias (<code>campanile-v1</code>)</td><td>Recordar tu progreso</td></tr>
+      <tr><td>Nombre elegido, provincia de casa, códigos de retos y grupos</td><td>Mostrarlos en el juego, y enviarlos solo para las funciones con amigos</td></tr>
+      <tr><td>Código aleatorio del dispositivo</td><td>Vincular los datos del servidor a tu dispositivo sin cuenta</td></tr>
+      <tr><td>Jugadores que has bloqueado</td><td>Ocultar sus nombres y mensajes en este dispositivo</td></tr>
+      <tr><td>Tema claro u oscuro (<code>campanile-theme</code>) e idioma (<code>campanile-lang</code>)</td><td>Recordar tu elección</td></tr>
+      <tr><td>Copia de la página, de los municipios y de las siluetas (caché)</td><td>Que el juego funcione sin conexión</td></tr>
+      <tr><td>Estado del recordatorio (caché <code>campanile-state</code>, solo en la web)</td><td>Saltar el recordatorio si ya has jugado, y escribir su texto</td></tr>
+    </table></div>
+    <p class="muted">El juego no usa cookies. No lee tu ubicación, contactos, fotos, micrófono ni cámara.</p>
+  </section>
+
+  <section id="es-server">
+    <h2><i>☁️</i>Qué llega al servidor y por qué</h2>
+    <p>Algunas funciones necesitan un servidor. Todos los datos están vinculados solo al <b>código aleatorio del dispositivo</b> y no contienen correo, número de teléfono,
+      ubicación ni identificador publicitario.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Función</th><th>Datos enviados</th><th>Cuándo</th></tr>
+      <tr><td>Estadísticas del día («cuántos lo han acertado»)</td><td>Código del dispositivo, día, número de intentos, ganada o perdida</td><td><span class="tag need">automático</span> al terminar la partida del día, si hay conexión</td></tr>
+      <tr><td>Perfil para amigos y clasificaciones</td><td>Nombre elegido (hasta 20 caracteres). Provincia y región de casa, solo si activas las clasificaciones por zona</td><td><span class="tag opt">opcional</span> si eliges un nombre</td></tr>
+      <tr><td>Retos con amigos</td><td>Municipio elegido, mensaje opcional (hasta 80 caracteres), resultados de quienes lo juegan</td><td><span class="tag opt">opcional</span> si creas o juegas un reto</td></tr>
+      <tr><td>Grupos</td><td>Nombre del grupo, quién lo creó y quién está en él (por código del dispositivo)</td><td><span class="tag opt">opcional</span> si creas un grupo o entras en uno</td></tr>
+      <tr><td>Recordatorio de la web</td><td>Dirección push del navegador (la da el navegador, no contiene tu nombre), hora elegida, zona horaria, último día jugado</td><td><span class="tag opt">opcional</span> si activas el recordatorio en la web</td></tr>
+      <tr><td>Denuncias</td><td>Quién denuncia (código del dispositivo), qué se denuncia y una copia del texto</td><td><span class="tag opt">opcional</span> si tocas «Denunciar»</td></tr>
+      <tr><td>Código de copia de seguridad</td><td>Copia completa de tu progreso, con nombre y municipio de casa, protegida por un código de 10 caracteres</td><td><span class="tag opt">opcional</span> si creas el código. Después se actualiza solo, como mucho una vez por minuto</td></tr>
+    </table></div>
+    <div class="note"><b>El código de copia de seguridad funciona como una llave.</b> Quien lo tenga puede cargar tu progreso en otro dispositivo. No lo compartas.</div>
+    <p>Como cualquier servicio de internet, el servidor recibe también tu <b>dirección IP</b> y el tipo de navegador o app. El proveedor solo los usa para hacer funcionar y
+      proteger el servicio y los guarda unos días en registros técnicos. El juego no los guarda en sus propias tablas ni los usa para identificarte.</p>
+    <p>No hay elaboración de perfiles ni decisiones automatizadas. El único cálculo es el de los puntos de las clasificaciones.</p>
+  </section>
+
+  <section id="es-visible">
+    <h2><i>👀</i>Quién ve qué</h2>
+    <ul>
+      <li><b>Clasificaciones de retos y grupos</b>: tu nombre y tus intentos los ve quien tenga el enlace del reto o esté en el grupo.</li>
+      <li><b>Clasificaciones por zona</b> (provincia, región, Italia): tu nombre y tus puntos de la semana los ven los demás jugadores, solo si las has activado.</li>
+      <li><b>Mensaje del reto</b>: lo ve quien abre el reto.</li>
+      <li><b>Estadísticas del día</b>: solo se muestran totales, por ejemplo «el 62 % lo ha acertado». Nadie ve los resultados individuales.</li>
+      <li>El código de tu dispositivo, tu provincia y tu copia de seguridad no se muestran nunca a nadie.</li>
+    </ul>
+    <p class="muted">El desarrollador solo accede a los datos del servidor para hacer funcionar el juego, corregir problemas o responder a tus solicitudes.</p>
+  </section>
+
+  <section id="es-reglas">
+    <h2><i>🤝</i>Normas de la comunidad</h2>
+    <p>Los nombres, los mensajes de los retos y los nombres de los grupos los ven otras personas. Al elegirlos aceptas estas normas:</p>
+    <ul>
+      <li>nada de palabrotas, insultos, blasfemias, contenido sexual o violento;</li>
+      <li>nada de discriminación por origen, religión, género, orientación o discapacidad;</li>
+      <li>nada de datos personales, tuyos o de otros: números de teléfono, direcciones, nombres completos;</li>
+      <li>nada de spam, publicidad ni enlaces.</li>
+    </ul>
+    <p><b>Cómo las aplicamos.</b> Un filtro bloquea las palabras ofensivas más comunes antes de guardar el texto.
+      En las clasificaciones, toca a un jugador, o un mensaje de reto, para <b>denunciarlo</b> o <b>bloquearlo</b>.
+      Un jugador bloqueado desaparece solo de tu teléfono, sin que se le avise. Tras las denuncias de 3 personas distintas, un nombre o un grupo
+      se oculta a todos; para un mensaje bastan 2. El desarrollador revisa las denuncias y puede ocultar o borrar contenidos
+      y perfiles que incumplan las normas. También puedes denunciar escribiendo a <span class="todo">[CORREO DE CONTACTO]</span>.</p>
+  </section>
+
+  <section id="es-basis">
+    <h2><i>⚖️</i>Bases jurídicas (RGPD)</h2>
+    <ul>
+      <li><b>Prestar el servicio que pides</b> (art. 6.1.b): estadísticas, retos, grupos, clasificaciones, copia de seguridad.</li>
+      <li><b>Consentimiento</b> (art. 6.1.a): notificaciones y recordatorios. Lo das al activarlos y conceder el permiso del teléfono o del navegador. Lo retiras desactivándolos en cualquier momento.</li>
+      <li><b>Interés legítimo</b> (art. 6.1.f): seguridad del servicio, registros técnicos del proveedor, filtro y denuncias para proteger a los demás jugadores.</li>
+    </ul>
+  </section>
+
+  <section id="es-providers">
+    <h2><i>🤝</i>Proveedores de servicios</h2>
+    <p>El juego usa estos proveedores. Cada uno recibe solo lo que necesita su parte.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Proveedor</th><th>Para qué</th><th>Qué recibe</th></tr>
+      <tr><td>Supabase (servidores en Irlanda, UE)</td><td>Base de datos y funciones del servidor</td><td>Los datos de «en el servidor», dirección IP</td></tr>
+      <tr><td>GitHub Pages (GitHub, Inc.)</td><td>Aloja la web y los archivos del juego</td><td>Dirección IP y navegador cuando abres la web</td></tr>
+      <tr><td>Esri (ArcGIS)</td><td>Imágenes satélite para el mapa «comodín»</td><td>Dirección IP y zona del mapa, solo cuando usas el comodín</td></tr>
+      <tr><td>Servicio push del navegador (Google, Mozilla, Apple, Microsoft)</td><td>Entregar el recordatorio de la web</td><td>Dirección push y un mensaje cifrado</td></tr>
+      <tr><td>Google Play</td><td>Distribuir la app Android</td><td>Los datos de tu cuenta de Google, según la política de Google</td></tr>
+      <tr><td>Google Calendar</td><td>Añadir el recordatorio a tu calendario, si tocas ese enlace</td><td>Título y hora del evento</td></tr>
+    </table></div>
+    <p>Las fuentes y la biblioteca de mapas (Leaflet) van incluidas en el juego: no se descargan de Google ni de otros sitios.
+      GitHub y los servicios push pueden tratar datos en Estados Unidos. Las transferencias se basan en las garantías que exige el RGPD,
+      es decir, el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo.</p>
+  </section>
+
+  <section id="es-app">
+    <h2><i>🤖</i>App Android</h2>
+    <p>En la app, los <b>recordatorios son notificaciones locales</b> programadas en el teléfono: no se usa ningún servidor para ellos.
+      Su texto puede incluir tu nombre y tu racha, pero se queda en el teléfono.</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>Permiso</th><th>Para qué</th></tr>
+      <tr><td>Notificaciones (<code>POST_NOTIFICATIONS</code>)</td><td>Mostrar el recordatorio. Solo lo pedimos cuando lo activas.</td></tr>
+      <tr><td>Arranque completado (<code>RECEIVE_BOOT_COMPLETED</code>)</td><td>Volver a programar los recordatorios tras reiniciar</td></tr>
+      <tr><td>Mantener activo (<code>WAKE_LOCK</code>)</td><td>Entregar la notificación a su hora</td></tr>
+      <tr><td>Vibración (<code>VIBRATE</code>)</td><td>Vibración suave durante el juego</td></tr>
+      <tr><td>Internet (<code>INTERNET</code>)</td><td>Funciones en línea y mapa satélite</td></tr>
+    </table></div>
+    <p class="muted">La app no usa alarmas exactas, ubicación, contactos, cámara, micrófono ni el identificador publicitario.
+      Cuando compartes un resultado, se abre el menú de compartir de Android y eres tú quien elige a quién enviarlo.</p>
+  </section>
+
+  <section id="es-retention">
+    <h2><i>⏳</i>Cuánto tiempo los guardamos</h2>
+    <ul>
+      <li><b>Resultados del día y de los retos</b>: 24 meses; después se borran automáticamente cada noche.</li>
+      <li><b>Denuncias</b>: 12 meses; después se borran automáticamente.</li>
+      <li><b>Recordatorio de la web</b>: mientras esté activo. Si el navegador indica que la dirección ya no es válida, se borra automáticamente.</li>
+      <li><b>Nombre, retos, grupos, copia de seguridad</b>: mientras uses el juego o hasta que los borres.</li>
+      <li><b>Registros técnicos del proveedor</b>: unos días.</li>
+      <li><b>Datos en tu dispositivo</b>: hasta que desinstales la app, borres los datos del sitio o uses el botón de borrado.</li>
+    </ul>
+  </section>
+
+  <section id="es-security">
+    <h2><i>🔐</i>Seguridad</h2>
+    <p>Las conexiones están cifradas (HTTPS). Las tablas de la base de datos no se pueden leer directamente desde internet: el acceso pasa solo por
+      las funciones del servidor, que comprueban cada solicitud. No hay contraseñas que robar.</p>
+  </section>
+
+  <section id="es-delete">
+    <h2><i>🗑️</i>Cómo borrar tus datos</h2>
+    <ul>
+      <li><b>En el juego</b>: <i>Ajustes → Privacidad → Eliminar mis datos</i>. Borra del servidor tus resultados, tu nombre, tus retos, tu participación en grupos,
+        tu copia de seguridad y tu recordatorio. Los grupos que creaste y que aún tienen miembros se quedan, sin tu nombre. También puedes elegir borrar tu progreso en el dispositivo.</li>
+      <li><b>Solo en el dispositivo</b>: desinstala la app o borra los datos del sitio en tu navegador. Esto no borra los datos del servidor:
+        usa antes el botón, o escríbenos.</li>
+      <li><b>Por correo</b>: escribe a <span class="todo">[CORREO DE CONTACTO]</span> con el nombre que usas en el juego o tu código de copia de seguridad, para que encontremos tus datos.</li>
+    </ul>
+  </section>
+
+  <section id="es-rights">
+    <h2><i>✋</i>Tus derechos</h2>
+    <p>Tienes derecho de acceso, rectificación, supresión, limitación, portabilidad y oposición, y puedes retirar tu consentimiento en cualquier momento.
+      Puedes cambiar tu nombre en el juego. El código de copia de seguridad te permite llevar tu progreso a otro dispositivo.
+      Respondemos en el plazo de un mes. También puedes presentar una reclamación ante el
+      <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> italiano o ante la autoridad de tu país (en España, la <a href="https://www.aepd.es">AEPD</a>).</p>
+  </section>
+
+  <section id="es-children">
+    <h2><i>🧒</i>Menores</h2>
+    <p>El juego es apto para todas las edades y no pide la edad. Si tienes menos de 14 años, pregunta a tu madre, padre o tutor antes de elegir un nombre
+      o usar las funciones con amigos. Usa siempre un apodo. Si unos padres creen que su hijo nos ha enviado datos, pueden escribirnos y los borraremos.</p>
+  </section>
+
+  <section id="es-no">
+    <h2><i>🚫</i>Lo que no hacemos</h2>
+    <ul>
+      <li>Sin anuncios ni SDK publicitarios.</li>
+      <li>Sin estadísticas de uso, sin cookies de seguimiento, sin «píxeles».</li>
+      <li>No vendemos ni cedemos datos a nadie.</li>
+      <li>Sin compras dentro de la app: las monedas y las brújulas solo se ganan jugando.</li>
+    </ul>
+  </section>
+
+  <section id="es-changes">
+    <h2><i>📝</i>Cambios</h2>
+    <p>Si esta política cambia, actualizamos la fecha de arriba. Si el cambio es importante, por ejemplo nuevos datos recogidos, también lo diremos en el juego.</p>
+  </section>
+</main>
+
 <footer>
   <hr>
   <span lang-block="it">Campanile — il comune del giorno · confini dei comuni ISTAT (CC-BY 3.0) e openpolis · immagini satellitari © Esri e fornitori</span>
   <span lang-block="en">Campanile — the Italian town of the day · town boundaries ISTAT (CC-BY 3.0) and openpolis · satellite imagery © Esri and its providers</span>
+  <span lang-block="fr">Campanile — la commune italienne du jour · limites des communes ISTAT (CC-BY 3.0) et openpolis · images satellite © Esri et ses fournisseurs</span>
+  <span lang-block="es">Campanile — el municipio italiano del día · límites municipales ISTAT (CC-BY 3.0) y openpolis · imágenes satélite © Esri y sus proveedores</span>
 </footer>
 
 <script>
