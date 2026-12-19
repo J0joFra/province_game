@@ -26,6 +26,8 @@ matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { a
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <script src="lib/leaflet/leaflet.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/lang.js"></script>
 <style>
 :root{
   --bg:#0e1f2e;--s1:#162c40;--s2:#1e3a53;--s3:#28496a;--line:#2b4a66;
@@ -1527,7 +1529,7 @@ async function scheduleNative() {
     const at = new Date(); at.setDate(at.getDate() + d); at.setHours(S.rem.hour, 0, 0, 0);
     if (at <= new Date() || (d === 0 && done)) continue;
     const [title, body] = nativeText(d, n0 + d);
-    list.push({id:LN_IDS[d], title, body, schedule:{at, allowWhileIdle:true}, isExactNotification:false, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d", extra:{open:"oggi"}});
+    list.push({id:LN_IDS[d], title:tr(title), body:tr(body), schedule:{at, allowWhileIdle:true}, isExactNotification:false, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d", extra:{open:"oggi"}});
   }
   try { if (list.length) await LN.schedule({notifications:list}); } catch (e) {}
 }
@@ -1569,7 +1571,7 @@ async function syncReminder() {
       const last = y && y.done ? {n:n - 1, won:y.won, tries:y.g.length, name:IDX[dailyId(n - 1)] ? IDX[dailyId(n - 1)].n : ""} : null;
       await (await caches.open("campanile-state")).put("state", new Response(JSON.stringify({
         on:!!S.rem.on, hour:S.rem.hour, tz:TZ, done, streak:S.streak, nick:S.rem.nick || "", sil:S.rem.sil !== false,
-        light:document.documentElement.dataset.theme === "light", level:levelOf(S.xp).name, last})));
+        light:document.documentElement.dataset.theme === "light", level:tr(levelOf(S.xp).name), lang:LANG, last})));
     } catch (e) {}
   }
   if (NATIVE) return scheduleNative();
@@ -1622,7 +1624,7 @@ async function previewNotification() {
   if (NATIVE) {
     if (!(await nativePerm(true))) return toast("Notifiche non consentite: attivale nelle impostazioni di Android");
     const n = todayKey(), [title, body] = nativeText(0, n);
-    try { await CP.LocalNotifications.schedule({notifications:[{id:99, title, body, schedule:{at:new Date(Date.now() + 1500)}, isExactNotification:false, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d"}]}); } catch (e) {}
+    try { await CP.LocalNotifications.schedule({notifications:[{id:99, title:tr(title), body:tr(body), schedule:{at:new Date(Date.now() + 1500)}, isExactNotification:false, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d"}]}); } catch (e) {}
     return;
   }
   if (!canPush() || Notification.permission !== "granted") { if (!(await enableReminder())) return; return; }
@@ -1669,6 +1671,7 @@ async function settingsModal() {
   else off = "Sto salvando i comuni sul telefono… (serve aprire l'app una volta con internet)";
   const hours = Array.from({length:16}, (_, i) => i + 6).map(h => `<option value="${h}" ${h === S.rem.hour ? "selected" : ""}>${h}:00</option>`).join("");
   const m = modal(`<h2>Impostazioni</h2>
+    <div class="set"><h3>🌐 Lingua · Language</h3><div class="seg" id="sLang">${LANGS.map(k => `<button data-l="${k}" class="${LANG === k ? "on" : ""}">${LANG_NAMES[k]}</button>`).join("")}</div></div>
     <div class="set"><h3>🎨 Tema</h3><div class="seg" id="sTheme">${[["auto","Automatico"],["light","☀️ Chiaro"],["dark","🌙 Scuro"]].map(([k, l]) => `<button data-t="${k}" class="${th === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div class="set"><h3>🔔 Promemoria giornaliero</h3>
       <div class="row" style="align-items:center"><button class="btn ${S.rem.on ? "ghost" : "act"} sm" id="sRem">${S.rem.on ? "Disattiva" : "Attiva"}</button><select id="sHour" aria-label="Ora del promemoria" style="flex:none">${hours}</select></div>
@@ -1690,6 +1693,7 @@ async function settingsModal() {
       ${Object.keys(S.blk).length ? `<p>🚫 Giocatori bloccati: <b>${Object.keys(S.blk).length}</b> · <button class="lnk" id="sUnblk">sblocca tutti</button></p>` : ""}
       <div class="row"><a class="btn ghost sm" href="${NATIVE ? SITE + "privacy.html" : "privacy.html"}" target="_blank" rel="noopener">📄 Informativa</a><button class="btn ghost sm" id="sDel" style="color:var(--bad)">🗑️ Elimina i miei dati</button></div></div>`);
   const ub = m.querySelector("#sUnblk"); if (ub) ub.onclick = () => { S.blk = {}; save(); m.remove(); toast("Giocatori sbloccati"); settingsModal(); };
+  m.querySelectorAll("#sLang button").forEach(b => b.onclick = () => { if (b.dataset.l !== LANG) setLang(b.dataset.l); });
   m.querySelectorAll("#sTheme button").forEach(b => b.onclick = () => { try { localStorage.setItem("campanile-theme", b.dataset.t); } catch (e) {} applyTheme(); onThemeChange(); m.querySelectorAll("#sTheme button").forEach(x => x.classList.toggle("on", x === b)); });
   m.querySelector("#sRem").onclick = async () => { if (S.rem.on) await disableReminder(); else await enableReminder(); m.remove(); settingsModal(); };
   m.querySelector("#sHour").onchange = e => { S.rem.hour = +e.target.value; save(); syncReminder(); m.querySelector("#sGcal").href = googleCalUrl(); };

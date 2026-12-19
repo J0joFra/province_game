@@ -1,9 +1,9 @@
 /* Campanile — service worker: gioco offline + promemoria giornaliero */
-const VER = "campanile-2026-12-16a";
+const VER = "campanile-2026-12-19a";
 const APP = "app-" + VER;          // pagina, icone, librerie
 const DATA = "data-v1";            // comuni, sagome, province (cambiano di rado)
 const STATE = "campanile-state";   // stato per il promemoria, scritto dalla pagina
-const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "badge.png", "privacy.html", "fonts/fonts.css", "fonts/Fredoka-500-latin.woff2", "fonts/Fredoka-500-latin-ext.woff2", "fonts/Roboto-400-latin.woff2", "fonts/Roboto-400-latin-ext.woff2", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js"];
+const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "badge.png", "privacy.html", "fonts/fonts.css", "fonts/Fredoka-500-latin.woff2", "fonts/Fredoka-500-latin-ext.woff2", "fonts/Roboto-400-latin.woff2", "fonts/Roboto-400-latin-ext.woff2", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js", "lib/i18n.js", "lib/lang.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -120,30 +120,61 @@ async function silhouette(n, light) {
 }
 /* testo personalizzato: nome, serie, risultato di ieri, livello */
 function pick(arr, n) { return arr[((n % arr.length) + arr.length) % arr.length]; }
+/* testi nelle 4 lingue dell'app: la lingua arriva dalla pagina, nello stato salvato */
+const TXT = {
+  it:{hi:n=>`Ciao ${n}!`, on:"Notifiche attive!", test:h=>`Ogni giorno alle ${h}:00 ti avviso del nuovo comune, solo se non hai ancora giocato. Ecco la sagoma di oggi 👇`,
+    streak:(h,k)=>`${h}serie di ${k} giorni!`, sB:[(n,k)=>`Il comune N° ${n} ti aspetta: non spezzare la serie.`,(n,k)=>`Ancora un comune e sono ${k + 1} giorni di fila.`,()=>`La serie è in gioco: riconosci la sagoma di oggi?`],
+    rev:k=>k ? k + ", rivincita?" : "Rivincita?", revB:x=>`Ieri era ${x}. Oggi c'è un comune nuovo da indovinare.`,
+    won:(h,x,t)=>`${h}ieri ${x} in ${t}!`, wB:[n=>`Ci riesci anche oggi? Il comune N° ${n} è pronto.`,(n,l)=>`Nuova sagoma, nuovo comune: sei ${l || "pronto"}?`],
+    t:[(h,n)=>`🔔 ${h}il comune N° ${n} è pronto`,h=>`🗺️ ${h}riconosci questa sagoma?`,(h,n,k)=>`🔔 Nuovo comune del giorno${k ? ", " + k : ""}`],
+    b:[()=>`6 tentativi per indovinarlo. Da dove parti?`,()=>`È vicino a casa tua o dall'altra parte d'Italia?`,l=>`${l ? "Livello " + l + ": " : ""}oggi tocca a un comune nuovo.`],
+    play:"🎯 Gioca", playNow:"🎯 Gioca ora", later:"⏰ Tra 2 ore"},
+  en:{hi:n=>`Hi ${n}!`, on:"Notifications on!", test:h=>`Every day at ${h}:00 I'll let you know about the new town, only if you haven't played yet. Here's today's outline 👇`,
+    streak:(h,k)=>`${h}${k}-day streak!`, sB:[(n,k)=>`Town No. ${n} is waiting: don't break your streak.`,(n,k)=>`One more town and it's ${k + 1} days in a row.`,()=>`Your streak is at stake: do you recognise today's outline?`],
+    rev:k=>k ? k + ", rematch?" : "Rematch?", revB:x=>`Yesterday it was ${x}. Today there's a new town to guess.`,
+    won:(h,x,t)=>`${h}yesterday ${x} in ${t}!`, wB:[n=>`Can you do it again today? Town No. ${n} is ready.`,(n,l)=>`New outline, new town: are you ready${l ? ", " + l : ""}?`],
+    t:[(h,n)=>`🔔 ${h}town No. ${n} is ready`,h=>`🗺️ ${h}do you recognise this outline?`,(h,n,k)=>`🔔 New town of the day${k ? ", " + k : ""}`],
+    b:[()=>`6 tries to guess it. Where will you start?`,()=>`Is it near your home or on the other side of Italy?`,l=>`${l ? l + ": " : ""}today there's a new town.`],
+    play:"🎯 Play", playNow:"🎯 Play now", later:"⏰ In 2 hours"},
+  fr:{hi:n=>`Salut ${n} !`, on:"Notifications activées !", test:h=>`Chaque jour à ${h}h00, je te préviens de la nouvelle commune, seulement si tu n'as pas encore joué. Voici la silhouette du jour 👇`,
+    streak:(h,k)=>`${h}série de ${k} jours !`, sB:[(n,k)=>`La commune N° ${n} t'attend : ne casse pas ta série.`,(n,k)=>`Encore une commune et ça fera ${k + 1} jours d'affilée.`,()=>`Ta série est en jeu : tu reconnais la silhouette du jour ?`],
+    rev:k=>k ? k + ", revanche ?" : "Revanche ?", revB:x=>`Hier c'était ${x}. Aujourd'hui, une nouvelle commune à deviner.`,
+    won:(h,x,t)=>`${h}hier ${x} en ${t} !`, wB:[n=>`Tu y arrives aussi aujourd'hui ? La commune N° ${n} est prête.`,(n,l)=>`Nouvelle silhouette, nouvelle commune : tu es prêt${l ? ", " + l : ""} ?`],
+    t:[(h,n)=>`🔔 ${h}la commune N° ${n} est prête`,h=>`🗺️ ${h}tu reconnais cette silhouette ?`,(h,n,k)=>`🔔 Nouvelle commune du jour${k ? ", " + k : ""}`],
+    b:[()=>`6 essais pour la deviner. Par où commences-tu ?`,()=>`Elle est près de chez toi ou à l'autre bout de l'Italie ?`,l=>`${l ? l + " : " : ""}aujourd'hui, une nouvelle commune.`],
+    play:"🎯 Jouer", playNow:"🎯 Jouer maintenant", later:"⏰ Dans 2 heures"},
+  es:{hi:n=>`¡Hola, ${n}!`, on:"¡Notificaciones activadas!", test:h=>`Cada día a las ${h}:00 te aviso del nuevo municipio, solo si aún no has jugado. Aquí está la silueta de hoy 👇`,
+    streak:(h,k)=>`¡${h}racha de ${k} días!`, sB:[(n,k)=>`El municipio N.º ${n} te espera: no rompas la racha.`,(n,k)=>`Un municipio más y serán ${k + 1} días seguidos.`,()=>`Tu racha está en juego: ¿reconoces la silueta de hoy?`],
+    rev:k=>k ? "¿" + k + ", revancha?" : "¿Revancha?", revB:x=>`Ayer era ${x}. Hoy hay un municipio nuevo que adivinar.`,
+    won:(h,x,t)=>`¡${h}ayer ${x} en ${t}!`, wB:[n=>`¿Lo consigues también hoy? El municipio N.º ${n} está listo.`,(n,l)=>`Nueva silueta, nuevo municipio: ¿estás listo${l ? ", " + l : ""}?`],
+    t:[(h,n)=>`🔔 ${h}el municipio N.º ${n} está listo`,h=>`🗺️ ${h}¿reconoces esta silueta?`,(h,n,k)=>`🔔 Nuevo municipio del día${k ? ", " + k : ""}`],
+    b:[()=>`6 intentos para adivinarlo. ¿Por dónde empiezas?`,()=>`¿Está cerca de tu casa o en la otra punta de Italia?`,l=>`${l ? l + ": " : ""}hoy toca un municipio nuevo.`],
+    play:"🎯 Jugar", playNow:"🎯 Jugar ahora", later:"⏰ Dentro de 2 horas"},
+};
 async function compose(n, kind) {
-  const st = await readState(), nick = (st.nick || "").trim(), hey = nick ? nick + ", " : "";
+  const st = await readState(), nick = (st.nick || "").trim(), hey = nick ? nick + ", " : "", L = TXT[st.lang] || TXT.it;
   const last = st.last && st.last.n === n - 1 ? st.last : null;
   let title, body;
   if (kind === "test") {
-    title = `🔔 ${nick ? "Ciao " + nick + "!" : "Notifiche attive!"}`;
-    body = `Ogni giorno alle ${st.hour ?? 9}:00 ti avviso del nuovo comune, solo se non hai ancora giocato. Ecco la sagoma di oggi 👇`;
+    title = `🔔 ${nick ? L.hi(nick) : L.on}`;
+    body = L.test(st.hour ?? 9);
   } else if (st.streak >= 2) {
-    title = `🔥 ${hey}serie di ${st.streak} giorni!`;
-    body = pick([`Il comune N° ${n} ti aspetta: non spezzare la serie.`, `Ancora un comune e sono ${st.streak + 1} giorni di fila.`, `La serie è in gioco: riconosci la sagoma di oggi?`], n);
+    title = `🔥 ${L.streak(hey, st.streak)}`;
+    body = pick(L.sB, n)(n, st.streak);
   } else if (last && !last.won) {
-    title = `🔔 ${nick ? nick + ", rivincita?" : "Rivincita?"}`;
-    body = `Ieri era ${last.name}. Oggi c'è un comune nuovo da indovinare.`;
+    title = `🔔 ${L.rev(nick)}`;
+    body = L.revB(last.name);
   } else if (last && last.won) {
-    title = `🎯 ${hey}ieri ${last.name} in ${last.tries}!`;
-    body = pick([`Ci riesci anche oggi? Il comune N° ${n} è pronto.`, `Nuova sagoma, nuovo comune: sei ${st.level || "pronto"}?`], n);
+    title = `🎯 ${L.won(hey, last.name, last.tries)}`;
+    body = pick(L.wB, n)(n, st.level);
   } else {
-    title = pick([`🔔 ${hey}il comune N° ${n} è pronto`, `🗺️ ${hey}riconosci questa sagoma?`, `🔔 Nuovo comune del giorno${nick ? ", " + nick : ""}`], n);
-    body = pick([`6 tentativi per indovinarlo. Da dove parti?`, `È vicino a casa tua o dall'altra parte d'Italia?`, `${st.level ? "Livello " + st.level + ": " : ""}oggi tocca a un comune nuovo.`], n);
+    title = pick(L.t, n)(hey, n, nick);
+    body = pick(L.b, n)(st.level);
   }
   const options = {
     body, icon:"icon-192.png", badge:"badge.png", tag:"campanile-daily", renotify:true,
     timestamp:Date.now(), vibrate:[90, 50, 90], data:{n, url:"./"},
-    actions: kind === "test" ? [{action:"play", title:"🎯 Gioca"}] : [{action:"play", title:"🎯 Gioca ora"}, {action:"later", title:"⏰ Tra 2 ore"}],
+    actions: kind === "test" ? [{action:"play", title:L.play}] : [{action:"play", title:L.playNow}, {action:"later", title:L.later}],
   };
   if (st.sil !== false) { const img = await silhouette(n, st.light); if (img) options.image = img; }
   return {title, options};
