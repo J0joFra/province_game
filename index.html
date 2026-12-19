@@ -1507,7 +1507,8 @@ async function shareAny({text, url, blob, name, title}) {
   } catch (e) { if (e && e.name === "AbortError") return true; }
   try { await navigator.clipboard.writeText(url ? text + " " + url : text); toast("Copiato: incollalo su WhatsApp!"); return true; } catch (e) { toast(url || text); return false; }
 }
-/* promemoria nell'app: notifiche locali programmate sul telefono per i prossimi 14 giorni (niente server) */
+/* promemoria nell'app: notifiche locali programmate sul telefono per i prossimi 14 giorni (niente server).
+   isExactNotification:false: senza, il plugin apre a ogni programmazione la pagina "Sveglie e promemoria" (l'app non ha il permesso delle sveglie esatte). */
 const LN_IDS = Array.from({length:14}, (_, i) => 100 + i);
 function nativeText(d, n) {
   const nick = S.rem.nick ? S.rem.nick + ", " : "", y = S.days[n - 1];
@@ -1526,7 +1527,7 @@ async function scheduleNative() {
     const at = new Date(); at.setDate(at.getDate() + d); at.setHours(S.rem.hour, 0, 0, 0);
     if (at <= new Date() || (d === 0 && done)) continue;
     const [title, body] = nativeText(d, n0 + d);
-    list.push({id:LN_IDS[d], title, body, schedule:{at, allowWhileIdle:true}, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d", extra:{open:"oggi"}});
+    list.push({id:LN_IDS[d], title, body, schedule:{at, allowWhileIdle:true}, isExactNotification:false, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d", extra:{open:"oggi"}});
   }
   try { if (list.length) await LN.schedule({notifications:list}); } catch (e) {}
 }
@@ -1621,7 +1622,7 @@ async function previewNotification() {
   if (NATIVE) {
     if (!(await nativePerm(true))) return toast("Notifiche non consentite: attivale nelle impostazioni di Android");
     const n = todayKey(), [title, body] = nativeText(0, n);
-    try { await CP.LocalNotifications.schedule({notifications:[{id:99, title, body, schedule:{at:new Date(Date.now() + 1500)}, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d"}]}); } catch (e) {}
+    try { await CP.LocalNotifications.schedule({notifications:[{id:99, title, body, schedule:{at:new Date(Date.now() + 1500)}, isExactNotification:false, smallIcon:"ic_stat_campanile", iconColor:"#ff7a3d"}]}); } catch (e) {}
     return;
   }
   if (!canPush() || Notification.permission !== "granted") { if (!(await enableReminder())) return; return; }
